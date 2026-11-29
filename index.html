@@ -875,7 +875,7 @@ a.srow[data-open]:hover{background:var(--hover)}
 <script>
 'use strict';
 // ================= Config =================
-const APP_VERSION = 'V20.23';
+const APP_VERSION = 'V20.24';
 // Rough outline of the Teton Range (Teton Pass to Conant Pass, Jackson Hole side and Teton Valley side). Editable from the Layers panel.
 // Borders you can restyle (Layers -> Borders). Add an entry here to make another outline styleable.
 const BORDERS = [
@@ -996,6 +996,9 @@ const BASES = {
 };
 const isVectorBase = k => !!(BASES[k] && BASES[k].vector);
 const VERSIONS = [
+  { v: 'V20.24', notes: [
+    'Fixed doubled trails (seen at Palisades): the base map\'s own trail line was still drawn beside ours wherever a trail crossed the seam between two downloaded areas. The downloaded areas are now merged into one outline, so the base map\'s copy is hidden everywhere we have our own data.',
+  ] },
   { v: 'V20.23', notes: [
     'Fixed: a route you turned into a Planned trip still drew its own gray (Potential) line, and still marked the trails and places along it as Potential. Now the trip is the only line drawn, in its status color, and everything along it follows the trip.',
     'Editing a route updates the trip made from it. "I hiked this" on a route with a trip marks that trip Completed instead of making another hike.',
@@ -4037,10 +4040,53 @@ function coverRects() {
   if (!REG_HERE && FEATS.length) rs.push([BBOX.w, BBOX.s, BBOX.e, BBOX.n]);
   return rs;
 }
+// V20.24: the covered area as ONE outline. MapLibre's "within" only hides a base-map trail that sits inside a single polygon,
+// so with one box per loaded tile every base-map trail crossing a seam between two boxes stayed on the map next to ours (the
+// doubled trails). The boxes are merged into their union (outer rings plus holes) so a seam no longer exists.
+function unionRects(rs) {
+  const xs = [...new Set(rs.flatMap(r => [r[0], r[2]]))].sort((a, b) => a - b), ys = [...new Set(rs.flatMap(r => [r[1], r[3]]))].sort((a, b) => a - b);
+  const xi = new Map(xs.map((v, i) => [v, i])), yi = new Map(ys.map((v, i) => [v, i])), W = xs.length - 1, H = ys.length - 1;
+  if (W < 1 || H < 1) return [];
+  const cov = new Uint8Array(W * H), on = (i, j) => i >= 0 && j >= 0 && i < W && j < H && cov[j * W + i] === 1;
+  for (const [w, s, e, n] of rs) for (let j = yi.get(s); j < yi.get(n); j++) for (let i = xi.get(w); i < xi.get(e); i++) cov[j * W + i] = 1;
+  const out = new Map(), K = (i, j) => i + ',' + j, add = (a, b) => { const k = K(...a); (out.get(k) || out.set(k, []).get(k)).push(b); };
+  for (let j = 0; j < H; j++) for (let i = 0; i < W; i++) if (on(i, j)) {   // boundary edges, counter-clockwise around the covered side
+    if (!on(i, j - 1)) add([i, j], [i + 1, j]);
+    if (!on(i + 1, j)) add([i + 1, j], [i + 1, j + 1]);
+    if (!on(i, j + 1)) add([i + 1, j + 1], [i, j + 1]);
+    if (!on(i - 1, j)) add([i, j + 1], [i, j]);
+  }
+  const rings = [];
+  for (const [k0, l0] of out) while (l0.length) {
+    const start = k0.split(',').map(Number), ring = [start]; let prev = start, cur = l0.shift(), guard = 0;
+    while (K(...cur) !== k0 && guard++ < 1e6) {
+      ring.push(cur); const l = out.get(K(...cur)); if (!l || !l.length) break;
+      const dx = cur[0] - prev[0], dy = cur[1] - prev[1];
+      // at a corner where two covered cells only touch, turn left first so the two pieces become two rings
+      const pref = [[-dy, dx], [dx, dy], [dy, -dx]];
+      let pick = 0; for (const [ax, ay] of pref) { const f = l.findIndex(n => n[0] - cur[0] === ax && n[1] - cur[1] === ay); if (f >= 0) { pick = f; break; } }
+      prev = cur; cur = l.splice(pick, 1)[0];
+    }
+    const pts = ring.filter((p, i) => { const a = ring[(i - 1 + ring.length) % ring.length], b = ring[(i + 1) % ring.length]; return (p[0] - a[0]) * (b[1] - p[1]) - (p[1] - a[1]) * (b[0] - p[0]) !== 0; }).map(([i, j]) => [xs[i], ys[j]]);
+    if (pts.length >= 3) rings.push(pts.concat([pts[0]]));
+  }
+  const area = r => r.slice(0, -1).reduce((a, p, i) => a + p[0] * r[i + 1][1] - r[i + 1][0] * p[1], 0) / 2;
+  const inRing = (p, r) => { let c = false; for (let i = 0, j = r.length - 2; i < r.length - 1; j = i++) { const a = r[i], b = r[j]; if ((a[1] > p[1]) !== (b[1] > p[1]) && p[0] < (b[0] - a[0]) * (p[1] - a[1]) / (b[1] - a[1]) + a[0]) c = !c; } return c; };
+  const outers = rings.filter(r => area(r) > 0).map(r => [r]), holes = rings.filter(r => area(r) < 0);
+  for (const h of holes) {
+    const m = [(h[0][0] + h[1][0]) / 2 + (h[1][1] - h[0][1]) * 1e-7, (h[0][1] + h[1][1]) / 2 - (h[1][0] - h[0][0]) * 1e-7];
+    const o = outers.filter(o => inRing(m, o[0])).sort((a, b) => area(a[0]) - area(b[0]))[0]; if (o) o.push(h);
+  }
+  return outers;
+}
+let COVER_POLY = { key: '', poly: null };
 function coverFilter() {
   const rs = coverRects();
   if (!rs.length) return true;
-  return ['!', ['within', { type: 'MultiPolygon', coordinates: rs.map(([w, s, e, n]) => [[[w, s], [e, s], [e, n], [w, n], [w, s]]]) }]];
+  const key = JSON.stringify(rs);
+  if (COVER_POLY.key !== key) COVER_POLY = { key, poly: unionRects(rs) };
+  if (!COVER_POLY.poly.length) return true;
+  return ['!', ['within', { type: 'MultiPolygon', coordinates: COVER_POLY.poly }]];
 }
 function applyCoverage() {
   if (!map || !map.getStyle()) return;
