@@ -138,7 +138,7 @@ body.collapsed #toolbar,body.collapsed #toast{left:50%}
 #side header svg{flex:none}
 #side header h1{font-size:20px;margin:0;letter-spacing:-.01em}
 .hm{width:26px;height:26px;border-radius:50%;background:#2e7d32;color:#fff;font-weight:800;font-size:13px;display:flex;align-items:center;justify-content:center;border:2px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,.45);cursor:grab}.hm.b{background:#c62828}.sumgrp>summary{list-style:none;cursor:pointer}.sumgrp>summary::-webkit-details-marker{display:none}.sumgrp .chev{display:inline-block;margin-left:6px;transition:transform .15s;font-style:normal}.sumgrp[open] .chev{transform:rotate(90deg)}.sumlist{padding:2px 0 8px 22px}.sumitem{display:flex;align-items:center;gap:6px;border-top:1px solid var(--line)}.sumname{flex:1;display:flex;flex-direction:column;align-items:flex-start;text-align:left;background:none;border:0;color:inherit;padding:7px 2px;cursor:pointer;font:inherit}.sumname:hover b{text-decoration:underline}.segc{display:flex;background:var(--chip,rgba(127,127,127,.12));border-radius:10px;padding:3px;gap:3px;margin:2px 0 6px}.segc button{flex:1;border:0;background:none;color:inherit;font:inherit;font-weight:600;font-size:13.5px;padding:7px 4px;border-radius:8px;cursor:pointer}.segc button.on{background:var(--card,#fff);box-shadow:0 1px 3px rgba(0,0,0,.2)}.lnkbtn{display:block;background:none;border:0;color:var(--muted);font:inherit;font-size:13px;padding:4px 0 10px;cursor:pointer;text-align:left}.lnkbtn:hover{color:inherit;text-decoration:underline}
-.brandpct{order:9;margin-left:4px;border:0;background:var(--soft);border-radius:12px;padding:5px 10px;display:flex;flex-direction:column;align-items:center;line-height:1.05;cursor:pointer;flex:none}.brandpct b{font-size:17px;font-weight:800;letter-spacing:-.02em}.brandpct span{font-size:10px;color:var(--muted);font-weight:600;white-space:nowrap}#side header h1{white-space:nowrap}.brandpct:hover{background:var(--hover)}
+.brandpct{order:9;margin-left:4px;border:0;background:var(--soft);border-radius:12px;padding:5px 10px;display:flex;flex-direction:column;align-items:center;line-height:1.05;cursor:pointer;flex:none}.brandpct b{font-size:17px;font-weight:800;letter-spacing:-.02em}.brandpct span{font-size:10px;color:var(--muted);font-weight:600;white-space:nowrap}#side header h1{white-space:nowrap}.brandpct:hover,.brandpct.on{background:var(--hover)}
 .extmk{display:flex;align-items:center;gap:6px;pointer-events:auto}.extmk i{width:18px;height:18px;border-radius:50%;background:#e11d48;border:3px solid #fff;box-shadow:0 1px 5px rgba(0,0,0,.45);flex:none}.extmk span{background:rgba(255,255,255,.95);color:#111;font-weight:700;font-size:12.5px;padding:3px 8px;border-radius:8px;box-shadow:0 1px 4px rgba(0,0,0,.25);white-space:nowrap}.extmk button{border:0;background:rgba(255,255,255,.95);color:#555;border-radius:50%;width:22px;height:22px;font-size:11px;padding:0;box-shadow:0 1px 4px rgba(0,0,0,.25)}
 .hkpick{display:flex;gap:10px;align-items:flex-start;padding:7px 2px;cursor:pointer}.hkpick input{margin-top:3px;width:auto;flex:none}.hkpick>span{flex:1;text-align:left}.hkpick span{display:flex;flex-direction:column}.hkpick[hidden]{display:none}.hm.a{background:#c62828}.hm.sel{outline:3px solid #ffeb3b}
 .chip-v{font-size:11px;background:var(--soft);border-radius:999px;padding:2px 8px;color:var(--muted)}
@@ -373,8 +373,6 @@ html[data-theme=dark] .maplibregl-ctrl-attrib a{color:var(--ink)}
 .mapbtn svg{stroke:currentColor}
 .mapbtn.on{background:var(--ink);color:var(--bg);box-shadow:0 0 0 3px var(--ring),0 2px 10px rgba(0,0,0,.25)}
 .mapbtn.on:hover{background:var(--ink)}
-#statsBtn{left:414px;right:auto;transition:left .25s ease,background .15s}
-body.collapsed #statsBtn{left:14px}
 #markersBtn{right:118px}
 
 /* Side panel */
@@ -459,6 +457,7 @@ html[data-theme=light] .linkrow button.on,:root:not([data-theme=dark]) .linkrow 
 @keyframes dlgf{from{opacity:0}to{opacity:1}}
 .dlg-card{background:var(--bg);color:var(--ink);border-radius:18px;box-shadow:0 20px 60px rgba(0,0,0,.35);padding:20px;width:min(380px,100%);max-height:calc(100vh - 32px);overflow:auto;animation:dlgu .16s ease}
 .dlg-card.wide{width:min(460px,100%)}
+.kbd-list{margin-top:8px}.kbd-g{font-weight:800;font-size:12px;text-transform:uppercase;letter-spacing:.04em;color:var(--muted);margin:14px 0 4px}.kbd-g:first-child{margin-top:0}.kbd-r{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:5px 0;border-bottom:1px solid var(--line);font-size:13.5px;color:var(--ink)}.kbd-r kbd{font:700 12px/1 ui-monospace,SFMono-Regular,Menlo,monospace;background:var(--soft);border:1px solid var(--line);border-bottom-width:2px;border-radius:6px;padding:4px 7px;white-space:nowrap;color:var(--ink)}
 @keyframes dlgu{from{transform:translateY(8px) scale(.98)}to{transform:none}}
 .dlg-t{font-size:17px;font-weight:800;letter-spacing:-.01em}
 .dlg-b{color:var(--muted);margin-top:6px;font-size:13.5px}
@@ -544,8 +543,6 @@ html[data-theme=dark] .maplibregl-ctrl-attrib-button{filter:invert(1)}
 .pinrow .n{font-size:11px;color:var(--muted);width:20px;text-align:right}
 
 @media (max-width:800px){
-  #statsBtn{left:auto;right:170px}
-  body.collapsed #statsBtn{left:auto}
   #toolbar:not(.ctx) button{width:54px;height:52px}
   #toolbar:not(.ctx) button span{font-size:9.5px}
   .modebar{left:50%;bottom:calc(var(--sab) + 120px)}
@@ -573,6 +570,7 @@ body.collapsed #dash{left:0}
 .dcard-h h2{font-size:16px;margin:0;letter-spacing:-.01em}
 .dcard h2.sec:first-child{margin-top:0}
 .dcols{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.bigwrap{display:flex;flex-direction:column;align-items:flex-end;gap:6px}.bigalt{display:flex;flex-direction:column;align-items:flex-end;gap:1px;font-size:12.5px;color:var(--muted);font-weight:600}.bigalt b{color:var(--text,inherit);font-weight:800;margin-left:4px}
 .bigpct{font-size:40px;font-weight:800;letter-spacing:-.03em;line-height:1}.bigpct small{font-size:18px;margin-left:2px;color:var(--muted)}
 .denrow{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 8px}
 .denck{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);border-radius:999px;padding:5px 11px;font-size:12.5px;font-weight:600;cursor:pointer;background:var(--card);color:var(--muted);user-select:none}
@@ -835,7 +833,6 @@ a.srow[data-open]:hover{background:var(--hover)}
 <button id="collapseBtn" title="Hide panel"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M15 5l-7 7 7 7"/></svg></button>
 <div id="map"></div>
 
-<button id="statsBtn" class="mapbtn" title="Stats"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M5 20V11M11 20V5M17 20v-6M3 20h18"/></svg></button>
 <button id="layersBtn" class="mapbtn" title="Map layers"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3l9 5-9 5-9-5 9-5z"/><path d="M3 13l9 5 9-5"/></svg></button>
 <button id="markersBtn" class="mapbtn" title="Markers"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 21s-7-6.5-7-12a7 7 0 0114 0c0 5.5-7 12-7 12z"/><circle cx="12" cy="9" r="2.5"/></svg></button>
 <button id="menuBtn" class="mapbtn" title="Menu"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
@@ -868,7 +865,7 @@ a.srow[data-open]:hover{background:var(--hover)}
 <script>
 'use strict';
 // ================= Config =================
-const APP_VERSION = 'V20.14';
+const APP_VERSION = 'V20.15';
 // Rough outline of the Teton Range (Teton Pass to Conant Pass, Jackson Hole side and Teton Valley side). Editable from the Layers panel.
 // Borders you can restyle (Layers -> Borders). Add an entry here to make another outline styleable.
 const BORDERS = [
@@ -956,8 +953,8 @@ function pinTypes() {
 const STATUS = {
   done: { label: 'Completed', sub: 'Credited by a completed hike', color: '#15803d' },
   been: { label: 'Been There', sub: 'Marked by you, no hike yet', color: '#0891b2' },
-  planned: { label: 'Planned', sub: 'On a planned trip with a date', color: '#2563eb' },
-  wish: { label: 'Potential', sub: 'On a potential trip, a route, or saved', color: '#a21caf' },
+  planned: { label: 'Planned', sub: 'On a planned trip with a date', color: '#8b78b4' },
+  wish: { label: 'Potential', sub: 'On a potential trip, a route, or saved', color: '#9ca3af' },
   seen: { label: 'Seen', sub: 'Seen from nearby', color: '#f59e0b' },
   none: { label: 'Not Yet', sub: 'Not been', color: '#ffffff' }
 };
@@ -1176,6 +1173,7 @@ const VERSIONS = [
   { name: 'Teton Atlas V20.11', date: '2026-11-27', notes: ['Smart snapping crosses small gaps in the map data: a trail or fork that stops a few metres short of another trail or a trailhead road (common in OpenStreetMap) is now joined to it, so snapping follows it instead of drawing off-trail. Hidden trail sections stay gaps.'] },
   { name: 'Teton Atlas V20.12', date: '2026-11-27', notes: ['Snapping downloads its own data: click where this device has no trail-and-road data yet (outside your regions, or a region downloaded before roads) and it fetches trails and roads around the click, then re-snaps. No need to run Check All Regions first.'] },
   { name: 'Teton Atlas V20.13', date: '2026-11-27', notes: ['No more doubled trails: wherever the app has its own trail data, the background map\'s copy of the trails (and their names) is hidden, so each trail is drawn once and can be clicked and snapped to.', 'Trails and roads load automatically wherever you zoom in (Trail Data → Load trails automatically), in small 0.1° areas, so the edges of regions (like the Palisades trailhead) are filled in. These areas are included in update checks.'] },
+  { name: 'Teton Atlas V20.15', date: '2026-11-29', notes: ['Tapping the % Tetons pill opens Stats and tapping it again closes them. The Stats button on the map is gone (Menu → Stats is there if the panel is collapsed).', 'With a route open, press H (or tap Hide on Map) to hide it on the map; press H again to show it.', 'Keyboard shortcuts: T Stats, M Menu, L Layers, P Markers, / Search, [ side panel, 1 2 3 tabs, D dark mode, U upload, N pin, R new route, F zoom to it, E edit a route, and more while drawing. Press ? or use Settings → Keyboard Shortcuts to see them all.', 'Potential trails are a soft gray and planned trails a muted purple (thinner and fainter, so they sit back); the same colors show on Stats, pins and hike tiles. Colors you set yourself in Settings → Status Colors or Layers are kept.', 'One overall number: the big % on Stats is now the same as the pill (the average of Peaks, Lakes, Trails, Passes and Waterfalls, completed only). Next to it you see the same number with planned trips added, and with planned and potential added.']},
   { name: 'Teton Atlas V20.14', date: '2026-11-27', notes: ['Search finds places anywhere in Idaho, Montana, Wyoming and Utah (lakes, peaks, trailheads, trails, towns) in their own section under your Teton results; pick one to fly there with a temporary marker. Nothing is added to your lists.', 'Explore lists and stats are the Tetons only; trails and places loaded elsewhere stay on the map and in search.', 'Show on Map rebuilt: grouped switches (Trails: Not Yet, Seen, Potential, Planned, Completed; Your Lines; Places; Map), and tap any row to change its color, thickness and opacity right there. Last Visit coloring dropped; hidden items show while Deleted Items is open.', 'Route and hike drawing: one Snap to control (Trails + Roads, Trails Only, Off), no color swatches (routes use day colors), smaller Hide section link.', 'Mark the Trail I Took keeps your view.', 'Header: completed hikes and an overall % of the Tetons (tap for Stats).'] },
 ];
 
@@ -1321,6 +1319,13 @@ function simplify(pts, tol) {
     if (max > tol) { keep[idx] = 1; stack.push([a, idx], [idx, b]); }
   }
   return pts.filter((_, i) => keep[i]);
+}
+// V20.15: hide or show one route on the map (the route stays in your list); H does it while a route is open
+function toggleRouteHidden(r) {
+  if (!r) return;
+  r.hidden = !r.hidden; if (!r.hidden) delete r.hidden;
+  touch();
+  toast(r.hidden ? `Hid “${r.name}” on the map.` : `Showing “${r.name}” on the map.`, 4000, { label: r.hidden ? 'Show' : 'Hide', run: () => toggleRouteHidden(r) });
 }
 function toast(msg, ms, action) {
   // action = { label, run }: shows a button that runs it. Tapping the message itself, or the x, closes the notice.
@@ -2109,7 +2114,7 @@ const tetonsOnly = () => !!data.settings.tetonsOnly;
 const trackShown = t => !(tetonsOnly() && hikeOutside(t));
 const TRACKS = () => data.tracks.filter(trackShown);
 function hikeType(t) { if (t.planned) return t.date ? 'planned' : 'potential'; return t.approved === false ? 'uploaded' : 'completed'; }
-const HIKE_TYPES = { uploaded: { label: 'Uploaded', icon: '⬆️', color: '#ea580c' }, completed: { label: 'Completed', icon: '✅', color: '#15803d' }, planned: { label: 'Planned', icon: '🗓️', color: '#2563eb' }, potential: { label: 'Potential', icon: '💭', color: '#a21caf' } };
+const HIKE_TYPES = { uploaded: { label: 'Uploaded', icon: '⬆️', color: '#ea580c' }, completed: { label: 'Completed', icon: '✅', color: '#15803d' }, planned: { label: 'Planned', icon: '🗓️', color: '#8b78b4' }, potential: { label: 'Potential', icon: '💭', color: '#9ca3af' } };
 // Status used for colors everywhere: Completed (a completed hike credited it) > Been There (marked by you) > Planned > Potential > Seen > Not Yet
 let plannedCache = { key: '', ids: new Set(), pot: new Set() };
 function planSets() {
@@ -3183,8 +3188,8 @@ const LST = {
   // V20.10: every trail type has its own look (the old single "Trails" setting still applies as their starting point)
   'tr-none': { label: 'Trails: Not Yet', kind: 'line', line: ['trail-line'], cas: ['trail-line-case'], color: { layers: ['trail-line'], def: '#a0522d', expr: ['match', ['get', 'hw'], 'track', '#8d6e63', '#a0522d'] } },
   'tr-seen': { label: 'Trails: Seen', kind: 'line', line: ['trail-seen'], cas: ['trail-seen-case'], color: { layers: ['trail-seen'], def: '#a0522d', expr: ['match', ['get', 'hw'], 'track', '#8d6e63', '#a0522d'] } },
-  'tr-wish': { label: 'Trails: Potential (on a route, potential trip or saved)', kind: 'line', line: ['trail-wish'], cas: ['trail-wish-case'], color: { layers: ['trail-wish'], def: '#9333ea' }, def: { w: 0.75, o: 0.6 } },
-  'tr-planned': { label: 'Trails: Planned (on a dated trip)', kind: 'line', line: ['trail-planned'], cas: ['trail-planned-case'], color: { layers: ['trail-planned'], def: '#7c3aed' }, def: { w: 0.7, o: 0.7 } },
+  'tr-wish': { label: 'Trails: Potential (on a route, potential trip or saved)', kind: 'line', line: ['trail-wish'], cas: ['trail-wish-case'], color: { layers: ['trail-wish'], def: '#9ca3af' }, def: { w: 0.7, o: 0.5 } },
+  'tr-planned': { label: 'Trails: Planned (on a dated trip)', kind: 'line', line: ['trail-planned'], cas: ['trail-planned-case'], color: { layers: ['trail-planned'], def: '#8b78b4' }, def: { w: 0.65, o: 0.6 } },
   'tr-done': { label: 'Trails: Completed', kind: 'line', line: ['trail-done'], cas: ['trail-done-case'], color: { layers: ['trail-done'], def: '#1e6fe0' } },
   tracks: { label: 'My Hikes (GPS lines)', kind: 'line', line: ['track-garmin', 'track-planned', 'track-pending', 'track-ignored'], cas: ['track-case'], color: { layers: ['track-garmin'], def: '#1d4ed8' } },
   completed: { label: 'Completed Trails (and hikes you drew)', kind: 'line', line: ['track-approved', 'track-manual'], cas: ['track-approved-case'], color: { layers: ['track-approved', 'track-manual'], def: '#1e6fe0' } },
@@ -3502,7 +3507,7 @@ function updateSources() {
     }
     for (const p of data.pins) if (p.status === 'been' && inFilter(p.date)) heatF.push({ type: 'Feature', properties: { w: 3 }, geometry: { type: 'Point', coordinates: [p.lon, p.lat] } });
   }
-  const routeF = (foc ? [] : data.routes).flatMap(r => {
+  const routeF = (foc ? [] : data.routes.filter(r => !r.hidden)).flatMap(r => {   // V20.15: a route you hid (H) is not drawn
     const isSel = sel.type === 'route' && sel.id === r.id, days = routeDays(r), mk = (pts, color) => ({ type: 'Feature', properties: { rid: r.id, color, sel: isSel }, geometry: { type: 'LineString', coordinates: pts.map(p => [p[0], p[1]]) } });
     if (isSel) { const l = routeLine(r); if (l.length > 1) ends.push(endPt(l[0], 'start'), endPt(l[l.length - 1], 'end')); }
     // Day colors only while you look at the route; otherwise one quiet color
@@ -5549,7 +5554,7 @@ function renderBrand() {
   const done = TRACKS().filter(t => hikeType(t) === 'completed').length, up = data.tracks.filter(t => t.approved === false).length;
   const el = $('brandSub'); if (el) el.textContent = `${done} completed hike${done === 1 ? '' : 's'}${up ? ` · ${up} to review` : ''}`;
   // V20.14: overall completion of the Teton Range, on the right (the average of the Trails, Peaks, Lakes, Passes and Waterfalls percentages on Stats)
-  const pe = $('brandPct'); if (pe) { const o = overallPct(); pe.hidden = o == null; if (o) { pe.querySelector('b').textContent = (o.pct < 10 && o.pct > 0 ? o.pct.toFixed(1) : Math.round(o.pct)) + '%'; pe.title = 'Overall: the average of ' + o.parts.map(p => `${p.label} ${p.pct.toFixed(p.pct < 10 && p.pct > 0 ? 1 : 0)}%`).join(', ') + '. Tap for Stats.'; } }
+  const pe = $('brandPct'); if (pe) { const o = overallPct(); pe.hidden = o == null; if (o) { pe.querySelector('b').textContent = fmtPct(o.pct); pe.title = 'Overall: the average of ' + o.parts.map(p => `${p.label} ${p.pct.toFixed(p.pct < 10 && p.pct > 0 ? 1 : 0)}%`).join(', ') + `. With planned: ${fmtPct(o.pctP)}. With planned and potential: ${fmtPct(o.pctW)}. Tap for Stats.`; } }
   const dot = $('pendDot'); if (dot) dot.hidden = !up;
 }
 function renderSideInner() {
@@ -5743,7 +5748,7 @@ function pageRoutes() {
   return `<button class="btn primary" style="width:100%;margin:16px 0 6px;padding:13px" data-act="newRoute">＋ Build a new route</button>
     <div class="small muted">Click points on the map. The route follows trails automatically; turn snapping off for off-trail legs.</div>
     <h2 class="sec">My routes <span class="small muted">${list.length}</span></h2>
-    ${list.map(r => { const s = r.stats || {}; return cardHTML({ title: r.name, icon: '🧭', color: routeColor(r), sub: `${fmtMi(s.len || 0)} mi · ${fmtFt(s.gain || 0)} ft gain · ${s.days || 1} day${(s.days || 1) > 1 ? 's' : ''}`, open: { type: 'route', id: r.id } }); }).join('') || '<div class="empty">No routes yet.</div>'}`;
+    ${list.map(r => { const s = r.stats || {}; return cardHTML({ title: r.name, icon: '🧭', color: routeColor(r), sub: `${fmtMi(s.len || 0)} mi · ${fmtFt(s.gain || 0)} ft gain · ${s.days || 1} day${(s.days || 1) > 1 ? 's' : ''}${r.hidden ? ' · hidden on map' : ''}`, open: { type: 'route', id: r.id } }); }).join('') || '<div class="empty">No routes yet.</div>'}`;
 }
 // Activity: your hikes by type. Uploaded (waiting for review) first, then Planned (with a date), Potential (no date) and Completed.
 function hikeCard(t, extraSub) {
@@ -5892,12 +5897,15 @@ function overallPct() {
   if (!FEATS.length) return null;
   const key = [data.editedAt, FEATS.length, Object.keys(data.visits).length, JSON.stringify(data.settings.dash || {}), rangeOnly()].join('|');
   if (OVR.key === key) return OVR.v;
-  const parts = completion().filter(c => c.k !== 'area' && c.den > 0).map(c => ({ label: c.label, pct: c.num / c.den * 100 }));
-  OVR = { key, v: parts.length ? { pct: parts.reduce((a, p) => a + p.pct, 0) / parts.length, parts } : null };
+  const parts = completion().filter(c => c.k !== 'area' && c.den > 0).map(c => ({ label: c.label, pct: c.num / c.den * 100, pctP: c.numP / c.denP * 100, pctW: c.numW / c.denW * 100 }));
+  const avg = k => parts.reduce((a, p) => a + p[k], 0) / parts.length;
+  OVR = { key, v: parts.length ? { pct: avg('pct'), pctP: avg('pctP'), pctW: avg('pctW'), parts } : null };
   return OVR.v;
 }
 function completion() {
   const o = dashOpts(), ro = rangeOnly();
+  // V20.15: what the number would be if planned trips, then planned + potential, also got done. The total grows to include them if the Total filter left them out.
+  const scen = (by, den, num) => { const dP = den + (o.den.planned ? 0 : by.planned), dW = dP + (o.den.wish ? 0 : by.wish); return { numP: num + by.planned, denP: Math.max(dP, num + by.planned), numW: num + by.planned + by.wish, denW: Math.max(dW, num + by.planned + by.wish) }; };
   const keep = f => !f.rg && (!ro || inRangeF(f)) && (!!nameOf(f) || (f.ident ? o.ident : f.kind === 'lake' ? o.unLakes : f.kind === 'peak' ? o.unPeaks : o.unOther));
   const cats = [['peak', 'Peaks', '⛰️'], ['lake', 'Lakes', '💧'], ['trail', 'Trails', '🥾'], ['pass', 'Passes', '🏔️'], ['waterfall', 'Waterfalls', '🌊'], ['area', 'Your Areas', '🟩']];
   const out = [];
@@ -5915,7 +5923,7 @@ function completion() {
         by.done += dn; by.been += bn; by[st] += rest; total += L;
       }
       const den = ST_KEYS.filter(x => o.den[x]).reduce((a, x) => a + by[x], 0) + (o.den.none ? 0 : 0), num = by.done + (o.beenDone ? by.been : 0);
-      out.push({ k, label, icon, by, den: Math.max(den, num), num, unit: 'mi', total });
+      out.push(Object.assign({ k, label, icon, by, den: Math.max(den, num), num, unit: 'mi', total }, scen(by, den, num)));
       continue;
     }
     else items = FEATS.filter(f => f.kind === k && keep(f)).map(f => ({ id: f.id, w: 1 }));
@@ -5923,10 +5931,11 @@ function completion() {
     const by = { done: 0, been: 0, planned: 0, wish: 0, seen: 0, none: 0 };
     for (const it of items) { let st = it.pin ? pinStatus(it.pin) : placeStatus(it.id); if (it.pin && st === 'been') st = 'done'; by[st] += it.w; }
     const den = ST_KEYS.filter(s => o.den[s]).reduce((a, s) => a + by[s], 0), num = by.done + (o.beenDone ? by.been : 0);
-    out.push({ k, label, icon, by, den, num, unit: k === 'trail' ? 'mi' : '', total: items.reduce((a, i) => a + i.w, 0) });
+    out.push(Object.assign({ k, label, icon, by, den, num, unit: k === 'trail' ? 'mi' : '', total: items.reduce((a, i) => a + i.w, 0) }, scen(by, den, num)));
   }
   return out;
 }
+const fmtPct = v => (v < 10 && v > 0 ? v.toFixed(1) : Math.round(v)) + '%';
 const fmtN = (v, unit) => unit === 'mi' ? v.toFixed(v < 10 ? 1 : 0) : Math.round(v).toLocaleString();
 function compRowHTML(c) {
   const o = dashOpts(), pct = c.den ? c.num / c.den * 100 : 0, segs = ['done', 'been', 'planned', 'wish', 'seen'].filter(s => o.den[s] || s === 'done');
@@ -5996,7 +6005,7 @@ function renderDash() {
   const o = dashOpts(), yr = filter.year;
   const done = TRACKS().filter(t => hikeType(t) === 'completed' && inFilter(t.date)), byT = k => TRACKS().filter(t => hikeType(t) === k);
   let miles = 0, gain = 0, nights = 0; for (const t of done) { const st = trackStatsSafe(t); miles += st.len; gain += st.gain; nights += t.nights || 0; }
-  const days = daysOut(done), rec = hikeRecords(done), comp = completion();
+  const days = daysOut(done), rec = hikeRecords(done), comp = completion(), ov = overallPct();
   const totDen = comp.filter(c => c.k !== 'trail' && c.k !== 'area').reduce((a, c) => a + c.den, 0), totNum = comp.filter(c => c.k !== 'trail' && c.k !== 'area').reduce((a, c) => a + c.num, 0);
   const swims = new Set(); for (const [id, l] of Object.entries(data.visits)) if (l.some(v => v.swim && inFilter(v.date))) swims.add(id);
   const Y = yearData(), years = Object.keys(Y).sort();
@@ -6011,8 +6020,8 @@ function renderDash() {
       <div class="dash-ctl"><label class="tswitch" title="Hide hikes entirely outside the Teton Range outline from every statistic, list and the map">${swHTML('id="dashTetons"', tetonsOnly())}<span>Tetons Only</span></label>${filterSelects().replace('class="row"', 'class="fsels"').replace(/style="flex:1"/g, 'class="fsel"')}<button class="btn sm" data-act="dashPrint" title="Print or save as PDF">🖨 Print</button><button class="x big" data-act="dashClose" title="Close">✕</button></div></div>
     <div class="dgrid six">${tile(done.length, 'Completed Hikes')}${tile((miles / M_PER_MI).toLocaleString(undefined, { minimumFractionDigits: 1, maximumFractionDigits: 1 }), 'Miles')}${tile(fmtFt(gain), 'Feet Climbed')}${tile(days, 'Days Out')}${tile(nights, 'Nights Out')}${tile(rec.dur ? Math.round(rec.dur / 36e5).toLocaleString() : '—', 'Hours on Trail', rec.dur ? (rec.durEst ? 'nights left out; some estimated' : 'moving time, nights left out') : '')}</div>
 
-    <section class="dcard"><div class="dcard-h"><h2>How Much of the Tetons You've Done</h2><span class="bigpct">${totDen ? (totNum / totDen * 100).toFixed(1) : '—'}<small>%</small></span></div>
-      <div class="small muted" style="margin:-4px 0 10px">${totNum.toLocaleString()} of ${totDen.toLocaleString()} peaks, lakes, passes and waterfalls completed.</div>
+    <section class="dcard"><div class="dcard-h"><h2>How Much of the Tetons You've Done</h2><div class="bigwrap"><span class="bigpct" title="The average of the Peaks, Lakes, Trails, Passes and Waterfalls percentages below. It counts completed only.">${ov ? ov.pct.toFixed(ov.pct < 10 && ov.pct > 0 ? 1 : 0) : '—'}<small>%</small></span>${ov ? `<span class="bigalt"><span title="Completed plus everything on a dated planned trip">+ Planned <b>${fmtPct(ov.pctP)}</b></span><span title="Completed plus planned trips plus potential trips, routes and saved places">+ Planned &amp; Potential <b>${fmtPct(ov.pctW)}</b></span></span>` : ''}</div></div>
+      <div class="small muted" style="margin:-4px 0 10px">Average of the five percentages below, completed only. ${totNum.toLocaleString()} of ${totDen.toLocaleString()} peaks, lakes, passes and waterfalls completed.</div>
       <div class="denrow one">
         <details class="msel"><summary class="denck on">Total: ${ST_KEYS.filter(k => o.den[k]).length === ST_KEYS.length ? 'All' : ST_KEYS.filter(k => o.den[k]).length + ' of 6'} ▾${ib('Which statuses make up the total each percentage is out of. Uncheck Not Yet to see how much of what you have planned or marked you have done.')}</summary>
           <div class="msel-p">${ST_KEYS.map(k => `<label><input type="checkbox" data-den="${k}" ${o.den[k] ? 'checked' : ''}><i style="background:${stColor(k)}"></i><span><b>${STATUS[k].label}</b><span class="small muted">${STATUS[k].sub}</span></span></label>`).join('')}</div></details>
@@ -6161,7 +6170,6 @@ function ideasHTML() {
     ${list.map((it, i) => `<div class="wp"><span class="num">${i + 1}</span><span style="flex:1">${esc(it)}</span><button class="x" data-act="ideaDel" data-i="${i}" title="Delete">×</button></div>`).join('') || '<div class="empty small">Nothing here yet.</div>'}
     ${list.length ? '<div class="row"><button class="btn sm" data-act="ideaCopy">Copy List</button><button class="btn sm danger" data-act="ideaDelAll">Delete All</button></div>' : ''}`;
 }
-$('statsBtn').addEventListener('click', e => { e.stopPropagation(); if ($('dash').hidden) openDash(); else closeDash(); });
 $('dash').addEventListener('click', e => {
   const info = e.target.closest('.ib');
   if (info) { e.preventDefault(); e.stopPropagation(); const tip = $('dtip'), box = $('dash').getBoundingClientRect(), r = info.getBoundingClientRect(); tip.hidden = false; tip.classList.add('wrap'); tip.textContent = info.dataset.info; tip.style.left = Math.min(r.left - box.left, box.width - 300) + 'px'; tip.style.top = (r.bottom - box.top + $('dash').scrollTop + 6) + 'px'; clearTimeout(tip.tm); tip.tm = setTimeout(() => { tip.hidden = true; tip.classList.remove('wrap'); }, 5000); return; }
@@ -6454,7 +6462,7 @@ function pageRoute(d) {
     ${chartHTML(prof, breaks)}
     <div class="row"><button class="btn primary" data-act="planRoute" data-k="planned">🗓️ Plan It (Pick a Date)</button><button class="btn" data-act="planRoute" data-k="potential">💭 Add to Potential</button></div>
     <div class="linkrow">
-      <button data-act="preview">▶ Preview in 3D</button><button data-act="editRoute">✏️ Edit Route</button><button data-act="gpxRoute">⬇ GPX for Your Watch</button><button data-act="hikedRoute">✅ I Hiked This</button><button data-act="delRoute" style="color:#dc2626">🗑 Delete</button>
+      <button data-act="preview">▶ Preview in 3D</button><button data-act="editRoute">✏️ Edit Route</button><button data-act="gpxRoute">⬇ GPX for Your Watch</button><button data-act="hikedRoute">✅ I Hiked This</button><button data-act="hideRoute">${r.hidden ? '👁 Show on Map (H)' : '🙈 Hide on Map (H)'}</button><button data-act="delRoute" style="color:#dc2626">🗑 Delete</button>
     </div>
     <h2 class="sec">Segments</h2>
     ${segs.map((s, i) => { const camp = segs.length > 1 && i < segs.length - 1 ? (r.wps.filter(w => w.brk)[i] || {}).camp : null; return segHTML(segs.length > 1 ? ((r.dayNames || [])[i] || 'Day ' + (i + 1)) : 'Full route', DAY_COLORS[i % DAY_COLORS.length], s) + (segs.length > 1 ? `<div class="row" style="margin:-2px 0 6px 17px"><button class="btn sm" data-act="gpxDay" data-i="${i}">GPX for Day ${i + 1}</button></div>` : '') + (segs.length > 1 && i < segs.length - 1 ? `<div class="camprow"><span>⛺</span><b>Night ${i + 1}</b><span class="small muted">${esc(camp || 'Camp (name it in Edit Route)')}</span></div>` : ''); }).join('')}
@@ -6844,6 +6852,10 @@ function pageSettings() {
     <details class="set" data-k="look" ${setOpen('look', false)}><summary>Appearance<span class="sv">${({ light: 'Light', dark: 'Dark', auto: 'Match my device' })[s.theme || 'auto']}</span></summary>
       <div class="segbtn" style="margin:2px 0 6px">${[['light', '☀︎ Light'], ['dark', '☾ Dark'], ['auto', 'Match My Device']].map(([k, l]) => `<button data-theme="${k}" class="${(s.theme || 'auto') === k ? 'on' : ''}">${l}</button>`).join('')}</div>
       <div class="small muted">Also in the menu. This choice stays on this device. The map keeps its normal brightness in dark mode; pick Layers → Dark Map for a dark map.</div>
+    </details>
+    <details class="set" data-k="keys" ${setOpen('keys', false)}><summary>Keyboard Shortcuts<span class="sv">press ? anywhere</span></summary>
+      <button class="btn" data-act="showKeys" style="margin:2px 0 6px">⌨︎ Show All My Shortcuts</button>
+      <div class="small muted">Single keys such as T for Stats, M for Menu, L for Layers, / for search and H to hide an open route. They never fire while you are typing.</div>
     </details>
     <details class="set" data-k="region" ${setOpen('region', false)}><summary>Time &amp; Map Details<span class="sv">${esc((TZ_CHOICES.find(z => z[0] === TZ()) || [TZ(), TZ()])[1].replace(/ \(.*/, ''))}</span></summary>
       <label class="f">Time Zone for Hikes</label><select id="sTz">${TZ_CHOICES.map(([k, l]) => `<option value="${k}" ${TZ() === k ? 'selected' : ''}>${l}</option>`).join('')}</select>
@@ -7494,6 +7506,8 @@ function onAction(act, el) {
       const nt = { id: uid(), name: r.name, date, trip: '', notes: 'Logged from planned route.', segments: [{ src: 'manual', pts: routeLine(r).map(q => q.slice()) }] };
       data.tracks.push(nt); const n = matchTrack(nt).length; touch({ noRender: true }); openDetail({ type: 'track', id: nt.id }); toast(`Logged as a hike${n ? `, matched ${n} places` : ''}.`); }); break;
     }
+    case 'hideRoute': toggleRouteHidden(r); break;
+    case 'showKeys': showShortcuts(); break;
     case 'delRoute': sure('Delete this route?', { body: 'You can restore it from Deleted Items.' }).then(ok => { if (ok) { trashPut('route', r); touch({ noRender: true }); goBack(); } }); break;
     case 'saveRoute': r.notes = $('rNotes').value; touch(); toast('Saved.'); break;
     case 'split': if (t && d.type === 'review') reviewReturn = t.id; setMode('split'); break;
@@ -7568,7 +7582,7 @@ function onAction(act, el) {
     case 'edUndo': undoPoint(); break;
     case 'campPick': startCampPick(); break;
     case 'extPick': extPick(el.dataset.q, el.dataset.i); break;
-    case 'openStats': openDash(); break;
+    case 'openStats': if ($('dash').hidden) openDash(); else closeDash(); break;
     case 'edSnapMode': if (editor) { const k = el.dataset.k; if (k !== 'off' && (data.settings.snapRoads !== false) !== (k === 'both')) { data.settings.snapRoads = k === 'both'; buildGraph(); touch({ noRender: true }); } setEdSnap(k !== 'off'); data.settings.snap = k !== 'off'; renderToolbar(); renderSide(); } break;
     case 'sumTog': { const dv = view.detail, dt = el.parentElement; dt.open = !dt.open; dv.sumOpen = dv.sumOpen || {}; dv.sumOpen[el.dataset.k] = dt.open; break; }
     case 'revShow': showItemOnMap(el.dataset.id); break;
@@ -7781,7 +7795,7 @@ function togglePop(id) {
 }
 function popButtons() {
   for (const k of ['menu', 'layers', 'markers']) $(k + 'Btn').classList.toggle('on', !$(k).hidden);
-  $('statsBtn').classList.toggle('on', !$('dash').hidden);
+  const bp = $('brandPct'); if (bp) bp.classList.toggle('on', !$('dash').hidden);
 }
 const MI = {   // menu icons (line style, follow the text color)
   upload: '<path d="M12 16V4M7 9l5-5 5 5"/><path d="M4 15v4a1 1 0 001 1h14a1 1 0 001-1v-4"/>',
@@ -7811,6 +7825,7 @@ function renderMenu() {
   $('menu').innerHTML = `<div class="menu-h"><img src="icon-192.png" alt="" class="logo sm"><div style="flex:1;min-width:0"><b>Teton Atlas</b><div class="sub" id="syncSub">${esc(syncOn() ? (sync.msg || syncIdle()) : 'Sync is off on this device')}</div></div><button class="vchip" data-menu="history" title="Version history">${APP_VERSION}</button></div>
     <div class="mh">Hikes</div>
     ${item('gpx', 'upload', 'Import GPX Hikes', 'From your watch or phone')}
+    ${item('stats', 'data', 'Stats', 'Your totals and how much of the Tetons you have done')}
     ${pend ? item('pending', 'review', 'Review Pending Hikes', `${pend} waiting to be completed`, `<span class="mbadge">${pend}</span>`) : ''}
     <div class="mh">Map</div>
     ${item('pdfMap', 'print', 'Print a Map (PDF)', 'Grid, scale, title; saved for later')}
@@ -7851,6 +7866,7 @@ $('menu').addEventListener('click', e => {
   if (m === 'importOld') $('oldFile').click();
   if (m === 'importJson') $('jsonFile').click();
   if (m === 'gpx') $('gpxFile').click();
+  if (m === 'stats') { if (editor) stopEditor(); if (areaEd) stopAreaEditor(); if ($('dash').hidden) openDash(); }
   if (m === 'pending') { leave(); reviewNext(); }
   if (m === 'fetchAll' || m === 'fetchView') onAction(m);
   if (m === 'exportJson') exportBackup();
@@ -8206,11 +8222,65 @@ $('jsonFile').addEventListener('change', async e => {
   try { HX.tag = { label: 'Restored a backup (' + f.name + ')' }; const n = mergeData(JSON.parse(await f.text())); touch(); if (data.settings.photoStore) migratePhotosToStore(); toast(`Imported ${n} items.`); } catch (err) { toast('Could not import: ' + err.message, 7000); }
 });
 document.addEventListener('keydown', e => {
-  const typing = /INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName);
+  const typing = /INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName) || (document.activeElement && document.activeElement.isContentEditable);
   if (e.key === 'Escape' && cutSel) { stopCut(); return; }
   if (e.key === 'Escape') { stopPreview(); if (mode === 'pin' || mode === 'split') setMode('browse'); else if (pinDraft && !document.querySelector('.dlg')) cancelPinDraft(); }
   if (!typing && editor && (e.key === 'Backspace' || (e.key === 'z' && (e.metaKey || e.ctrlKey)))) { e.preventDefault(); undoPoint(); }
   if (!typing && (e.key === 's') && (e.metaKey || e.ctrlKey)) { e.preventDefault(); saveFile(); }
+});
+
+// ================= Keyboard shortcuts (V20.15) =================
+// One list drives both the keys and the cheat sheet (Settings → Keyboard Shortcuts, or press ?). Keys are ignored while you type in a box,
+// while a dialog is open, and when Ctrl / ⌘ / Alt is held (except the ones marked mod).
+const KEYS_NOW = () => editor ? 'draw' : (areaEd || hed) ? 'none' : view.detail && view.detail.type === 'route' ? 'route' : 'any';
+const SHORTCUTS = [
+  { g: 'Anywhere', k: '?', t: 'Show this list', ctx: 'any,route', run: () => showShortcuts() },
+  { g: 'Anywhere', k: '/', t: 'Search', ctx: 'any,route', run: () => { setCollapsed(false); $('q').focus(); $('q').select(); } },
+  { g: 'Anywhere', k: '[', t: 'Hide or show the side panel', ctx: 'any,route,draw', run: () => setCollapsed(!document.body.classList.contains('collapsed')) },
+  { g: 'Anywhere', k: '1', t: 'Explore tab', ctx: 'any,route', run: () => setTab('explore') },
+  { g: 'Anywhere', k: '2', t: 'Routes tab', ctx: 'any,route', run: () => setTab('routes') },
+  { g: 'Anywhere', k: '3', t: 'Activity tab', ctx: 'any,route', run: () => setTab('activity') },
+  { g: 'Anywhere', k: 'T', t: 'Stats (open or close)', ctx: 'any,route', run: () => { if ($('dash').hidden) openDash(); else closeDash(); } },
+  { g: 'Anywhere', k: 'M', t: 'Menu', ctx: 'any,route,draw', run: () => togglePop('menu') },
+  { g: 'Anywhere', k: 'L', t: 'Map layers', ctx: 'any,route', run: () => togglePop('layers') },
+  { g: 'Anywhere', k: 'P', t: 'Markers (pin types)', ctx: 'any,route', run: () => togglePop('markers') },
+  { g: 'Anywhere', k: 'D', t: 'Switch between light and dark', ctx: 'any,route', run: () => { setTheme(themeNow() === 'dark' ? 'light' : 'dark'); toast(themeNow() === 'dark' ? 'Dark mode.' : 'Light mode.', 1500); } },
+  { g: 'Anywhere', k: 'U', t: 'Upload GPX hikes', ctx: 'any,route', run: () => $('gpxFile').click() },
+  { g: 'Anywhere', k: 'N', t: 'Drop a new pin', ctx: 'any,route', run: () => { if (mode === 'browse') setMode('pin'); } },
+  { g: 'Anywhere', k: 'R', t: 'Draw a new route', ctx: 'any,route', run: () => startEditor('route') },
+  { g: 'Anywhere', k: 'F', t: 'Zoom the map to what is open', ctx: 'any,route', run: () => { if (!view.detail) return; const c = coordsOf(view.detail); if (c && c.length) fitTo(c, 15); } },
+  { g: 'Anywhere', k: 'Backspace', t: 'Back one page', ctx: 'any,route', run: () => { if (view.detail) goBack(); } },
+  { g: 'Anywhere', k: 'Esc', t: 'Close a menu or the Stats, cancel a pin', ctx: '', run: null },
+  { g: 'Anywhere', k: '⌘/Ctrl S', t: 'Save file', ctx: '', run: null },
+  { g: 'A route is open', k: 'H', t: 'Hide it on the map (press again to show it)', ctx: 'route', run: () => toggleRouteHidden(findRoute(view.detail.id)) },
+  { g: 'A route is open', k: 'E', t: 'Edit the route', ctx: 'route', run: () => { const r = findRoute(view.detail.id); if (r) { const b = document.querySelector('[data-act="editRoute"]'); if (b) b.click(); } } },
+  { g: 'Drawing a route', k: 'S', t: 'Turn snapping to trails on or off', ctx: '', run: null },
+  { g: 'Drawing a route', k: '⌘/Ctrl Z', t: 'Undo the last point (Backspace does too)', ctx: '', run: null },
+  { g: 'Drawing a route', k: '⌘/Ctrl ⇧ Z', t: 'Redo', ctx: '', run: null },
+  { g: 'Drawing a route', k: 'R', t: 'Reverse the direction', ctx: 'draw', run: () => tbAction('reverse') },
+  { g: 'Drawing a route', k: 'O', t: 'Out and back', ctx: 'draw', run: () => tbAction('outback') },
+  { g: 'Drawing a route', k: 'L', t: 'Close it into a loop', ctx: 'draw', run: () => tbAction('loop') },
+  { g: 'Drawing a route', k: 'C', t: 'Mark a campsite', ctx: 'draw', run: () => tbAction('camp') },
+  { g: 'Drawing a route', k: 'D', t: 'Start the next day', ctx: 'draw', run: () => tbAction('addday') },
+  { g: 'Drawing a route', k: '⌘/Ctrl Enter', t: 'Save', ctx: 'draw', mod: true, key: 'Enter', run: () => tbAction('save') },
+  { g: 'Trimming a hike', k: '← →', t: 'Move the trim handle (⇧ for 10 at a time)', ctx: '', run: null },
+  { g: 'Trimming a hike', k: '⌘/Ctrl Z', t: 'Undo', ctx: '', run: null },
+];
+function showShortcuts() {
+  const groups = [...new Set(SHORTCUTS.map(x => x.g))];
+  dialog({ title: 'Keyboard Shortcuts', ok: 'Done', body: `<div class="kbd-list">${groups.map(g => `<div class="kbd-g">${esc(g)}</div>${SHORTCUTS.filter(x => x.g === g).map(x => `<div class="kbd-r"><span>${esc(x.t)}</span><kbd>${esc(x.k)}</kbd></div>`).join('')}`).join('')}<div class="small muted" style="margin-top:10px">Shortcuts do nothing while you are typing in a box. On a phone there is no keyboard, so use the buttons.</div></div>` });
+  const c = $('dlg').querySelector('[data-dlg="0"]'); if (c) c.remove();
+  const card = $('dlg').querySelector('.dlg-card'); if (card) card.classList.add('wide');
+}
+document.addEventListener('keydown', e => {
+  const ae = document.activeElement, typing = ae && (/^(INPUT|TEXTAREA|SELECT)$/.test(ae.tagName) || ae.isContentEditable);
+  if (typing || e.defaultPrevented || !$('dlg').hidden) return;
+  if (e.key === 'Escape') { if (!$('menu').hidden || !$('layers').hidden || !$('markers').hidden) { closeAllPops(); popButtons(); } else if (!$('dash').hidden && !editor && !areaEd) closeDash(); return; }
+  const mod = e.ctrlKey || e.metaKey, ctx = KEYS_NOW();
+  const key = e.key.toLowerCase();
+  const hit = SHORTCUTS.find(x => x.run && x.ctx.split(',').includes(ctx) && !!x.mod === mod && !e.altKey && (x.key || x.k).toLowerCase() === key);
+  if (!hit) return;
+  e.preventDefault(); hit.run();
 });
 window.addEventListener('beforeunload', e => { if (dirty) { e.preventDefault(); e.returnValue = ''; } });
 
