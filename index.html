@@ -875,7 +875,7 @@ a.srow[data-open]:hover{background:var(--hover)}
 <script>
 'use strict';
 // ================= Config =================
-const APP_VERSION = 'V20.22';
+const APP_VERSION = 'V20.23';
 // Rough outline of the Teton Range (Teton Pass to Conant Pass, Jackson Hole side and Teton Valley side). Editable from the Layers panel.
 // Borders you can restyle (Layers -> Borders). Add an entry here to make another outline styleable.
 const BORDERS = [
@@ -976,7 +976,10 @@ const AREA_TYPES = {
 };
 const COLORS = ['#9333ea', '#ff6d00', '#d62828', '#1e88e5', '#00897b', '#2e7d32', '#6d4c41', '#111111'];
 // V20.9: planned routes default to violet (old routes saved with the old orange default switch too), so they never read as done
-const ROUTE_DEF = '#9ca3af', routeColor = r => ROUTE_DEF;   // V20.14: routes have no color of their own (days get day colors when open); change all routes in Show on Map → Routes
+const ROUTE_DEF = '#9ca3af';
+// V20.23: a route that has a hike made from it (a Potential or Planned trip, or a completed hike) takes that hike's status color; the hike is the one drawn on the map.
+const routeHike = r => { const l = data.tracks.filter(t => t.routeId === r.id); return l.find(t => !t.planned) || l.find(t => t.planned && t.date) || l[0] || null; };
+const routeColor = r => { const h = routeHike(r); return h ? HIKE_TYPES[hikeType(h)].color : ROUTE_DEF; };   // V20.14: routes have no color of their own (days get day colors when open); change all routes in Show on Map → Routes
 const DAY_COLORS = ['#9be15d', '#72d6e0', '#7b6cf6', '#f6a76c', '#f06292', '#ffd54f', '#4db6ac'];
 const KIND_INFO = {
   peak: { label: 'Peak', icon: '⛰️' }, pass: { label: 'Pass', icon: '🏔️' }, waterfall: { label: 'Waterfall', icon: '🌊' },
@@ -993,6 +996,10 @@ const BASES = {
 };
 const isVectorBase = k => !!(BASES[k] && BASES[k].vector);
 const VERSIONS = [
+  { v: 'V20.23', notes: [
+    'Fixed: a route you turned into a Planned trip still drew its own gray (Potential) line, and still marked the trails and places along it as Potential. Now the trip is the only line drawn, in its status color, and everything along it follows the trip.',
+    'Editing a route updates the trip made from it. "I hiked this" on a route with a trip marks that trip Completed instead of making another hike.',
+  ] },
   { v: 'V20.22', notes: [
     'One plan per route: duplicate Planned / Potential copies of the same route merge automatically (the dated one stays, extras go to Deleted Items), and a route that has a plan shows it with an Open Plan button instead of the status buttons.',
   ] },
@@ -2166,7 +2173,7 @@ function planSets() {
   if (plannedCache.key === key) return plannedCache;
   const ids = new Set(), pot = new Set();
   for (const t of data.tracks) if (t.planned) { const smp = trackSamples(t); if (smp.length > 1) for (const h of matchHits(smp)) (t.date ? ids : pot).add(h.id); }
-  for (const r of data.routes) { const smp = resample(routeLine(r), 15); if (smp.length > 1) for (const h of matchHits(smp)) pot.add(h.id); }
+  for (const r of data.routes) { if (routeHike(r)) continue; const smp = resample(routeLine(r), 15); if (smp.length > 1) for (const h of matchHits(smp)) pot.add(h.id); }
   plannedCache = { key, ids, pot };
   return plannedCache;
 }
@@ -3555,7 +3562,7 @@ function updateSources() {
     }
     for (const p of data.pins) if (p.status === 'been' && inFilter(p.date)) heatF.push({ type: 'Feature', properties: { w: 3 }, geometry: { type: 'Point', coordinates: [p.lon, p.lat] } });
   }
-  const routeF = (foc ? [] : data.routes.filter(r => !r.hidden)).flatMap(r => {   // V20.15: a route you hid (H) is not drawn
+  const routeF = (foc ? [] : data.routes.filter(r => !r.hidden && (!routeHike(r) || (sel.type === 'route' && sel.id === r.id)))).flatMap(r => {   // V20.15: a route you hid (H) is not drawn
     const isSel = sel.type === 'route' && sel.id === r.id, days = routeDays(r), mk = (pts, color) => ({ type: 'Feature', properties: { rid: r.id, color, sel: isSel }, geometry: { type: 'LineString', coordinates: pts.map(p => [p[0], p[1]]) } });
     if (isSel) { const l = routeLine(r); if (l.length > 1) ends.push(endPt(l[0], 'start'), endPt(l[l.length - 1], 'end')); }
     // Day colors only while you look at the route; otherwise one quiet color
@@ -4289,6 +4296,7 @@ async function saveEditor() {
     Object.assign(r, { name: ($('edName') && $('edName').value.trim()) || e.name || 'Route', color: e.color, notes: e.notes, wps: e.wps.map((w, i) => Object.assign({ c: w.c, brk: !!w.brk, snap: w.snap }, w.brk && (e.camps || [])[i] ? { camp: e.camps[i] } : {})), legs, dayNames: (e.dayNames || []).slice() });
     const st = lineStats(routeLine(r)); r.stats = { len: st.len, gain: st.gain, loss: st.loss, days: routeBreaks(r).length + 1 };
     if (!findRoute(r.id)) data.routes.push(r);
+    for (const t of data.tracks) if (t.routeId === r.id && t.planned) { const days = routeDays(r); t.segments = days.map(pts => ({ src: 'manual', pts })); t.nights = Math.max(0, days.length - 1); t.name = t.name || r.name; }   // V20.23: the trip follows the route
     if (e.plan) {   // "Plan a Trip": the route becomes a Potential trip right away (a date makes it Planned)
       const days = routeDays(r), nt = { id: uid(), name: r.name === 'New route' ? 'New trip' : r.name, date: '', trip: '', notes: '', planned: true, approved: true, camps: [], nights: Math.max(0, days.length - 1), routeId: r.id, segments: days.map(pts => ({ src: 'manual', pts })) };
       data.tracks.push(nt); stopEditor(); touch({ noRender: true }); openDetail({ type: 'track', id: nt.id }, true); toast('Saved as a Potential trip. Give it a date to make it Planned.', 6000); return;
@@ -6600,7 +6608,7 @@ function pageRoute(d) {
     <div class="d-sub">Route · created ${fmtDate(r.created)}</div>
     <div class="stats">${statHTML(fmtMi(len), 'mi', 'Length')}${statHTML(fmtFt(c.gain), 'ft', 'Elev. gain')}${statHTML(estTime(len, c.gain), 'hr', 'Est. time')}${statHTML(segs.length, '', segs.length > 1 ? 'Segments' : 'Segment')}</div>
     ${chartHTML(prof, breaks)}
-    ${(() => { const pl = data.tracks.find(x => x.routeId === r.id && x.planned); if (pl) { const ty = hikeType(pl); return `<div class="stcard"><div class="row" style="margin:0;align-items:center"><span class="si" style="width:10px;height:10px;border-radius:50%;background:${HIKE_TYPES[ty].color};flex:none"></span><div style="flex:1"><b>${HIKE_TYPES[ty].label}</b><div class="small muted">${pl.date ? fmtDate(pl.date) : 'No date yet'}. This route already has a plan.</div></div><button class="btn primary sm" data-act="openPlan" data-id="${pl.id}">Open Plan</button></div></div>`; } return `<div class="stcard"><div class="seg2 stseg">${['potential', 'planned', 'completed'].map(k => `<button data-act="${k === 'completed' ? 'hikedRoute' : 'planRoute'}" data-k="${k}" class="${k === 'potential' ? 'on' : ''}" style="--c:${HIKE_TYPES[k].color}"><span class="si" style="background:${HIKE_TYPES[k].color}"></span>${HIKE_TYPES[k].label}</button>`).join('')}</div>
+    ${(() => { const pl = routeHike(r); if (pl) { const ty = hikeType(pl); return `<div class="stcard"><div class="row" style="margin:0;align-items:center"><span class="si" style="width:10px;height:10px;border-radius:50%;background:${HIKE_TYPES[ty].color};flex:none"></span><div style="flex:1"><b>${HIKE_TYPES[ty].label}</b><div class="small muted">${pl.date ? fmtDate(pl.date) : 'No date yet'}. ${ty === 'completed' ? 'You hiked this route.' : 'This route already has a plan.'}</div></div><button class="btn primary sm" data-act="openPlan" data-id="${pl.id}">${ty === 'completed' ? 'Open Hike' : 'Open Plan'}</button></div></div>`; } return `<div class="stcard"><div class="seg2 stseg">${['potential', 'planned', 'completed'].map(k => `<button data-act="${k === 'completed' ? 'hikedRoute' : 'planRoute'}" data-k="${k}" class="${k === 'potential' ? 'on' : ''}" style="--c:${HIKE_TYPES[k].color}"><span class="si" style="background:${HIKE_TYPES[k].color}"></span>${HIKE_TYPES[k].label}</button>`).join('')}</div>
       <div class="small muted" style="margin-top:6px">A route is a Potential idea until you pick a status: Planned asks for a date, Completed logs it as a hike.</div></div>`; })()}
     <div class="acts"><button class="act" data-act="editRoute"><span>✏️</span>Edit Route</button><button class="act" data-act="preview"><span>▶</span>Preview in 3D</button><button class="act" data-act="gpxRoute"><span>⬇</span>GPX for Watch</button></div>
     ${sect('rseg', 'Segments', segs.length, `${segs.map((s, i) => { const camp = segs.length > 1 && i < segs.length - 1 ? (r.wps.filter(w => w.brk)[i] || {}).camp : null; return segHTML(segs.length > 1 ? ((r.dayNames || [])[i] || 'Day ' + (i + 1)) : 'Full route', DAY_COLORS[i % DAY_COLORS.length], s) + (segs.length > 1 ? `<div class="row" style="margin:-2px 0 6px 17px"><button class="btn sm" data-act="gpxDay" data-i="${i}">GPX for Day ${i + 1}</button></div>` : '') + (segs.length > 1 && i < segs.length - 1 ? `<div class="camprow"><span>⛺</span><b>Night ${i + 1}</b><span class="small muted">${esc(camp || 'Camp (name it in Edit Route)')}</span></div>` : ''); }).join('')}
@@ -7680,7 +7688,8 @@ function onAction(act, el) {
     }
     case 'hikedRoute': {
       askText('When Did You Hike It?', { type: 'date', value: today(), ok: 'Log Hike' }).then(date => { if (!date) return;
-      const nt = { id: uid(), name: r.name, date, trip: '', notes: 'Logged from planned route.', segments: [{ src: 'manual', pts: routeLine(r).map(q => q.slice()) }] };
+      const pl = data.tracks.find(x => x.routeId === r.id && x.planned); if (pl) { pl.date = date; setHikeStatus(pl, 'completed'); touch({ noRender: true }); openDetail({ type: 'track', id: pl.id }); toast('Marked the trip Completed.'); return; }
+      const nt = { id: uid(), name: r.name, date, trip: '', notes: 'Logged from planned route.', routeId: r.id, segments: [{ src: 'manual', pts: routeLine(r).map(q => q.slice()) }] };
       data.tracks.push(nt); const n = matchTrack(nt).length; touch({ noRender: true }); openDetail({ type: 'track', id: nt.id }); toast(`Logged as a hike${n ? `, matched ${n} places` : ''}.`); }); break;
     }
     case 'hideRoute': toggleRouteHidden(r); break;
