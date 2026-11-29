@@ -328,7 +328,7 @@ details.set[open]{padding-bottom:6px}
 .dragrow{border-radius:14px;transition:outline-color .1s}
 .dragrow.dragging{opacity:.45}
 .dragrow.dragover{outline:2px dashed #2e7d32;outline-offset:2px}
-.dragrow .mv{padding:0 4px 8px;gap:6px}
+.dragrow{position:relative}.dragrow[draggable=true]{cursor:grab}.dragrow .grip{position:absolute;right:10px;top:10px;color:var(--muted);font-size:15px;letter-spacing:-3px;pointer-events:none;opacity:.7}
 .exmore{background:#f6f8f4;border-radius:14px;padding:10px 12px;margin:8px 0}
 .exmore select{margin-bottom:6px}
 
@@ -875,7 +875,7 @@ a.srow[data-open]:hover{background:var(--hover)}
 <script>
 'use strict';
 // ================= Config =================
-const APP_VERSION = 'V20.20';
+const APP_VERSION = 'V20.21';
 // Rough outline of the Teton Range (Teton Pass to Conant Pass, Jackson Hole side and Teton Valley side). Editable from the Layers panel.
 // Borders you can restyle (Layers -> Borders). Add an entry here to make another outline styleable.
 const BORDERS = [
@@ -993,6 +993,9 @@ const BASES = {
 };
 const isVectorBase = k => !!(BASES[k] && BASES[k].vector);
 const VERSIONS = [
+  { v: 'V20.21', notes: [
+    'Activity: Planned trips are always listed by date, soonest first, and the Up / Down buttons are gone. Potential trips are reordered by dragging (⋮⋮ handle).',
+  ] },
   { v: 'V20.20', notes: [
     'Activity filter (All, Uploaded, Completed, Planned, Potential) is a tidy row again; a style clash had stacked it.',
     'A route can only have one plan: tapping Plan It or Add to Potential on a route that already has one opens it instead of making a second copy (that is what was showing a trip as both Planned and Potential).',
@@ -5810,9 +5813,9 @@ function pageActivity() {
   if (show('uploaded') && up.length) html += `<div class="sect-h" style="--c:${HIKE_TYPES.uploaded.color}"><h2 class="sec">⬆️ Uploaded <span class="small muted">${up.length}</span></h2><div class="row" style="margin:0;flex-wrap:nowrap"><button class="btn sm" data-act="approveAll" title="Complete every upload with the places on its line, without reviewing">Complete All</button><button class="btn sm primary" data-act="reviewAll">Review ${up.length > 1 ? 'All' : 'It'} →</button></div></div>
     <div class="small muted" style="margin-bottom:4px">Raw GPX files. Review each one (path, places, details) to make it Completed. Nothing counts until then.</div>${up.map(t => hikeCard(t)).join('')}`;
   if (show('planned') && pl.length) html += `<div class="sect-h"><h2 class="sec">🗓️ Planned <span class="small muted">${pl.length}</span></h2><button class="btn sm" data-act="gpxPlanned">GPX</button></div>
-    <div class="small muted" style="margin-bottom:4px">Trips with a date. Drag to reorder, or use Up and Down.</div>${dragList(pl)}`;
+    <div class="small muted" style="margin-bottom:4px">Trips with a date, soonest first. Change a trip's date to move it.</div>${dragList(pl, false)}`;
   if (show('potential') && po.length) html += `<div class="sect-h"><h2 class="sec">💭 Potential <span class="small muted">${po.length}</span></h2></div>
-    <div class="small muted" style="margin-bottom:4px">Someday trips with no date yet. Give one a date and it becomes Planned.</div>${dragList(po)}`;
+    <div class="small muted" style="margin-bottom:4px">Someday trips with no date yet. Drag to put them in your own order. Give one a date and it becomes Planned.</div>${dragList(po, true)}`;
   if (show('completed')) {
     if (done.length) html += `<div class="sect-h"><h2 class="sec">✅ Completed <span class="small muted">${done.length}</span></h2></div>`;
     let yr = null;
@@ -5822,13 +5825,12 @@ function pageActivity() {
   else if (f !== 'all' && !by(f).length && !(f === 'planned' ? pl.length : f === 'potential' ? po.length : 0)) html += `<div class="empty">No ${HIKE_TYPES[f].label.toLowerCase()} hikes${f === 'completed' && filter.year !== 'all' ? ' in this year' : ''}.</div>`;
   return html;
 }
-function dragList(list) {
-  return list.map((t, i) => `<div class="dragrow" draggable="true" data-drag="${t.id}">${hikeCard(t)}
-    <div class="row mv"><button class="btn sm" data-act="planUp" data-id="${t.id}" ${i === 0 ? 'disabled' : ''}>↑ Up</button><button class="btn sm" data-act="planDown" data-id="${t.id}" ${i === list.length - 1 ? 'disabled' : ''}>↓ Down</button></div></div>`).join('');
+function dragList(list, canDrag) {
+  return list.map(t => canDrag ? `<div class="dragrow" draggable="true" data-drag="${t.id}" title="Drag to reorder"><span class="grip" aria-hidden="true">⋮⋮</span>${hikeCard(t)}</div>` : `<div class="dragrow">${hikeCard(t)}</div>`).join('');
 }
 // Planned trips in your own order (set by drag or the Up / Down buttons); trips never reordered fall back to date
 function plannedList() {
-  return TRACKS().filter(t => t.planned).sort((a, b) => ((a.order ?? 1e9) - (b.order ?? 1e9)) || (a.date || '9999').localeCompare(b.date || '9999'));
+  return TRACKS().filter(t => t.planned).sort((a, b) => (!!a.date !== !!b.date) ? (a.date ? -1 : 1) : a.date ? (a.date.localeCompare(b.date) || (a.order ?? 1e9) - (b.order ?? 1e9)) : ((a.order ?? 1e9) - (b.order ?? 1e9)) || (a.name || '').localeCompare(b.name || ''));
 }
 function movePlanned(id, to) {
   const ids = plannedList().map(t => t.id), from = ids.indexOf(id);
@@ -5858,8 +5860,8 @@ $('side').addEventListener('drop', e => {
   const el = e.target.closest && e.target.closest('[data-drag]');
   e.preventDefault();
   const from = dragId; dragId = null;
-  if (!el || el.dataset.drag === from) { renderSide(); return; }
-  const target = el.dataset.drag, ids = plannedList().map(t => t.id);
+  if (!el || el.dataset.drag === from || !findTrack(from) || findTrack(from).date) { renderSide(); return; }
+  const target = el.dataset.drag, ids = plannedList().filter(t => !t.date).map(t => t.id);
   const fromIdx = ids.indexOf(from), toIdx = ids.indexOf(target);
   ids.splice(fromIdx, 1);
   const ti = ids.indexOf(target);
@@ -7495,7 +7497,8 @@ function onAction(act, el) {
     case 'parkOutline': fetchParkOutline().then(() => toast('Grand Teton NP outline loaded.')).catch(e => toast('Could not load the park outline: ' + e.message, 7000)); break;
     case 'photosPrefetch': prefetchPhotos(); break;
     case 'recompressPhotos': recompressPhotos().catch(e => toast('Could not shrink photos: ' + e.message, 7000)); break;
-    case 'planUp': case 'planDown': { const ids = plannedList().map(x => x.id), i = ids.indexOf(el.dataset.id); if (i >= 0) movePlanned(el.dataset.id, act === 'planUp' ? i - 1 : i + 1); break; }
+    case 'planUp': case 'planDown': break;
+    case 'planUpOld': { const ids = plannedList().map(x => x.id), i = ids.indexOf(el.dataset.id); if (i >= 0) movePlanned(el.dataset.id, act === 'planUp' ? i - 1 : i + 1); break; }
     case 'newRoute': startEditor('route'); break;
     case 'newArea': startAreaEditor(); break;
     case 'editArea': { const a = findArea(d.id); if (a) startAreaEditor(a); break; }
