@@ -874,7 +874,7 @@ a.srow[data-open]:hover{background:var(--hover)}
 <script>
 'use strict';
 // ================= Config =================
-const APP_VERSION = 'V20.17';
+const APP_VERSION = 'V20.18';
 // Rough outline of the Teton Range (Teton Pass to Conant Pass, Jackson Hole side and Teton Valley side). Editable from the Layers panel.
 // Borders you can restyle (Layers -> Borders). Add an entry here to make another outline styleable.
 const BORDERS = [
@@ -1182,6 +1182,7 @@ const VERSIONS = [
   { name: 'Teton Atlas V20.11', date: '2026-11-27', notes: ['Smart snapping crosses small gaps in the map data: a trail or fork that stops a few metres short of another trail or a trailhead road (common in OpenStreetMap) is now joined to it, so snapping follows it instead of drawing off-trail. Hidden trail sections stay gaps.'] },
   { name: 'Teton Atlas V20.12', date: '2026-11-27', notes: ['Snapping downloads its own data: click where this device has no trail-and-road data yet (outside your regions, or a region downloaded before roads) and it fetches trails and roads around the click, then re-snaps. No need to run Check All Regions first.'] },
   { name: 'Teton Atlas V20.13', date: '2026-11-27', notes: ['No more doubled trails: wherever the app has its own trail data, the background map\'s copy of the trails (and their names) is hidden, so each trail is drawn once and can be clicked and snapped to.', 'Trails and roads load automatically wherever you zoom in (Trail Data → Load trails automatically), in small 0.1° areas, so the edges of regions (like the Palisades trailhead) are filled in. These areas are included in update checks.'] },
+  { name: 'Teton Atlas V20.18', date: '2026-11-29', notes: ['Trails you have never been on (Not Yet) and trails you have only seen are dashed again, as before. Potential, Planned and Completed trails, routes and hikes stay solid.']},
   { name: 'Teton Atlas V20.17', date: '2026-11-29', notes: ['Draw a Hike no longer assumes Completed: you pick Potential, Planned or Completed before you save (Planned asks for a date). Any hike can be switched between the three at any time from the top of its page.', 'Every line on the map is solid now (trails, routes, planned, potential and pending hikes, areas). Potential hikes and routes are gray, Planned are muted purple, Completed are blue.', 'The side pages for hikes, trails, peaks, lakes and routes are rebuilt: status first, then the numbers, three main buttons, and everything else in folded sections (places, days, path tools, details, photos).', 'Refreshing only warns when you are in the middle of drawing or placing a pin, and Ctrl/⌘ R or F5 then shows a clear question with what you would lose. Nothing else triggers the warning.']},
   { name: 'Teton Atlas V20.16', date: '2026-11-29', notes: ['With a trail, peak, lake, pass or waterfall open, press H to hide it from the map in one step, with no question. The notice has Undo, and it still goes to Deleted Items.']},
   { name: 'Teton Atlas V20.15', date: '2026-11-29', notes: ['Tapping the % Tetons pill opens Stats and tapping it again closes them. The Stats button on the map is gone (Menu → Stats is there if the panel is collapsed).', 'With a route open, press H (or tap Hide on Map) to hide it on the map; press H again to show it.', 'Keyboard shortcuts: T Stats, M Menu, L Layers, P Markers, / Search, [ side panel, 1 2 3 tabs, D dark mode, U upload, N pin, R new route, F zoom to it, E edit a route, and more while drawing. Press ? or use Settings → Keyboard Shortcuts to see them all.', 'Potential trails are a soft gray and planned trails a muted purple (thinner and fainter, so they sit back); the same colors show on Stats, pins and hike tiles. Colors you set yourself in Settings → Status Colors or Layers are kept.', 'One overall number: the big % on Stats is now the same as the pill (the average of Peaks, Lakes, Trails, Passes and Waterfalls, completed only). Next to it you see the same number with planned trips added, and with planned and potential added.']},
@@ -3312,8 +3313,8 @@ function addOverlays() {
   // (Layers → Show on Map → Change How They Look). Defaults live in LST[...].def; the layers are drawn at full strength.
   const notDone = ['<', ['get', 'cov'], 2];
   const TR = [
-    ['trail-line', ['all', notDone, ['match', ['get', 'st'], ['planned', 'wish', 'seen', 'been'], false, true]], 'round', null, trailW(1, 2.6)],
-    ['trail-seen', ['all', notDone, ['==', ['get', 'st'], 'seen']], 'round', null, trailW(1, 2.6)],
+    ['trail-line', ['all', notDone, ['match', ['get', 'st'], ['planned', 'wish', 'seen', 'been'], false, true]], 'butt', [2, 1.4], trailW(1, 2.6)],
+    ['trail-seen', ['all', notDone, ['==', ['get', 'st'], 'seen']], 'butt', [2, 1.4], trailW(1, 2.6)],
     ['trail-wish', ['all', notDone, ['==', ['get', 'st'], 'wish']], 'round', null, trailW(1, 2.6)],
     ['trail-planned', ['all', notDone, ['==', ['get', 'st'], 'planned']], 'round', null, trailW(1.4, 3.2)],
     ['trail-done', ['any', ['==', ['get', 'cov'], 2], ['==', ['get', 'st'], 'been']], 'round', null, trailW(1.6, 3)]
