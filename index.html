@@ -875,7 +875,7 @@ a.srow[data-open]:hover{background:var(--hover)}
 <script>
 'use strict';
 // ================= Config =================
-const APP_VERSION = 'V20.21';
+const APP_VERSION = 'V20.22';
 // Rough outline of the Teton Range (Teton Pass to Conant Pass, Jackson Hole side and Teton Valley side). Editable from the Layers panel.
 // Borders you can restyle (Layers -> Borders). Add an entry here to make another outline styleable.
 const BORDERS = [
@@ -993,6 +993,9 @@ const BASES = {
 };
 const isVectorBase = k => !!(BASES[k] && BASES[k].vector);
 const VERSIONS = [
+  { v: 'V20.22', notes: [
+    'One plan per route: duplicate Planned / Potential copies of the same route merge automatically (the dated one stays, extras go to Deleted Items), and a route that has a plan shows it with an Open Plan button instead of the status buttons.',
+  ] },
   { v: 'V20.21', notes: [
     'Activity: Planned trips are always listed by date, soonest first, and the Up / Down buttons are gone. Potential trips are reordered by dragging (⋮⋮ handle).',
   ] },
@@ -1222,6 +1225,12 @@ function normalize(d) {
   if (!d.ideas || typeof d.ideas !== 'object') d.ideas = {};
   for (const k of ['sooner', 'later']) if (!Array.isArray(d.ideas[k])) d.ideas[k] = [];
   for (const k of ['tracks', 'pins', 'routes', 'areas', 'peakLists', 'trash']) if (!Array.isArray(d[k])) d[k] = [];
+  // V20.22: one plan per route. Extra planned copies of the same route merge into one (a dated plan wins); the extras go to Deleted Items.
+  { const by = {}; for (const t of d.tracks) if (t.planned && t.routeId) (by[t.routeId] = by[t.routeId] || []).push(t);
+    for (const list of Object.values(by)) if (list.length > 1) {
+      list.sort((x, y) => (!!y.date - !!x.date) || String(x.id).localeCompare(String(y.id)));
+      for (const t of list.slice(1)) { d.tracks = d.tracks.filter(x => x !== t); d.trash.push({ id: 'dup' + t.id, type: 'track', name: (t.name || 'Plan') + ' (duplicate plan)', at: Date.now(), item: t, extra: {} }); }
+    } }
   if (d.range && !Array.isArray(d.range)) d.range = null;
   if (d.parkCustom && !Array.isArray(d.parkCustom)) d.parkCustom = null;
   for (const list of Object.values(d.visits)) for (const v of list) { if (!v.status) v.status = 'been'; if (!v.vid) v.vid = uid(); }
@@ -6591,8 +6600,8 @@ function pageRoute(d) {
     <div class="d-sub">Route · created ${fmtDate(r.created)}</div>
     <div class="stats">${statHTML(fmtMi(len), 'mi', 'Length')}${statHTML(fmtFt(c.gain), 'ft', 'Elev. gain')}${statHTML(estTime(len, c.gain), 'hr', 'Est. time')}${statHTML(segs.length, '', segs.length > 1 ? 'Segments' : 'Segment')}</div>
     ${chartHTML(prof, breaks)}
-    <div class="stcard"><div class="seg2 stseg">${['potential', 'planned', 'completed'].map(k => `<button data-act="${k === 'completed' ? 'hikedRoute' : 'planRoute'}" data-k="${k}" class="${k === 'potential' ? 'on' : ''}" style="--c:${HIKE_TYPES[k].color}"><span class="si" style="background:${HIKE_TYPES[k].color}"></span>${HIKE_TYPES[k].label}</button>`).join('')}</div>
-      <div class="small muted" style="margin-top:6px">A route is a Potential idea until you pick a status: Planned asks for a date, Completed logs it as a hike.</div></div>
+    ${(() => { const pl = data.tracks.find(x => x.routeId === r.id && x.planned); if (pl) { const ty = hikeType(pl); return `<div class="stcard"><div class="row" style="margin:0;align-items:center"><span class="si" style="width:10px;height:10px;border-radius:50%;background:${HIKE_TYPES[ty].color};flex:none"></span><div style="flex:1"><b>${HIKE_TYPES[ty].label}</b><div class="small muted">${pl.date ? fmtDate(pl.date) : 'No date yet'}. This route already has a plan.</div></div><button class="btn primary sm" data-act="openPlan" data-id="${pl.id}">Open Plan</button></div></div>`; } return `<div class="stcard"><div class="seg2 stseg">${['potential', 'planned', 'completed'].map(k => `<button data-act="${k === 'completed' ? 'hikedRoute' : 'planRoute'}" data-k="${k}" class="${k === 'potential' ? 'on' : ''}" style="--c:${HIKE_TYPES[k].color}"><span class="si" style="background:${HIKE_TYPES[k].color}"></span>${HIKE_TYPES[k].label}</button>`).join('')}</div>
+      <div class="small muted" style="margin-top:6px">A route is a Potential idea until you pick a status: Planned asks for a date, Completed logs it as a hike.</div></div>`; })()}
     <div class="acts"><button class="act" data-act="editRoute"><span>✏️</span>Edit Route</button><button class="act" data-act="preview"><span>▶</span>Preview in 3D</button><button class="act" data-act="gpxRoute"><span>⬇</span>GPX for Watch</button></div>
     ${sect('rseg', 'Segments', segs.length, `${segs.map((s, i) => { const camp = segs.length > 1 && i < segs.length - 1 ? (r.wps.filter(w => w.brk)[i] || {}).camp : null; return segHTML(segs.length > 1 ? ((r.dayNames || [])[i] || 'Day ' + (i + 1)) : 'Full route', DAY_COLORS[i % DAY_COLORS.length], s) + (segs.length > 1 ? `<div class="row" style="margin:-2px 0 6px 17px"><button class="btn sm" data-act="gpxDay" data-i="${i}">GPX for Day ${i + 1}</button></div>` : '') + (segs.length > 1 && i < segs.length - 1 ? `<div class="camprow"><span>⛺</span><b>Night ${i + 1}</b><span class="small muted">${esc(camp || 'Camp (name it in Edit Route)')}</span></div>` : ''); }).join('')}
       <div class="small muted">Lowest ${fmtFt(c.min)} ft · highest ${fmtFt(c.max)} ft · loss ${fmtFt(c.loss)} ft. Time assumes ${data.settings.pace} mph plus 1 hour per 2,000 ft of climbing (change in Settings).</div>`, segs.length > 1)}
@@ -7660,6 +7669,7 @@ function onAction(act, el) {
     }
     case 'gpxDay': { const days = routeDays(r), i = +el.dataset.i; if (!days[i]) break; download(`${r.name} day ${i + 1}.gpx`, toGPX(`${r.name} - Day ${i + 1}`, [days[i]], tripWaypoints([days[i]], [])), 'application/gpx+xml'); toast(`GPX for day ${i + 1} downloaded.`); break; }
     case 'gpxPlanned': { const g = plannedGPX(); if (!g.lines.length) { toast('No planned trips with a line yet.'); break; } download('Teton Atlas planned trips.gpx', toGPX('Planned trips', g.lines, g.w, g.names), 'application/gpx+xml'); toast('GPX downloaded.'); break; }
+    case 'openPlan': openDetail({ type: 'track', id: el.dataset.id }); break;
     case 'planRoute': {
       const days = routeDays(r); if (!days.length) break;
       { const ex = data.tracks.find(x => x.routeId === r.id && x.planned); if (ex) { openDetail({ type: 'track', id: ex.id }); toast('This route already has a plan. Change its status here instead of making a second one.', 5000); break; } }
