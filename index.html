@@ -433,6 +433,7 @@ html[data-theme=light] .linkrow button.on,:root:not([data-theme=dark]) .linkrow 
 .pgs{margin:0 0 8px}.pgs>summary{font-weight:750}
 .toolrow{display:flex;align-items:center;gap:10px;width:100%;text-align:left;border:0;background:transparent;color:var(--ink);padding:9px 4px;border-top:1px solid var(--line);cursor:pointer;font:inherit}.toolrow:first-child{border-top:0}.toolrow:hover{background:var(--hover)}.toolrow .ti{font-size:18px;width:26px;text-align:center;flex:none}.toolrow b{display:block;font-size:13.5px}.toolrow small{display:block;color:var(--muted);font-size:12px;font-weight:500}
 .markbar{display:flex;gap:6px;margin:2px 0 14px}.markbar button{flex:1;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:11px;padding:8px 4px;font-size:12.5px;font-weight:650;cursor:pointer}.markbar button.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}.markbar .fav{flex:none;width:42px}
+.pgtitle{font-size:20px;font-weight:800;margin:10px 0 0;letter-spacing:-.01em}.verwhy{margin:8px 0;padding-left:18px;font-size:13.5px;line-height:1.5}
 .quiet{display:block;margin:14px 0 4px;border:0;background:none;color:var(--muted);font-size:12.5px;text-decoration:underline;cursor:pointer;padding:4px 0}
 .seg2.need{box-shadow:0 0 0 2px #f59e0b}
 .seg2{display:flex;background:var(--soft);border-radius:12px;padding:3px;gap:3px;margin:6px 0}
@@ -874,7 +875,7 @@ a.srow[data-open]:hover{background:var(--hover)}
 <script>
 'use strict';
 // ================= Config =================
-const APP_VERSION = 'V20.18';
+const APP_VERSION = 'V20.19';
 // Rough outline of the Teton Range (Teton Pass to Conant Pass, Jackson Hole side and Teton Valley side). Editable from the Layers panel.
 // Borders you can restyle (Layers -> Borders). Add an entry here to make another outline styleable.
 const BORDERS = [
@@ -992,6 +993,11 @@ const BASES = {
 };
 const isVectorBase = k => !!(BASES[k] && BASES[k].vector);
 const VERSIONS = [
+  { v: 'V20.19', notes: [
+    'Review Unverified Trails (Menu): unnamed trails that no hike of yours has walked wait in a queue with a Likely / Unsure / Doubtful hint. Real keeps a trail (and you can name it), Not Real hides it (restore from Deleted Items). Named trails are never listed.',
+    'Unnamed trails you hike, name or mark Real are verified automatically. Unnamed trails now also count in the Trails % and the overall %, so those numbers dropped.',
+    'Save Details closes the left shelf. Route pages use the same Potential / Planned / Completed picker as hikes.',
+  ] },
   { name: 'Planning (spec v0.1)', date: '2026-11-15', notes: ['Defined goals, data sources (OpenStreetMap), GPX and manual logging, storage, and heatmap scope.'] },
   { name: 'Teton Atlas V1', date: '2026-11-15', notes: ['First working app: base maps, OpenStreetMap trails, peaks and lakes, GPX import and matching.', 'Visit logging, custom pins, naming, Garmin split, heatmap, stats, elevation profile, optional 3D, saves into the HTML file.'] },
   { name: 'Teton Atlas V2', date: '2026-11-15', notes: ['Hamburger menu with version history.', 'One-click 3D preset.', 'Files named "Teton Atlas V#".'] },
@@ -1191,7 +1197,7 @@ const VERSIONS = [
 
 // ================= State =================
 const ORIGINAL_HTML = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
-const EMPTY = () => ({ version: 3, editedAt: 0, fav: {}, visits: {}, names: {}, tracks: [], pins: [], routes: [], wish: {}, settings: {}, ideas: { sooner: [], later: [] }, photos: {}, yds: {}, areas: [], peakLists: [], hidden: {}, trash: [], range: null, info: {}, savedMaps: [], identified: null, osm: null });
+const EMPTY = () => ({ version: 3, editedAt: 0, fav: {}, verify: {}, visits: {}, names: {}, tracks: [], pins: [], routes: [], wish: {}, settings: {}, ideas: { sooner: [], later: [] }, photos: {}, yds: {}, areas: [], peakLists: [], hidden: {}, trash: [], range: null, info: {}, savedMaps: [], identified: null, osm: null });
 let data = normalize(JSON.parse(document.getElementById('embedded-data').textContent || '{}'));
 let dirty = false, fileHandle = null, map = null, mapReady = false;
 let mode = 'browse', view = { tab: 'explore' }, viewStack = [];
@@ -1203,7 +1209,7 @@ let hoverPt = null;
 
 function normalize(d) {
   d = Object.assign(EMPTY(), d || {});
-  for (const k of ['visits', 'names', 'wish', 'settings', 'photos', 'yds', 'hidden', 'info', 'fav']) if (!d[k] || typeof d[k] !== 'object') d[k] = {};
+  for (const k of ['visits', 'names', 'wish', 'settings', 'photos', 'yds', 'hidden', 'info', 'fav', 'verify']) if (!d[k] || typeof d[k] !== 'object') d[k] = {};
   if (!Array.isArray(d.savedMaps)) d.savedMaps = [];
   if (d.identified && !Array.isArray(d.identified.features)) d.identified = null;
   if (!d.ideas || typeof d.ideas !== 'object') d.ideas = {};
@@ -2682,7 +2688,7 @@ try { DEVICE = JSON.parse(localStorage.getItem(DEV_KEY) || 'null'); } catch (e) 
 if (!DEVICE || !DEVICE.id) { DEVICE = { id: 'd' + uid(), name: '' }; try { localStorage.setItem(DEV_KEY, JSON.stringify(DEVICE)); } catch (e) { /* private mode */ } }
 const HX = { entries: [], devices: {}, base: null, pending: false, tag: null, loaded: false };
 const HX_ARR = { pins: 'pin', tracks: 'hike', routes: 'route', areas: 'area', peakLists: 'peak list', savedMaps: 'saved map', trash: 'deleted item' };
-const HX_MAP = { visits: 'visits', names: 'name', hidden: 'hidden map item', info: 'place notes', yds: 'peak routes', wish: 'wish list', fav: 'favorite' };
+const HX_MAP = { visits: 'visits', names: 'name', hidden: 'hidden map item', info: 'place notes', yds: 'peak routes', wish: 'wish list', fav: 'favorite', verify: 'trail check' };
 const HX_ONE = { range: 'Teton Range outline', parkCustom: 'Grand Teton NP border', ideas: 'Ideas list', pinTypes: 'pin types' };
 const HX_FIELD = { name: 'name', note: 'note', notes: 'notes', lon: 'position', lat: 'position', ring: 'shape', segments: 'path', date: 'date', status: 'status', type: 'type', ids: 'peaks', review: 'review', approved: 'approval', camps: 'camps', nights: 'nights', trip: 'trip', color: 'color', icon: 'icon', pts: 'path', wps: 'path', legs: 'path' };
 function hxOneGet(k) { return k === 'pinTypes' ? (data.settings.pinTypes || null) : data[k] == null ? null : data[k]; }
@@ -2886,6 +2892,7 @@ function hxDiffText(d) {
     case 'yds': return `Updated peak routes for ${n}`;
     case 'wish': return d.a ? `Added ${n} to the wish list` : `Took ${n} off the wish list`;
     case 'fav': return d.a ? `Starred ${n}` : `Unstarred ${n}`;
+    case 'verify': return d.a ? `Marked ${n} as a real trail` : `Cleared the trail check on ${n}`;
   }
   return `Changed ${n}`;
 }
@@ -3006,6 +3013,7 @@ function mergeData(inc, fromSync) {
   }
   for (const [id, nm] of Object.entries(inc.names)) if (!data.names[id]) { data.names[id] = nm; n++; }
   for (const id of Object.keys(inc.wish)) data.wish[id] = true;
+  for (const [id, v] of Object.entries(inc.verify || {})) if (!data.verify[id]) { data.verify[id] = v; n++; }
   for (const [id, list] of Object.entries(inc.photos || {})) { const cur = data.photos[id] = data.photos[id] || []; for (const p of list) if (!cur.includes(p)) { cur.push(p); n++; } }
   for (const [id, v] of Object.entries(inc.yds || {})) if (!data.yds[id]) { data.yds[id] = v; n++; }
   for (const k of ['sooner', 'later']) for (const it of inc.ideas[k]) if (!data.ideas[k].includes(it)) { data.ideas[k].push(it); n++; }
@@ -5590,7 +5598,7 @@ function renderSideInner() {
   const d = view.detail;
   if (d) {
     if (d.type === 'track') { const tt = findTrack(d.id); if (tt && hikeType(tt) === 'uploaded') { body().innerHTML = pageReview(Object.assign({}, d, { step: d.step || 'path' })); return; } }
-    const fn = { review: pageReview, print: pagePrint, feature: pageFeature, route: pageRoute, track: pageTrack, pin: pagePin, editor: pageEditor, history: pageHistory, settings: pageSettings, help: pageHelp, ideas: pageIdeas, offline: pageOffline, report: pageReport, area: pageArea, areaEditor: pageAreaEditor, list: pageList, trash: pageTrash, regions: pageRegions, trailReport: pageTrailReport, hikeEdit: pageHikeEdit, changes: pageChanges }[d.type];
+    const fn = { review: pageReview, print: pagePrint, feature: pageFeature, verify: pageVerify, route: pageRoute, track: pageTrack, pin: pagePin, editor: pageEditor, history: pageHistory, settings: pageSettings, help: pageHelp, ideas: pageIdeas, offline: pageOffline, report: pageReport, area: pageArea, areaEditor: pageAreaEditor, list: pageList, trash: pageTrash, regions: pageRegions, trailReport: pageTrailReport, hikeEdit: pageHikeEdit, changes: pageChanges }[d.type];
     if (fn) { body().innerHTML = fn(d); updatePrintFrame(); return; }
   }
   updatePrintFrame();
@@ -5944,7 +5952,10 @@ function completion() {
     else if (k === 'area') items = data.areas.map(a => ({ id: a.id, w: 1 }));
     if (k === 'trail') {   // V20.4: count the miles you actually covered on each trail section (a trail you touched no longer counts in full)
       const by = { done: 0, been: 0, planned: 0, wish: 0, seen: 0, none: 0 }; let total = 0;
-      for (const g of Object.values(GROUPS)) for (const w of g.ways) {
+      // V20.19: every trail counts, named or not, verified or not (hidden ones do not). An unnamed way stands on its own.
+      const units = []; for (const g of Object.values(GROUPS)) for (const w of g.ways) units.push([g, w]);
+      for (const f of FEATS) if (f.kind === 'trail' && !f.rg && !nameOf(f)) units.push([{ id: f.id }, f]);
+      for (const [g, w] of units) {
         if (w.rg || (ro && !inRangeF(w))) continue;
         let ct = 0, cl = 0; for (const v of data.visits[w.id] || []) { if (v.status !== 'been' || !inFilter(v.date)) continue; if (v.src === 'track') ct = Math.max(ct, v.cov || 0); else cl = 1; }
         const L = w.len / M_PER_MI, dn = L * Math.min(1, ct), bn = Math.max(0, L * cl - dn), rest = L - dn - bn;
@@ -6469,10 +6480,12 @@ function pageFeature(d) {
   const nVis = visitsFor(d.id).length, nPh = (data.photos[d.id] || []).length, nYds = (data.yds[d.id] || []).length;
   const stCard = `<div class="stcard">${statusLineHTML(d.id)}
     <div class="markbar" style="margin:10px 0 0"><button data-act="been" class="${been ? 'on' : ''}" title="Mark it by hand (without a hike)">✓ Been There</button><button data-act="seen" class="${seenIt ? 'on' : ''}">👁 Seen It</button><button data-act="wish" class="${wish ? 'on' : ''}">💭 Potential</button><button data-act="fav" class="fav ${fav ? 'on' : ''}" title="Favorite">${fav ? '★' : '☆'}</button></div></div>`;
+  const verCard = kind === 'trail' && f && !trailVerified(f) ? `<div class="stcard" style="margin-top:-6px"><div class="small" style="margin-bottom:8px"><b>Unverified.</b> This trail has no name and no hike of yours has walked it. Is it real?</div><div class="row" style="margin:0;gap:8px"><button class="btn primary" style="flex:1" data-act="verOne" data-k="real">✓ Real Trail</button><button class="btn" style="flex:1;color:#dc2626" data-act="verOne" data-k="not">✗ Not Real</button></div><div class="row" style="margin:6px 0 0"><button class="btn sm" data-act="verOpen">Review all unverified trails</button></div></div>` : kind === 'trail' && f && data.verify[f.id] === 'real' && !nameOf(f) ? '<div class="small muted" style="margin:-6px 0 12px">✓ You marked this as a real trail.</div>' : '';
   const acts = `<div class="acts"><button class="act" data-act="view3d"><span>⛰</span>View in 3D</button>${kind === 'trail' ? '<button class="act" data-act="routeOnTrail"><span>🧭</span>Plan a Route</button><button class="act" data-act="cutStart"><span>✂️</span>Hide Part</button>' : ''}</div>`;
   return `${backBtn()}
     <div class="d-head"><span class="emobig static" style="background:${stColor(st)}22">${info.icon}</span><div>${titleInputHTML(name, ph || 'Name')}<div class="d-sub" style="margin:0">${esc(sub)}${!name ? ' · <b>Unnamed</b>' : data.names[(idsOf(d.id)[0])] ? ' · named by you' : ''}</div></div></div>
     ${stCard}
+    ${verCard}
     ${stats}${extra}
     ${acts}
     ${sect('fvis', 'My Visits', nVis, stripH2(visitsHTML(d.id, kind)), nVis > 0)}
@@ -6481,6 +6494,87 @@ function pageFeature(d) {
     ${sect('finfo', 'Info & Notes', '', stripH2(infoHTML(d.id, facts)), false)}
     ${sect('fph', 'Photos', nPh || '', stripH2(photosHTML(d.id)), false)}
     <button class="quiet" data-act="hideFeat" title="Not a real ${esc(info.label.toLowerCase())}? It stops counting in your totals. Restore it any time from Deleted Items.">Hide this ${esc(info.label.toLowerCase())} from the map (H)</button>`;
+}
+// ================= Unverified trails (V20.19) =================
+// Named trails are always trusted. An unnamed trail is Verified when you named it, marked it real, or a completed hike (or a visit you logged) walked it.
+// Everything else is Unverified and waits in the review: Real keeps it, Not Real hides it (Deleted Items). Every trail, verified or not, still counts in the stats.
+const walkedWay = id => (data.visits[id] || []).some(v => v.status === 'been');
+const trailVerified = f => !!(nameOf(f) || data.verify[f.id] === 'real' || walkedWay(f.id));
+let VER = { key: '', list: [], info: new Map() };
+function verifyCalc() {
+  const key = [data.editedAt, FEATS.length, Object.keys(data.verify).length, Object.keys(data.hidden).length, Object.keys(data.names).length, Object.keys(data.visits).length].join('|');
+  if (VER.key === key) return VER;
+  const named = new Set(), ends = new Map(), trails = FEATS.filter(f => f.kind === 'trail' && !f.rg);
+  for (const f of trails) if (nameOf(f)) for (const c of f.coords) named.add(c[0] + ',' + c[1]);
+  const un = trails.filter(f => !trailVerified(f));
+  for (const f of trails) if (!nameOf(f)) for (const c of [f.coords[0], f.coords[f.coords.length - 1]]) { const k = c[0] + ',' + c[1]; ends.set(k, (ends.get(k) || 0) + 1); }
+  const info = new Map();
+  for (const f of un) {
+    const e = [f.coords[0], f.coords[f.coords.length - 1]].map(c => c[0] + ',' + c[1]), mi = f.len / M_PER_MI, why = [];
+    const toNamed = e.filter(k => named.has(k)).length, toOther = e.filter(k => !named.has(k) && (ends.get(k) || 0) > 1).length;
+    let sc = 0;
+    if (toNamed === 2) { sc += 4; why.push('Joins a named trail at both ends'); } else if (toNamed === 1) { sc += 2; why.push('Branches off a named trail'); }
+    if (toOther) { sc += 1; why.push('Links up with other unnamed paths'); }
+    if (!toNamed && !toOther) { sc -= 2; why.push('Connects to nothing: it dead-ends at both ends'); }
+    if (mi >= 0.5) { sc += 2; why.push(`Long enough to matter (${fmtMi(f.len)} mi)`); } else if (mi >= 0.2) sc += 1; else if (mi < 0.1) { sc -= 1; why.push(`Very short (${fmtMi(f.len)} mi)`); }
+    if (f.hw === 'track') { sc += 1; why.push('Mapped as a road or track'); }
+    if (f.sac) { sc += 2; why.push('Has a hiking difficulty rating: ' + String(f.sac).replace(/_/g, ' ')); }
+    info.set(f.id, { sc, why, label: sc >= 4 ? 'likely' : sc >= 1 ? 'unsure' : 'doubtful', toNamed, mi });
+  }
+  const ord = { likely: 0, unsure: 1, doubtful: 2 };
+  const list = un.slice().sort((a, b) => ord[info.get(a.id).label] - ord[info.get(b.id).label] || b.len - a.len).map(f => f.id);
+  return (VER = { key, list, info });
+}
+const unverifiedTrails = () => verifyCalc().list;
+const VER_LABEL = { likely: ['Likely real', '#15803d'], unsure: ['Unsure', '#b45309'], doubtful: ['Doubtful', '#b91c1c'] };
+function openVerify(filter) {
+  const all = verifyCalc();
+  view.vf = filter || view.vf || 'all';
+  const ids = all.list.filter(id => view.vf === 'all' || all.info.get(id).label === view.vf);
+  openDetail({ type: 'verify', ids, i: 0 });
+  verShow();
+}
+function verShow() {
+  const d = view.detail; if (!d || d.type !== 'verify') return;
+  const id = d.ids[d.i]; if (id && FEAT[id]) showItemOnMap(id); else clearHL();
+}
+function verDecide(kind) {
+  const d = view.detail; if (!d || d.type !== 'verify') return;
+  const id = d.ids[d.i], f = id && FEAT[id]; if (!f) return;
+  const nm = $('verName') ? $('verName').value.trim() : '';
+  if (kind === 'real') {
+    data.verify[id] = 'real'; if (nm) { data.names[id] = nm; buildGroups(); }
+    touch({ noRender: true }); d.ids.splice(d.i, 1);
+    toast(nm ? `Kept as “${nm}”.` : 'Kept as a real trail.', 5000, { label: 'Undo', run: () => { delete data.verify[id]; if (nm) { delete data.names[id]; buildGroups(); } touch({ noRender: true }); d.ids.splice(d.i, 0, id); renderSide(); verShow(); } });
+  } else if (kind === 'not') {
+    hideFeatures([id], 'Not a real trail (unverified)'); d.ids.splice(d.i, 1);
+    toast('Hidden. It no longer counts anywhere.', 5000, { label: 'Undo', run: () => { restoreHidden(h => h === id); d.ids.splice(d.i, 0, id); renderSide(); verShow(); } });
+  } else if (kind === 'skip') { d.i = d.ids.length ? (d.i + 1) % d.ids.length : 0; }
+  else if (kind === 'prev') { d.i = d.ids.length ? (d.i - 1 + d.ids.length) % d.ids.length : 0; }
+  if (d.i >= d.ids.length) d.i = 0;
+  renderSide(); verShow();
+}
+function pageVerify(d) {
+  const all = verifyCalc(), counts = { all: all.list.length, likely: 0, unsure: 0, doubtful: 0 };
+  for (const id of all.list) counts[all.info.get(id).label]++;
+  d.ids = d.ids.filter(id => all.info.has(id)); if (d.i >= d.ids.length) d.i = 0;
+  const f = FEAT[d.ids[d.i]], inf = f && all.info.get(f.id), n = d.ids.length;
+  const chips = [['all', 'All'], ['likely', 'Likely'], ['unsure', 'Unsure'], ['doubtful', 'Doubtful']].map(([k, l]) => `<button class="${(view.vf || 'all') === k ? 'on' : ''}" data-act="verFilter" data-k="${k}">${l} ${counts[k]}</button>`).join('');
+  const head = `${backBtn()}<h1 class="pgtitle">Review Unverified Trails</h1>
+    <div class="small muted" style="margin:2px 0 10px">Unnamed trails that no hike of yours has walked. Named trails are never listed here. Real keeps a trail; Not Real hides it (you can bring it back from Deleted Items). Either way it counts until you hide it.</div>
+    <div class="markbar" style="margin:0 0 12px">${chips}</div>`;
+  if (!f) return head + `<div class="empty">${all.list.length ? 'Nothing in this group. Try another filter.' : 'Every trail is checked. 🎉'}</div><div class="row"><button class="btn" data-act="openTrash">Hidden trails: bring one back</button></div>`;
+  const [lb, lc] = VER_LABEL[inf.label];
+  return head + `<div class="stcard">
+      <div class="row" style="margin:0 0 6px;justify-content:space-between"><span class="stpill" style="background:${lc}1f;color:${lc}">${lb}</span><span class="small muted">${d.i + 1} of ${n}</span></div>
+      <div style="font-size:17px;font-weight:800">Unnamed ${f.hw === 'track' ? 'road or track' : 'trail'} · ${fmtMi(f.len)} mi</div>
+      <ul class="verwhy">${inf.why.map(w => `<li>${esc(w)}</li>`).join('') || '<li>No clues either way.</li>'}</ul>
+      <div class="small muted">It is highlighted on the map. Zoom in and look at the terrain and the satellite map if you have one in Layers.</div>
+      <label class="f" style="margin-top:10px">Name it (optional, used if you keep it)</label><input id="verName" placeholder="e.g. Cabin Creek Cutoff">
+    </div>
+    <div class="row" style="gap:8px"><button class="btn primary" style="flex:1;padding:12px" data-act="verReal">✓ Real Trail</button><button class="btn" style="flex:1;padding:12px;color:#dc2626" data-act="verNot">✗ Not Real</button></div>
+    <div class="row" style="gap:8px;margin-top:6px"><button class="btn" style="flex:1" data-act="verPrev">‹ Previous</button><button class="btn" style="flex:1" data-act="verSkip">Skip ›</button></div>
+    <div class="row" style="margin-top:14px"><button class="quiet" style="margin:0 auto" data-act="openTrash">Hidden trails: bring one back</button></div>`;
 }
 function pageRoute(d) {
   const r = findRoute(d.id); if (!r) return backBtn() + '<div class="empty">Route not found.</div>';
@@ -6491,8 +6585,8 @@ function pageRoute(d) {
     <div class="d-sub">Route · created ${fmtDate(r.created)}</div>
     <div class="stats">${statHTML(fmtMi(len), 'mi', 'Length')}${statHTML(fmtFt(c.gain), 'ft', 'Elev. gain')}${statHTML(estTime(len, c.gain), 'hr', 'Est. time')}${statHTML(segs.length, '', segs.length > 1 ? 'Segments' : 'Segment')}</div>
     ${chartHTML(prof, breaks)}
-    <div class="stcard"><div class="small muted" style="margin:0 0 8px">A route is a Potential plan until you give it a date or hike it.</div>
-      <div class="row" style="margin:0"><button class="btn primary" data-act="planRoute" data-k="planned" style="flex:1">🗓️ Plan It (Pick a Date)</button><button class="btn" data-act="planRoute" data-k="potential" style="flex:1">💭 Add to Potential</button></div></div>
+    <div class="stcard"><div class="seg2 stseg">${['potential', 'planned', 'completed'].map(k => `<button data-act="${k === 'completed' ? 'hikedRoute' : 'planRoute'}" data-k="${k}" class="${k === 'potential' ? 'on' : ''}" style="--c:${HIKE_TYPES[k].color}"><span class="si" style="background:${HIKE_TYPES[k].color}"></span>${HIKE_TYPES[k].label}</button>`).join('')}</div>
+      <div class="small muted" style="margin-top:6px">A route is a Potential idea until you pick a status: Planned asks for a date, Completed logs it as a hike.</div></div>
     <div class="acts"><button class="act" data-act="editRoute"><span>✏️</span>Edit Route</button><button class="act" data-act="preview"><span>▶</span>Preview in 3D</button><button class="act" data-act="gpxRoute"><span>⬇</span>GPX for Watch</button></div>
     ${sect('rseg', 'Segments', segs.length, `${segs.map((s, i) => { const camp = segs.length > 1 && i < segs.length - 1 ? (r.wps.filter(w => w.brk)[i] || {}).camp : null; return segHTML(segs.length > 1 ? ((r.dayNames || [])[i] || 'Day ' + (i + 1)) : 'Full route', DAY_COLORS[i % DAY_COLORS.length], s) + (segs.length > 1 ? `<div class="row" style="margin:-2px 0 6px 17px"><button class="btn sm" data-act="gpxDay" data-i="${i}">GPX for Day ${i + 1}</button></div>` : '') + (segs.length > 1 && i < segs.length - 1 ? `<div class="camprow"><span>⛺</span><b>Night ${i + 1}</b><span class="small muted">${esc(camp || 'Camp (name it in Edit Route)')}</span></div>` : ''); }).join('')}
       <div class="small muted">Lowest ${fmtFt(c.min)} ft · highest ${fmtFt(c.max)} ft · loss ${fmtFt(c.loss)} ft. Time assumes ${data.settings.pace} mph plus 1 hour per 2,000 ft of climbing (change in Settings).</div>`, segs.length > 1)}
@@ -7629,7 +7723,14 @@ function onAction(act, el) {
       if (!txt) { toast('This list is empty.'); break; }
       navigator.clipboard.writeText(txt).then(() => toast('Copied to clipboard.'), () => toast('Could not copy here. Select the text and copy it manually.', 6000)); break;
     }
-    case 'saveTrack': saveTrackFields(t); touch(); toast('Saved.'); break;
+    case 'saveTrack': saveTrackFields(t); touch({ noRender: true }); toast('Saved.'); hlPin = null; selectedPinId = null; view.detail = null; viewStack = []; renderSide(); updateSources(); break;
+    case 'verOne': { const id = d.id, f = FEAT[id]; if (!f) break; if (el.dataset.k === 'real') { data.verify[id] = 'real'; touch(); toast('Kept as a real trail.'); } else { hideFeatures([id], 'Not a real trail (unverified)'); goBack(); toast('Hidden. Restore it from Deleted Items.', 5000); } break; }
+    case 'verReal': verDecide('real'); break;
+    case 'verNot': verDecide('not'); break;
+    case 'verSkip': verDecide('skip'); break;
+    case 'verPrev': verDecide('prev'); break;
+    case 'verFilter': openVerify(el.dataset.k); break;
+    case 'verOpen': openVerify(); break;
     case 'hikeStatus': if (t) setHikeStatus(t, el.dataset.k); break;
     case 'planKind': if (t) { if (el.dataset.k === 'potential') { t.date = ''; touch(); } else { const dt = $('planDate'); if (dt) dt.focus(); toast('Pick a date to make it Planned.'); } } break;
     case 'planDone': if (t) {
@@ -7899,6 +8000,7 @@ function renderMenu() {
     ${data.savedMaps.length ? item('savedMaps', 'image', 'Saved Maps', `${data.savedMaps.length} map${data.savedMaps.length === 1 ? '' : 's'}`) : ''}
     ${item('rangeEdit', 'range', 'Teton Range Outline', 'Reshape what counts as the range')}
     ${item('cleanup', 'broom', 'Clean Up the Map', 'Hide trails, lakes or peaks in a shape')}
+    ${(() => { const n = unverifiedTrails().length; return item('verify', 'review', 'Review Unverified Trails', n ? `${n} unnamed trail${n === 1 ? '' : 's'} nobody has checked` : 'Every trail is checked', n ? `<span class="mbadge">${n > 99 ? '99+' : n}</span>` : ''); })()}
     ${item('offline', 'offline', 'Offline Maps & Terrain')}
     ${item('regions', 'data', 'Trail Data: Regions & Updates', FEATS.length ? `${regions().length} region${regions().length === 1 ? '' : 's'} · add more, check for new trails` : 'Not downloaded yet')}
     <div class="mh">Your Data</div>
@@ -7934,6 +8036,7 @@ $('menu').addEventListener('click', e => {
   if (m === 'importJson') $('jsonFile').click();
   if (m === 'gpx') $('gpxFile').click();
   if (m === 'stats') { if (editor) stopEditor(); if (areaEd) stopAreaEditor(); if ($('dash').hidden) openDash(); }
+  if (m === 'verify') { leave(); openVerify(); }
   if (m === 'pending') { leave(); reviewNext(); }
   if (m === 'fetchAll' || m === 'fetchView') onAction(m);
   if (m === 'exportJson') exportBackup();
