@@ -865,7 +865,7 @@ a.srow[data-open]:hover{background:var(--hover)}
 <script>
 'use strict';
 // ================= Config =================
-const APP_VERSION = 'V20.15';
+const APP_VERSION = 'V20.16';
 // Rough outline of the Teton Range (Teton Pass to Conant Pass, Jackson Hole side and Teton Valley side). Editable from the Layers panel.
 // Borders you can restyle (Layers -> Borders). Add an entry here to make another outline styleable.
 const BORDERS = [
@@ -1173,6 +1173,7 @@ const VERSIONS = [
   { name: 'Teton Atlas V20.11', date: '2026-11-27', notes: ['Smart snapping crosses small gaps in the map data: a trail or fork that stops a few metres short of another trail or a trailhead road (common in OpenStreetMap) is now joined to it, so snapping follows it instead of drawing off-trail. Hidden trail sections stay gaps.'] },
   { name: 'Teton Atlas V20.12', date: '2026-11-27', notes: ['Snapping downloads its own data: click where this device has no trail-and-road data yet (outside your regions, or a region downloaded before roads) and it fetches trails and roads around the click, then re-snaps. No need to run Check All Regions first.'] },
   { name: 'Teton Atlas V20.13', date: '2026-11-27', notes: ['No more doubled trails: wherever the app has its own trail data, the background map\'s copy of the trails (and their names) is hidden, so each trail is drawn once and can be clicked and snapped to.', 'Trails and roads load automatically wherever you zoom in (Trail Data → Load trails automatically), in small 0.1° areas, so the edges of regions (like the Palisades trailhead) are filled in. These areas are included in update checks.'] },
+  { name: 'Teton Atlas V20.16', date: '2026-11-29', notes: ['With a trail, peak, lake, pass or waterfall open, press H to hide it from the map in one step, with no question. The notice has Undo, and it still goes to Deleted Items.']},
   { name: 'Teton Atlas V20.15', date: '2026-11-29', notes: ['Tapping the % Tetons pill opens Stats and tapping it again closes them. The Stats button on the map is gone (Menu → Stats is there if the panel is collapsed).', 'With a route open, press H (or tap Hide on Map) to hide it on the map; press H again to show it.', 'Keyboard shortcuts: T Stats, M Menu, L Layers, P Markers, / Search, [ side panel, 1 2 3 tabs, D dark mode, U upload, N pin, R new route, F zoom to it, E edit a route, and more while drawing. Press ? or use Settings → Keyboard Shortcuts to see them all.', 'Potential trails are a soft gray and planned trails a muted purple (thinner and fainter, so they sit back); the same colors show on Stats, pins and hike tiles. Colors you set yourself in Settings → Status Colors or Layers are kept.', 'One overall number: the big % on Stats is now the same as the pill (the average of Peaks, Lakes, Trails, Passes and Waterfalls, completed only). Next to it you see the same number with planned trips added, and with planned and potential added.']},
   { name: 'Teton Atlas V20.14', date: '2026-11-27', notes: ['Search finds places anywhere in Idaho, Montana, Wyoming and Utah (lakes, peaks, trailheads, trails, towns) in their own section under your Teton results; pick one to fly there with a temporary marker. Nothing is added to your lists.', 'Explore lists and stats are the Tetons only; trails and places loaded elsewhere stay on the map and in search.', 'Show on Map rebuilt: grouped switches (Trails: Not Yet, Seen, Potential, Planned, Completed; Your Lines; Places; Map), and tap any row to change its color, thickness and opacity right there. Last Visit coloring dropped; hidden items show while Deleted Items is open.', 'Route and hike drawing: one Snap to control (Trails + Roads, Trails Only, Off), no color swatches (routes use day colors), smaller Hide section link.', 'Mark the Trail I Took keeps your view.', 'Header: completed hikes and an overall % of the Tetons (tap for Stats).'] },
 ];
@@ -1326,6 +1327,16 @@ function toggleRouteHidden(r) {
   r.hidden = !r.hidden; if (!r.hidden) delete r.hidden;
   touch();
   toast(r.hidden ? `Hid “${r.name}” on the map.` : `Showing “${r.name}” on the map.`, 4000, { label: r.hidden ? 'Show' : 'Hide', run: () => toggleRouteHidden(r) });
+}
+// V20.16: H on an open trail, peak, lake, pass or waterfall hides it in one step (no question); the notice has Undo. It goes to Deleted Items like Hide From Map.
+function hideOpenFeature() {
+  const d = view.detail; if (!d || d.type !== 'feature') return;
+  const ids = idsOf(d.id).filter(id => !data.hidden[id]), f = isGroup(d.id) ? GROUPS[d.id] : FEAT[d.id];
+  if (!f || !ids.length) return;
+  const nm = isGroup(d.id) ? f.name : nameOf(f), at0 = Date.now();
+  const n = hideFeatures(ids, nm || kindInfo(f.kind).label); if (!n) return;
+  const set = new Set(ids); goBack();
+  toast(`Hid ${nm ? '“' + nm + '”' : 'it'}.`, 6000, { label: 'Undo', run: () => { restoreHidden((id, h) => set.has(id) && h.at >= at0); toast('Brought back.', 2000); } });
 }
 function toast(msg, ms, action) {
   // action = { label, run }: shows a button that runs it. Tapping the message itself, or the x, closes the notice.
@@ -6449,7 +6460,7 @@ function pageFeature(d) {
     ${kind === 'trail' && grp && grp.ways.length > 1 ? sectionToolsHTML(d) : kind === 'trail' ? '<button class="btn wide" data-act="cutStart" style="margin-top:8px">✂️ Hide Part of This Trail (pick two points)</button>' : ''}
     <h2 class="sec">Not Wanted?</h2>
     <div class="small muted">Wrong or not a real ${esc(info.label.toLowerCase())}? Hide it from the map: it stops counting in your totals, and you can restore it any time from Deleted Items.</div>
-    <div class="row"><button class="btn danger" data-act="hideFeat">Hide From Map</button></div>`;
+    <div class="row"><button class="btn danger" data-act="hideFeat">Hide From Map (H)</button></div>`;
 }
 function pageRoute(d) {
   const r = findRoute(d.id); if (!r) return backBtn() + '<div class="empty">Route not found.</div>';
@@ -8232,26 +8243,27 @@ document.addEventListener('keydown', e => {
 // ================= Keyboard shortcuts (V20.15) =================
 // One list drives both the keys and the cheat sheet (Settings → Keyboard Shortcuts, or press ?). Keys are ignored while you type in a box,
 // while a dialog is open, and when Ctrl / ⌘ / Alt is held (except the ones marked mod).
-const KEYS_NOW = () => editor ? 'draw' : (areaEd || hed) ? 'none' : view.detail && view.detail.type === 'route' ? 'route' : 'any';
+const KEYS_NOW = () => editor ? 'draw' : (areaEd || hed) ? 'none' : view.detail && view.detail.type === 'route' ? 'route' : view.detail && view.detail.type === 'feature' ? 'feature' : 'any';
 const SHORTCUTS = [
-  { g: 'Anywhere', k: '?', t: 'Show this list', ctx: 'any,route', run: () => showShortcuts() },
-  { g: 'Anywhere', k: '/', t: 'Search', ctx: 'any,route', run: () => { setCollapsed(false); $('q').focus(); $('q').select(); } },
-  { g: 'Anywhere', k: '[', t: 'Hide or show the side panel', ctx: 'any,route,draw', run: () => setCollapsed(!document.body.classList.contains('collapsed')) },
-  { g: 'Anywhere', k: '1', t: 'Explore tab', ctx: 'any,route', run: () => setTab('explore') },
-  { g: 'Anywhere', k: '2', t: 'Routes tab', ctx: 'any,route', run: () => setTab('routes') },
-  { g: 'Anywhere', k: '3', t: 'Activity tab', ctx: 'any,route', run: () => setTab('activity') },
-  { g: 'Anywhere', k: 'T', t: 'Stats (open or close)', ctx: 'any,route', run: () => { if ($('dash').hidden) openDash(); else closeDash(); } },
-  { g: 'Anywhere', k: 'M', t: 'Menu', ctx: 'any,route,draw', run: () => togglePop('menu') },
-  { g: 'Anywhere', k: 'L', t: 'Map layers', ctx: 'any,route', run: () => togglePop('layers') },
-  { g: 'Anywhere', k: 'P', t: 'Markers (pin types)', ctx: 'any,route', run: () => togglePop('markers') },
-  { g: 'Anywhere', k: 'D', t: 'Switch between light and dark', ctx: 'any,route', run: () => { setTheme(themeNow() === 'dark' ? 'light' : 'dark'); toast(themeNow() === 'dark' ? 'Dark mode.' : 'Light mode.', 1500); } },
-  { g: 'Anywhere', k: 'U', t: 'Upload GPX hikes', ctx: 'any,route', run: () => $('gpxFile').click() },
-  { g: 'Anywhere', k: 'N', t: 'Drop a new pin', ctx: 'any,route', run: () => { if (mode === 'browse') setMode('pin'); } },
-  { g: 'Anywhere', k: 'R', t: 'Draw a new route', ctx: 'any,route', run: () => startEditor('route') },
-  { g: 'Anywhere', k: 'F', t: 'Zoom the map to what is open', ctx: 'any,route', run: () => { if (!view.detail) return; const c = coordsOf(view.detail); if (c && c.length) fitTo(c, 15); } },
-  { g: 'Anywhere', k: 'Backspace', t: 'Back one page', ctx: 'any,route', run: () => { if (view.detail) goBack(); } },
+  { g: 'Anywhere', k: '?', t: 'Show this list', ctx: 'any,route,feature', run: () => showShortcuts() },
+  { g: 'Anywhere', k: '/', t: 'Search', ctx: 'any,route,feature', run: () => { setCollapsed(false); $('q').focus(); $('q').select(); } },
+  { g: 'Anywhere', k: '[', t: 'Hide or show the side panel', ctx: 'any,route,feature,draw', run: () => setCollapsed(!document.body.classList.contains('collapsed')) },
+  { g: 'Anywhere', k: '1', t: 'Explore tab', ctx: 'any,route,feature', run: () => setTab('explore') },
+  { g: 'Anywhere', k: '2', t: 'Routes tab', ctx: 'any,route,feature', run: () => setTab('routes') },
+  { g: 'Anywhere', k: '3', t: 'Activity tab', ctx: 'any,route,feature', run: () => setTab('activity') },
+  { g: 'Anywhere', k: 'T', t: 'Stats (open or close)', ctx: 'any,route,feature', run: () => { if ($('dash').hidden) openDash(); else closeDash(); } },
+  { g: 'Anywhere', k: 'M', t: 'Menu', ctx: 'any,route,feature,draw', run: () => togglePop('menu') },
+  { g: 'Anywhere', k: 'L', t: 'Map layers', ctx: 'any,route,feature', run: () => togglePop('layers') },
+  { g: 'Anywhere', k: 'P', t: 'Markers (pin types)', ctx: 'any,route,feature', run: () => togglePop('markers') },
+  { g: 'Anywhere', k: 'D', t: 'Switch between light and dark', ctx: 'any,route,feature', run: () => { setTheme(themeNow() === 'dark' ? 'light' : 'dark'); toast(themeNow() === 'dark' ? 'Dark mode.' : 'Light mode.', 1500); } },
+  { g: 'Anywhere', k: 'U', t: 'Upload GPX hikes', ctx: 'any,route,feature', run: () => $('gpxFile').click() },
+  { g: 'Anywhere', k: 'N', t: 'Drop a new pin', ctx: 'any,route,feature', run: () => { if (mode === 'browse') setMode('pin'); } },
+  { g: 'Anywhere', k: 'R', t: 'Draw a new route', ctx: 'any,route,feature', run: () => startEditor('route') },
+  { g: 'Anywhere', k: 'F', t: 'Zoom the map to what is open', ctx: 'any,route,feature', run: () => { if (!view.detail) return; const c = coordsOf(view.detail); if (c && c.length) fitTo(c, 15); } },
+  { g: 'Anywhere', k: 'Backspace', t: 'Back one page', ctx: 'any,route,feature', run: () => { if (view.detail) goBack(); } },
   { g: 'Anywhere', k: 'Esc', t: 'Close a menu or the Stats, cancel a pin', ctx: '', run: null },
   { g: 'Anywhere', k: '⌘/Ctrl S', t: 'Save file', ctx: '', run: null },
+  { g: 'A trail, peak, lake or pass is open', k: 'H', t: 'Hide it from the map (Undo in the notice)', ctx: 'feature', run: () => hideOpenFeature() },
   { g: 'A route is open', k: 'H', t: 'Hide it on the map (press again to show it)', ctx: 'route', run: () => toggleRouteHidden(findRoute(view.detail.id)) },
   { g: 'A route is open', k: 'E', t: 'Edit the route', ctx: 'route', run: () => { const r = findRoute(view.detail.id); if (r) { const b = document.querySelector('[data-act="editRoute"]'); if (b) b.click(); } } },
   { g: 'Drawing a route', k: 'S', t: 'Turn snapping to trails on or off', ctx: '', run: null },
