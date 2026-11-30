@@ -14,6 +14,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Teton Atlas">
+<script>/* V20.28: log in. Owner PIN keeps this browser logged in for 7 days; guest PIN = read-only, no photos, until the tab/app is closed */try{var _a=JSON.parse(localStorage.getItem('teton-auth-v1')||'null'),_g=sessionStorage.getItem('teton-guest-v1');document.documentElement.classList.add(_a&&_a.until>Date.now()?'authed':_g?'guest':'locked')}catch(e){document.documentElement.classList.add('locked')}</script>
 <script>try{var _th=localStorage.getItem('teton-theme')||'auto';document.documentElement.setAttribute('data-theme',_th==='auto'?(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'):_th)}catch(e){}</script>
 <link rel="stylesheet" href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css">
 <script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
@@ -172,6 +173,59 @@ h3.sec{font-size:13px;text-transform:uppercase;letter-spacing:.06em;color:var(--
 
 /* List cards */
 .card{display:flex;gap:12px;align-items:center;padding:12px 0;border-bottom:1px solid var(--line);cursor:pointer}
+/* V20.28: lock screen */
+#lock{display:none;position:fixed;inset:0;z-index:100000;align-items:center;justify-content:center;background:radial-gradient(120% 90% at 50% 0%,#2b4a35 0%,#141a16 60%,#0d100e 100%);color:#fff;font-family:inherit}
+html.locked #lock{display:flex}html.locked body>*:not(#lock){visibility:hidden}
+.lk-card{width:min(330px,88vw);text-align:center;padding:10px 0 20px}
+.lk-ic{width:84px;height:84px;border-radius:22px;box-shadow:0 10px 30px rgba(0,0,0,.45);object-fit:cover}
+.lk-card h1{font-size:26px;margin:16px 0 4px;letter-spacing:-.01em}.lk-card p{margin:0;color:#c9d3cb;font-size:14px}
+.lk-dots{display:flex;justify-content:center;gap:16px;margin:26px 0 8px}
+.lk-dots i{width:14px;height:14px;border-radius:50%;border:2px solid #dfe8e1;transition:background .12s,transform .12s}
+.lk-dots i.on{background:#aef07f;border-color:#aef07f;transform:scale(1.08)}
+.lk-dots.bad{animation:lkshake .38s}.lk-dots.bad i{border-color:#ff8a80}
+@keyframes lkshake{20%,60%{transform:translateX(-9px)}40%,80%{transform:translateX(9px)}}
+.lk-msg{min-height:20px;font-size:13px;color:#ffb4ab;margin-bottom:10px}
+.lk-pad{display:grid;grid-template-columns:repeat(3,74px);gap:14px 22px;justify-content:center}
+.lk-pad button{width:74px;height:74px;border-radius:50%;border:0;background:rgba(255,255,255,.12);color:#fff;font-size:28px;font-weight:500;cursor:pointer;-webkit-tap-highlight-color:transparent;transition:background .1s}
+.lk-pad button:hover{background:rgba(255,255,255,.2)}.lk-pad button:active{background:rgba(255,255,255,.32)}
+.lk-pad button.ghost{background:none;font-size:15px;color:#c9d3cb}.lk-pad span{display:block}
+.lk-foot{margin-top:22px;font-size:12px;color:#8fa093}
+/* guest view: read only, no photos */
+#guestBar{display:none}
+html.guest #guestBar{display:flex;align-items:center;justify-content:center;gap:8px;position:fixed;top:10px;left:50%;transform:translateX(-50%);z-index:9000;background:#151515;color:#fff;border-radius:999px;padding:6px 8px 6px 14px;font-size:12.5px;font-weight:600;box-shadow:0 4px 16px rgba(0,0,0,.3)}
+#guestBar button{border:0;background:#aef07f;color:#151515;border-radius:999px;padding:4px 10px;font-weight:700;font-size:12px}
+html.guest .menu-i:not([data-menu=stats]):not([data-menu=help]):not([data-menu=history]):not([data-menu=changes]):not([data-menu=logout]),html.guest #menu .segbtn,html.guest #menu .mlegacy,html.guest #menu .mh{display:none!important}
+html.guest .photos,html.guest .ph,html.guest .ph-add,html.guest img[data-ph]{display:none!important}
+html.guest #toolbar [data-mode],html.guest [data-act="newRoute"],html.guest [data-act="planTrip"],html.guest [data-act="gpx"],html.guest [data-act="drawHike"],html.guest .acttop,html.guest #bottomImport{display:none!important}
+/* V20.28: Routes (all routes and hikes in one sortable, filterable list) */
+.rt-new{display:flex;gap:8px;margin:14px 0 10px}.rt-new .btn{flex:1;padding:11px}
+.rt-search{position:relative;margin-bottom:8px}.rt-search input{padding-left:32px;border-radius:999px;background:var(--soft);border-color:transparent}.rt-search svg{position:absolute;left:11px;top:50%;transform:translateY(-50%);color:var(--muted)}
+.rt-chips{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:8px}
+.rt-chips button{border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:999px;padding:6px 12px 6px 10px;font-size:12.5px;font-weight:650;display:flex;align-items:center;gap:7px}.rt-chips button b{margin-left:auto}
+.rt-chips button i{width:9px;height:9px;border-radius:50%;display:inline-block}
+.rt-chips button b{font-weight:700;color:var(--muted);font-size:11.5px}
+.rt-chips button.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}.rt-chips button.on b{color:inherit;opacity:.75}
+.rt-filters{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:10px}
+.rt-filters select{padding:6px 8px;font-size:12.5px;border-radius:9px}
+.rt-sum{display:flex;justify-content:space-between;align-items:center;font-size:12px;color:var(--muted);margin:2px 0 4px}
+.rt-sum button{border:0;background:none;color:var(--blue);font-weight:600;font-size:12px;padding:2px 0}
+.rt-head,.rt-row{display:grid;grid-template-columns:12px minmax(0,1fr) 54px 62px;gap:8px;align-items:center}
+.rt-head{position:sticky;top:0;z-index:2;background:var(--bg);border-bottom:1px solid var(--line);padding:7px 2px;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.04em;color:var(--muted)}
+.rt-head button{border:0;background:none;padding:0;font:inherit;color:inherit;text-transform:inherit;letter-spacing:inherit;text-align:left;cursor:pointer;white-space:nowrap}
+.rt-head button.num{text-align:right}.rt-head button.on{color:var(--ink)}
+.rt-row{padding:9px 2px;border-bottom:1px solid var(--line);cursor:pointer;border-radius:8px;transition:background .12s}
+.rt-row:hover,.rt-act:hover{background:var(--soft)}
+.rt-dot{width:10px;height:10px;border-radius:50%;display:block;box-shadow:0 0 0 2px var(--bg),0 0 0 3px currentColor;opacity:.95}
+.rt-name{font-weight:650;font-size:14px;line-height:1.25;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rt-sub{font-size:12px;color:var(--muted);margin-top:2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rt-tag{display:inline-block;font-size:10.5px;font-weight:700;padding:1px 6px;border-radius:999px;margin-right:4px;vertical-align:1px}
+.rt-num{text-align:right;font-variant-numeric:tabular-nums;font-weight:650;font-size:13px;white-space:nowrap}
+.rt-num small{font-weight:500;color:var(--muted);font-size:10.5px;margin-left:2px}
+.rt-act{display:grid;grid-template-columns:12px minmax(0,1fr) 54px 62px;gap:8px;align-items:center;padding:5px 2px 8px;margin-top:-1px;border-bottom:1px solid var(--line);cursor:pointer;border-radius:8px;font-size:12px;color:var(--muted)}
+.rt-act .rt-num{font-size:12px;font-weight:600;color:var(--muted)}
+.rt-act span.l{padding-left:2px}.rt-act span.l b{color:var(--ink);font-weight:650}
+.rt-yr{font-size:11.5px;font-weight:800;color:var(--muted);letter-spacing:.05em;padding:12px 2px 4px}
+.rt-empty{padding:28px 6px;text-align:center;color:var(--muted)}
 .card:hover{background:linear-gradient(90deg,transparent,var(--soft),transparent)}
 .card .ic{flex:none;width:42px;height:42px;border-radius:12px;background:var(--soft);display:flex;align-items:center;justify-content:center;font-size:20px}
 .card .tx{flex:1;min-width:0}
@@ -816,6 +870,13 @@ a.srow[data-open]:hover{background:var(--hover)}
 </style>
 </head>
 <body>
+<div id="lock" role="dialog" aria-label="Log in"><div class="lk-card">
+  <img class="lk-ic" src="apple-touch-icon.png" alt=""><h1>Teton Atlas</h1><p>Enter your PIN</p>
+  <div class="lk-dots" id="lkDots"><i></i><i></i><i></i><i></i></div><div class="lk-msg" id="lkMsg"></div>
+  <div class="lk-pad" id="lkPad"><button data-k="1">1</button><button data-k="2">2</button><button data-k="3">3</button><button data-k="4">4</button><button data-k="5">5</button><button data-k="6">6</button><button data-k="7">7</button><button data-k="8">8</button><button data-k="9">9</button><button class="ghost" data-k="clear" aria-label="Clear">Clear</button><button data-k="0">0</button><button class="ghost" data-k="del" aria-label="Delete">⌫</button></div>
+  <div class="lk-foot">Guests: use the guest PIN for a read-only view.</div>
+</div></div>
+<div id="guestBar">Guest view · read only<button id="guestExit">Exit</button></div>
 <div id="topbar">
   <img src="icon-192.png" width="30" height="30" alt="" style="border-radius:8px;object-fit:cover;flex:none" data-home="1">
   <b data-home="1">Teton Atlas</b><button id="netPill2" class="netpill" hidden></button>
@@ -875,7 +936,7 @@ a.srow[data-open]:hover{background:var(--hover)}
 <script>
 'use strict';
 // ================= Config =================
-const APP_VERSION = 'V20.27';
+const APP_VERSION = 'V20.28';
 // Rough outline of the Teton Range (Teton Pass to Conant Pass, Jackson Hole side and Teton Valley side). Editable from the Layers panel.
 // Borders you can restyle (Layers -> Borders). Add an entry here to make another outline styleable.
 const BORDERS = [
@@ -930,6 +991,7 @@ const DEM_CACHE = 'teton-dem-offline';
 const OFF_LEVELS = { low: { label: 'Low', zooms: [10, 11] }, medium: { label: 'Medium', zooms: [10, 11, 12, 13] }, high: { label: 'High', zooms: [10, 11, 12, 13, 14] } };
 const OFF_TILE_KB = 25; // rough average for one terrain tile, shown as an estimate only
 const OFF_MAX_TILES = 4000;
+const GUEST = document.documentElement.classList.contains('guest');   // V20.28: guest view (read only, no photos)
 const LS_KEY = 'teton-atlas-v1'; // shared with V1/V2 so unsaved data carries forward
 const IDB_NAME = 'teton-atlas';
 const FONT = ['Noto Sans Bold'];
@@ -996,6 +1058,10 @@ const BASES = {
 };
 const isVectorBase = k => !!(BASES[k] && BASES[k].vector);
 const VERSIONS = [
+  { v: 'V20.28', notes: [
+    'Routes now lists every route and hike in one place: Potential, Planned, Completed and Uploaded. A completed hike shows its recorded GPS line ("Actual") right under it, not as a separate entry. Search, filter by status, year and distance, and sort by date, name, distance, elevation gain, days or status (or tap the column headings). Hover a row to see it on the map; click to open it.',
+    'Log in with a PIN. Your PIN keeps this browser logged in for 7 days (Menu → Log Out to lock it sooner). The guest PIN opens a read-only view: everything is visible except photos, and nothing can be changed, saved or synced; Exit returns to the PIN screen.',
+  ] },
   { v: 'V20.27', notes: [
     'Changes from your other devices now show up right away: a trail or trail section hidden on one computer disappears on the others without reloading, and so do layer switches, layer looks, border styles, colors, pins and the outline. Rolling back a change or restoring a backup refreshes everything the same way.',
     'Map type and Light/Dark theme now sync, so every device looks the same. Only whether the side panel is open stays per device.',
@@ -2399,6 +2465,7 @@ function combineTracks(list) {
   return out;
 }
 async function importGPXFiles(files) {
+  if (guestNo()) return;
   let added = 0, dup = 0, lastId = null; const bad = [], empty = [], parsed = [];
   for (const f of files) {
     let list;
@@ -2473,6 +2540,7 @@ function shrinkImage(file) {
   });
 }
 function photosHTML(id) {
+  if (GUEST) return '';
   const list = data.photos[id] || [];
   return `<h2 class="sec">Photos${list.length ? ` <span class="small muted">${list.length}</span>` : ''}</h2>
     <div class="photos">${list.map((src, i) => `<div class="ph">${photoImg(src)}<button class="ph-x" data-act="delPhoto" data-idx="${i}" title="Remove photo">×</button></div>`).join('')}<button class="ph-add" data-act="addPhoto" title="Add photos"><b>＋</b><span>Add Photos</span></button></div>`;
@@ -2505,6 +2573,7 @@ function cutLayer() {
   return true;
 }
 function startCut(opts) {
+  if (guestNo()) return;
   if (cutSel) stopCut();
   if (!GRAPH || !GRAPH.lon.length) return toast('Download map data first: there are no trails to pick.', 4000);
   if (editor && editor.campPick) cancelCampPick();
@@ -2636,6 +2705,7 @@ function hashStr(s) {   // cyrb53: a quick 53-bit hash, plenty for telling perso
 const isRef = s => typeof s === 'string' && s.startsWith('ph:');
 function photoSrc(s) { return isRef(s) ? (PH.get(s) || PH_BLANK) : s; }
 function photoImg(s) {
+  if (GUEST) return '';
   if (isRef(s) && !PH.has(s)) ensurePhoto(s);
   return `<img src="${photoSrc(s)}"${isRef(s) ? ` data-ph="${s}" title="Loading photo…"` : ''} alt="">`;
 }
@@ -2712,6 +2782,7 @@ async function exportBackup() {
 
 // ================= Saving =================
 function touch(opts) {
+  if (GUEST) { guestRevert(); return; }   // V20.28: guest view changes nothing
   dirty = true; data.editedAt = Date.now();
   updateSaveState();
   clearTimeout(touch.tm); touch.tm = setTimeout(saveLocal, 500);
@@ -2759,6 +2830,7 @@ function hxFieldDiff(b, a) {
 }
 // Compare the atlas with the last snapshot; record the differences as one change by this device
 function hxFlush() {
+  if (GUEST) return;
   clearTimeout(hxSoon.tm);
   if (!HX.base) return null;
   const cur = hxSnap(), diffs = [];
@@ -3002,6 +3074,7 @@ async function hxDevRollbackAction() {
 }
 function updateSaveState() { if (!$('menu').hidden) renderMenu(); }
 function saveLocal() {
+  if (GUEST) return;
   // Photos are large, so they stay out of the browser's small localStorage; they are kept in the saved file and JSON backups.
   try {
     const { osm, photos, ...rest } = data;
@@ -3017,6 +3090,7 @@ function buildHTML() {
   return ORIGINAL_HTML.slice(0, i + open.length) + json + ORIGINAL_HTML.slice(end);
 }
 async function saveFile() {
+  if (guestNo()) return;
   let html;
   try { html = buildHTML(); } catch (e) { toast(e.message); return; }
   saveLocal();
@@ -3776,6 +3850,7 @@ function sizePinDrag() {
 }
 // Place a new pin: shows it where you clicked; drag it, or click the map again, to move it. Nothing is saved until Save Pin.
 function startPinDraft(ll) {
+  if (guestNo()) return;
   if (editor || areaEd || hed) return;
   if (mode === 'pin') setMode('browse');
   pinDraft = { id: uid(), lon: +ll[0].toFixed(6), lat: +ll[1].toFixed(6), name: '', type: 'other', status: 'been', note: '', date: today(), icon: '', draft: true };
@@ -3914,6 +3989,7 @@ function segHTML(name, color, s) {
 
 // ================= Route / hike editor =================
 function startEditor(kind, opts) {
+  if (guestNo()) return;
   stopHed(true);
   stopEditor(true);
   opts = opts || {};
@@ -4610,6 +4686,7 @@ function densifyTrack(t, step) {
   }
 }
 function startHed(t) {
+  if (guestNo()) return;
   stopHed(true);
   densifyTrack(t); ensureTimes(t);
   hed = { tid: t.id, a: 0, b: 0, tab: 'cut', mode: 'start', add: 'after', act: 'a', axis: 'dist', markers: [], drag: null };
@@ -4853,6 +4930,7 @@ function hedAdd(kind) {
 }
 // Draw the route you really took, in blue. It replaces the whole recorded line for counting; the GPS line stays aside in gray.
 function startApprove(t) {
+  if (guestNo()) return;
   if (!t || t.planned) return;
   stopHed(true);
   const line = trackLine(t);
@@ -5020,6 +5098,7 @@ let areaEd = null;
 const findArea = id => data.areas.find(a => a.id === id);
 const ringPerim = r => lineLen(closeRing(r));
 function startAreaEditor(area, purpose, opts) {
+  if (guestNo()) return;
   stopHed(true);
   if (editor) stopEditor(true);
   stopAreaEditor(true);
@@ -5595,6 +5674,7 @@ function miniMapSVG(t) {
 }
 const REPORT_CSS = `.rep{font:14px/1.45 -apple-system,system-ui,Segoe UI,Roboto,sans-serif;color:#1b1b1b}.rep h1{font-size:26px;margin:0;letter-spacing:-.01em}.rep .rsub{color:#6b6f6b;margin:2px 0 12px}.rep svg.mm{width:100%;height:auto;display:block;border:1px solid #e7e7e3;border-radius:12px;background:#f7f5ee}.rep .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:14px 0}.rep .stat b{font-size:22px}.rep .stat b small{font-size:13px;margin-left:2px}.rep .stat div{color:#6b6f6b;font-size:12px}.rep .chart svg{width:100%;height:150px;display:block;overflow:visible}.rep .chart .tip{display:none}.rep h2{font-size:16px;margin:18px 0 6px;border-bottom:1px solid #e7e7e3;padding-bottom:4px}.rep ul{margin:0;padding-left:18px}.rep .photos{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}.rep .photos img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:6px;display:block}.rep .notes{white-space:pre-wrap}`;
 function reportBodyHTML(t, photos) {
+  if (GUEST) photos = [];
   const segs = t.segments.filter(s => s.src !== 'ignored' && s.pts.length > 1), line = joinLegs(segs.map(s => ({ pts: s.pts }))), prof = profileSync(line), len = lineLen(line), c = climb(prof);
   const breaks = []; let acc = 0; segs.forEach((s, i) => { acc += lineLen(s.pts); if (i < segs.length - 1) breaks.push(acc); });
   const dur = t.start && t.end && t.end > t.start && (t.timesSet || (!t.edited && !t.segments.some(s => s.src === 'manual'))) ? fmtDur(t.end - t.start) : null;
@@ -5672,7 +5752,10 @@ function renderSide() {
   if (mapReady && focusTid() !== lastFocus) setTimeout(() => { if (mapReady && focusTid() !== lastFocus) updateSources(); }, 0);
   if (view.justDone && !(view.detail && view.detail.type === 'track' && view.detail.id === view.justDone.id)) view.justDone = null;
   if (pinDraft && !(view.detail && view.detail.type === 'pin' && view.detail.id === pinDraft.id)) { pinDraft = null; syncPins(); }
-  renderSideInner(); renderToolbar(); renderBrand(); if ($('dash') && !$('dash').hidden) renderDash(); }
+  renderSideInner(); renderToolbar(); renderBrand(); if ($('dash') && !$('dash').hidden) renderDash();
+  if (GUEST) guestTidy();
+  // V20.28: the row under the mouse may have just been redrawn away (no mouseout comes then); drop its map highlight
+  if (mapReady && !document.querySelector('#side [data-hl]:hover,#side [data-hlway]:hover,#side [data-hlgap]:hover,#side .card[data-open]:hover')) clearHL(); }
 function renderBrand() {
   const done = TRACKS().filter(t => hikeType(t) === 'completed').length, up = data.tracks.filter(t => t.approved === false).length;
   const el = $('brandSub'); if (el) el.textContent = `${done} completed hike${done === 1 ? '' : 's'}${up ? ` · ${up} to review` : ''}`;
@@ -5866,12 +5949,90 @@ function extPick(q, i) {
   else map.flyTo({ center: p.c, zoom: /trailhead|parking|camp_site|viewpoint|waterfall|spring/.test(p.osm_value || '') ? 15 : /town|village|city|hamlet/.test(p.osm_value || '') ? 12 : 13.5, duration: 1200 });
   if (window.matchMedia('(max-width:800px)').matches) setCollapsed(true);
 }
+// V20.28: Routes = every route and hike in one list: Potential, Planned, Completed (with its actual GPS line attached), Uploaded.
+// Search, filter by status / year / distance, sort by any column. Hover a row to see it on the map; click to open it.
+const RT_ST = ['potential', 'planned', 'completed', 'uploaded'];
+function rtState() {
+  const v = view.rt = view.rt || {};
+  if (!v.st) v.st = []; if (!v.sort) v.sort = 'date'; if (!v.dir) v.dir = -1; if (!v.year) v.year = 'all'; if (!v.dist) v.dist = 'any'; if (v.q == null) v.q = '';
+  return v;
+}
+function rtItems() {
+  const out = [];
+  for (const r of data.routes) {
+    if (routeHike(r)) continue;                                  // a route with a plan or a hike shows as that hike
+    const st = r.stats || {};
+    out.push({ key: 'r' + r.id, kind: 'route', id: r.id, name: r.name || 'Route', status: 'potential', date: '', len: st.len || 0, gain: st.gain || 0, days: st.days || 1,
+      sub: 'Route' + (r.hidden ? ' · hidden on map' : ''), open: { type: 'route', id: r.id } });
+  }
+  for (const t of TRACKS()) {
+    const type = hikeType(t), st = trackStatsSafe(t), r = t.routeId && findRoute(t.routeId);
+    const it = { key: 't' + t.id, kind: 'track', id: t.id, name: t.name || 'Hike', status: type, date: t.date || '', len: st.len || 0, gain: st.gain || 0,
+      days: Math.max(1, (t.nights || 0) + 1), trip: t.trip || '', open: type === 'uploaded' ? { type: 'review', id: t.id, step: 'path' } : { type: 'track', id: t.id },
+      sub: [t.planned ? '' : tripLabel(t), r ? 'from route ' + (r.name || '') : '', t.trip || ''].filter(Boolean).join(' · ') };   // status is shown already; Trip # and GPS/Manual for hikes
+    if (type === 'completed' && isMeasured(t)) {                // marked trail + the GPS recording that measures it
+      const tr = lineStats(t.segments.filter(sg => sg.src === 'approved' && sg.pts.length > 1).flatMap(sg => sg.pts));
+      it.act = { len: st.len || 0, gain: st.gain || 0 }; it.len = tr.len || it.len; it.gain = tr.gain || it.gain;
+    }
+    out.push(it);
+  }
+  return out;
+}
+const RT_DIST = [['any', 'Any distance'], ['0-5', 'Under 5 mi'], ['5-10', '5–10 mi'], ['10-20', '10–20 mi'], ['20-999', '20+ mi']];
+const RT_SORTS = [['date', 'Date'], ['name', 'Name'], ['len', 'Distance'], ['gain', 'Elevation gain'], ['days', 'Days'], ['status', 'Status']];
+function rtFiltered() {
+  const v = rtState(), q = v.q.trim().toLowerCase(), all = rtItems();
+  const [d0, d1] = v.dist === 'any' ? [0, Infinity] : v.dist.split('-').map(Number);
+  const list = all.filter(i => (!v.st.length || v.st.includes(i.status)) && (v.year === 'all' || (v.year === 'none' ? !i.date : i.date.startsWith(v.year)))
+    && i.len / 1609.34 >= d0 && i.len / 1609.34 < d1 && (!q || (i.name + ' ' + i.sub + ' ' + i.trip).toLowerCase().includes(q)));
+  const so = { potential: 0, planned: 1, uploaded: 2, completed: 3 }, dir = v.dir;
+  const cmp = {
+    date: (a, b) => (!a.date !== !b.date ? (a.date ? -1 : 1) * (dir === -1 ? 1 : -1) : a.date.localeCompare(b.date)),
+    name: (a, b) => a.name.localeCompare(b.name, undefined, { sensitivity: 'base', numeric: true }),
+    len: (a, b) => a.len - b.len, gain: (a, b) => a.gain - b.gain, days: (a, b) => a.days - b.days, status: (a, b) => so[a.status] - so[b.status]
+  }[v.sort];
+  list.sort((a, b) => dir * cmp(a, b) || a.name.localeCompare(b.name));
+  return { list, all };
+}
+function rtRowHTML(i) {
+  const HT = HIKE_TYPES[i.status], c = HT.color;
+  const dateTxt = i.date ? fmtDate(i.date) : (i.status === 'potential' ? 'No date' : '');
+  const days = i.days > 1 ? ` · ${i.days} days` : '';
+  const gps = i.gps ? `<span class="rt-tag" style="background:${c}1f;color:${c}">GPS</span>` : '';
+  const row = `<div class="rt-row" data-open='${esc(JSON.stringify(i.open))}' data-hl="${esc(i.id)}" title="${esc(i.name)}">
+    <i class="rt-dot" style="background:${c};color:${c}"></i>
+    <div style="min-width:0"><div class="rt-name">${esc(i.name)}</div><div class="rt-sub">${gps}<span style="color:${c};font-weight:650">${HT.label}</span>${dateTxt ? ' · ' + esc(dateTxt) : ''}${days}${i.sub ? ' · ' + esc(i.sub) : ''}</div></div>
+    <div class="rt-num">${fmtMi(i.len)}<small>mi</small></div><div class="rt-num">${fmtFt(i.gain)}<small>ft</small></div></div>`;
+  const act = i.act ? `<div class="rt-act" data-open='${esc(JSON.stringify(i.open))}' data-hl="act:${esc(i.id)}" title="Your recorded GPS line for this hike">
+    <span></span><span class="l">↳ <b>Actual</b> · recorded GPS</span><div class="rt-num">${fmtMi(i.act.len)}<small>mi</small></div><div class="rt-num">${fmtFt(i.act.gain)}<small>ft</small></div></div>` : '';
+  return row + act;
+}
+function rtListHTML() {
+  const v = rtState(), { list, all } = rtFiltered();
+  const tot = list.reduce((a, i) => { a.len += i.len; a.gain += i.gain; return a; }, { len: 0, gain: 0 });
+  const filtered = v.st.length || v.year !== 'all' || v.dist !== 'any' || v.q.trim();
+  const arrow = k => v.sort === k ? (v.dir === 1 ? ' ↑' : ' ↓') : '';
+  const head = `<div class="rt-head"><span></span><button data-act="rtSort" data-k="name" class="${v.sort === 'name' ? 'on' : ''}">Name${arrow('name')}</button>
+    <button data-act="rtSort" data-k="len" class="num ${v.sort === 'len' ? 'on' : ''}">Dist${arrow('len')}</button><button data-act="rtSort" data-k="gain" class="num ${v.sort === 'gain' ? 'on' : ''}">Gain${arrow('gain')}</button></div>`;
+  let rows = '';
+  if (v.sort === 'date') { let yr = null; for (const i of list) { const y = i.date ? i.date.slice(0, 4) : 'No date'; if (y !== yr) { yr = y; rows += `<div class="rt-yr">${y}</div>`; } rows += rtRowHTML(i); } }
+  else rows = list.map(rtRowHTML).join('');
+  return `<div class="rt-sum"><span>${list.length} of ${all.length} · ${fmtMi(tot.len)} mi · ${fmtFt(tot.gain)} ft</span>${filtered ? '<button data-act="rtClear">Clear filters</button>' : ''}</div>
+    ${head}${rows || `<div class="rt-empty">${all.length ? 'Nothing matches these filters.' : 'No routes or hikes yet. Build a route, plan a trip, draw a hike or import a GPX.'}</div>`}`;
+}
 function pageRoutes() {
-  const list = data.routes.slice().sort((a, b) => (b.created || '').localeCompare(a.created || ''));
-  return `<button class="btn primary" style="width:100%;margin:16px 0 6px;padding:13px" data-act="newRoute">＋ Build a new route</button>
-    <div class="small muted">Click points on the map. The route follows trails automatically; turn snapping off for off-trail legs.</div>
-    <h2 class="sec">My routes <span class="small muted">${list.length}</span></h2>
-    ${list.map(r => { const s = r.stats || {}; return cardHTML({ title: r.name, icon: '🧭', color: routeColor(r), sub: `${fmtMi(s.len || 0)} mi · ${fmtFt(s.gain || 0)} ft gain · ${s.days || 1} day${(s.days || 1) > 1 ? 's' : ''}${r.hidden ? ' · hidden on map' : ''}`, open: { type: 'route', id: r.id } }); }).join('') || '<div class="empty">No routes yet.</div>'}`;
+  const v = rtState(), all = rtItems(), n = k => all.filter(i => i.status === k).length;
+  const years = [...new Set(all.map(i => i.date.slice(0, 4)).filter(Boolean))].sort().reverse();
+  return `<div class="rt-new"><button class="btn primary" data-act="newRoute">＋ New Route</button><button class="btn" data-act="planTrip">🗓️ Plan a Trip</button></div>
+    <div class="rt-search"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><input id="rtQ" placeholder="Search routes and hikes" value="${esc(v.q)}" autocomplete="off"></div>
+    <div class="rt-chips">${RT_ST.map(k => `<button data-act="rtSt" data-k="${k}" class="${v.st.includes(k) ? 'on' : ''}"><i style="background:${HIKE_TYPES[k].color}"></i>${HIKE_TYPES[k].label}<b>${n(k)}</b></button>`).join('')}</div>
+    <div class="rt-filters">
+      <select id="rtSortSel" aria-label="Sort by">${RT_SORTS.map(([k, l]) => `<option value="${k}" ${v.sort === k ? 'selected' : ''}>Sort: ${l}</option>`).join('')}</select>
+      <select id="rtDir" aria-label="Order"><option value="-1" ${v.dir === -1 ? 'selected' : ''}>${v.sort === 'name' ? 'Z → A' : v.sort === 'date' ? 'Newest first' : 'Highest first'}</option><option value="1" ${v.dir === 1 ? 'selected' : ''}>${v.sort === 'name' ? 'A → Z' : v.sort === 'date' ? 'Oldest first' : 'Lowest first'}</option></select>
+      <select id="rtYear" aria-label="Year"><option value="all">All years</option>${years.map(y => `<option value="${y}" ${v.year === y ? 'selected' : ''}>${y}</option>`).join('')}<option value="none" ${v.year === 'none' ? 'selected' : ''}>No date</option></select>
+      <select id="rtDist" aria-label="Distance">${RT_DIST.map(([k, l]) => `<option value="${k}" ${v.dist === k ? 'selected' : ''}>${l}</option>`).join('')}</select>
+    </div>
+    <div id="rtList">${rtListHTML()}</div>`;
 }
 // Activity: your hikes by type. Uploaded (waiting for review) first, then Planned (with a date), Potential (no date) and Completed.
 function hikeCard(t, extraSub) {
@@ -6239,6 +6400,7 @@ function appDataSheet(k) {
   if (k === 'pins') return sheet('Your Pins', list(data.pins.map(p => { const t = PIN_TYPES[p.type] || PIN_TYPES.other; return row(p.icon || t.icon, pinName(p), `${t.label} · ${STATUS[pinStatus(p)].label}${p.date ? ' · ' + fmtDate(p.date) : ''}`, { type: 'pin', id: p.id }); }), 'No pins yet. Use Pin on the bottom bar.'));
   if (k === 'routes') return sheet('Routes', list(data.routes.map(r => row('🧭', r.name, `${fmtMi(lineLen(routeLine(r)))} mi · created ${fmtDate(r.created)}`, { type: 'route', id: r.id })), 'No routes yet.'));
   if (k === 'areas') return sheet('Areas', list(data.areas.map(a => row((AREA_TYPES[a.type] || AREA_TYPES.other).icon, a.name || 'Unnamed area', `${Math.round(ringAcres(a.ring)).toLocaleString()} ac · ${STATUS[placeStatus(a.id)].label}`, { type: 'area', id: a.id })), 'No areas yet. Use Area on the bottom bar.'));
+  if (k === 'photos' && GUEST) return sheet('Photos', '<div class="empty">Photos are not shown in guest view.</div>');
   if (k === 'photos') return sheet('Photos', list(Object.entries(data.photos).filter(([, l]) => l && l.length).map(([id, l]) => { const t = findTrack(id), p = findPin(id), a = findArea(id), f = FEAT[id] || GROUPS[id]; const nm = t ? t.name : p ? pinName(p) : a ? a.name : f ? (f.name || nameOf(f) || unnamedLabel(f)) : 'Item'; return row('📷', nm, `${l.length} photo${l.length === 1 ? '' : 's'}`, t ? { type: 'track', id } : p ? { type: 'pin', id } : a ? { type: 'area', id } : f ? { type: 'feature', id } : null); }), 'No photos yet.'));
   if (k === 'ident') return sheet('Unnamed Peaks From the Terrain', `<div class="small muted" style="margin-bottom:8px">Clear high points in the terrain with no peak on the map. Open one to name it.</div>` + list(FEATS.filter(f => f.ident).sort((a, b) => b.ele - a.ele).map(f => row('⛰️', nameOf(f) || 'Unnamed Peak', `${fmtFt(f.ele)} ft · about ${fmtFt(f.prom || 0)} ft prominence · ${STATUS[placeStatus(f.id)].label}`, { type: 'feature', id: f.id })), 'None found yet. Layers → Show on Map → Find Unnamed Peaks.'));
   if (k === 'lakes') { const L = FEATS.filter(f => f.kind === 'lake' && !nameOf(f)).sort((a, b) => (b.acres || 0) - (a.acres || 0));
@@ -6509,6 +6671,9 @@ function hlGeom(id) {
   const a = findArea(id); if (a) return [F({ type: 'Polygon', coordinates: [closeRing(a.ring)] })];
   const p = findPin(id); if (p) return [F({ type: 'Point', coordinates: [p.lon, p.lat] })];
   const t = findTrack(id); if (t) return t.segments.filter(sg => sg.src !== 'ignored' && sg.pts.length > 1).map(sg => F({ type: 'LineString', coordinates: sg.pts.map(q => [q[0], q[1]]) }));
+  // V20.28: a route's line, and the recorded GPS line ("actual") behind a completed hike's marked trail
+  if (typeof id === 'string' && id.startsWith('act:')) { const h = findTrack(id.slice(4)); return h ? statSegs(h).map(sg => F({ type: 'LineString', coordinates: sg.pts.map(q => [q[0], q[1]]) })) : []; }
+  const ro = findRoute(id); if (ro) { const c = routeLine(ro); return c && c.length > 1 ? [F({ type: 'LineString', coordinates: c.map(q => [q[0], q[1]]) })] : []; }
   return [];
 }
 function setHL(id) { if (mapReady && map.getSource('hl')) map.getSource('hl').setData(fc(hlGeom(id))); }
@@ -7063,7 +7228,7 @@ function applyEditorMarks(t, e) {
 }
 // V20.4: snapping turns off while you pick the campsite (camps are usually off the trail) and back on when the next day starts
 function setEdSnap(on) { if (!editor) return; editor.snap = on; const ck = $('edSnap'); if (ck) ck.checked = on; }
-function startCampPick() { if (!editor || !editor.wps.length) return; editor.campPick = true; editor.snapBefore = editor.snap; setEdSnap(false); renderSide(); renderToolbar(); toast('Snap is off. Click the map where you camped.', 4000); }
+function startCampPick() { if (guestNo()) return; if (!editor || !editor.wps.length) return; editor.campPick = true; editor.snapBefore = editor.snap; setEdSnap(false); renderSide(); renderToolbar(); toast('Snap is off. Click the map where you camped.', 4000); }
 function cancelCampPick() { if (!editor) return; editor.campPick = false; setEdSnap(editor.snapBefore !== false); renderSide(); renderToolbar(); }
 function addDayNow() { if (!editor) return; editor.awaitDay = false; setEdSnap(true); renderSide(); renderToolbar(); toast('Snap is back on. Click the map to draw the next day.', 3000); }
 function campPicked(ll) {
@@ -7535,10 +7700,14 @@ function legendHTML() {
 
 // ================= Events =================
 function onAction(act, el) {
+  if (GUEST && !GUEST_ACTS.has(act)) { guestNo(); return; }   // V20.28
   const d = view.detail || {};
   const t = (d.type === 'track' || d.type === 'hikeEdit' || d.type === 'review') ? findTrack(d.id) : null, r = d.type === 'route' ? findRoute(d.id) : null, p = d.type === 'pin' ? findPin(d.id) : null;
   switch (act) {
     case 'back': goBack(); break;
+    case 'rtSt': { const v = rtState(), k = el.dataset.k; v.st = v.st.includes(k) ? v.st.filter(x => x !== k) : v.st.concat(k); renderSide(); break; }
+    case 'rtSort': { const v = rtState(), k = el.dataset.k; if (v.sort === k) v.dir = -v.dir; else { v.sort = k; v.dir = k === 'name' ? 1 : -1; } renderSide(); break; }
+    case 'rtClear': { const v = rtState(); v.st = []; v.year = 'all'; v.dist = 'any'; v.q = ''; renderSide(); break; }
     case 'hxUndo': hxUndoAction(el.dataset.id); break;
     case 'hxDevRollback': hxDevRollbackAction(); break;
     case 'hxRename': askDeviceName(false).then(() => renderSide()); break;
@@ -7901,6 +8070,11 @@ $('side').addEventListener('click', e => {
   const uc = e.target.closest('[data-uncamp]'); if (uc && editor) { const w = editor.wps[+uc.dataset.uncamp]; if (w) { w.brk = false; if (+uc.dataset.uncamp === editor.wps.length - 1) editor.awaitDay = false; redrawEditor(); renderSide(); renderToolbar(); } return; }
 });
 $('side').addEventListener('change', e => {
+  // V20.28: Routes filters
+  if (e.target.id === 'rtSortSel') { const v = rtState(); v.sort = e.target.value; v.dir = v.sort === 'name' ? 1 : -1; renderSide(); return; }
+  if (e.target.id === 'rtDir') { rtState().dir = +e.target.value; renderSide(); return; }
+  if (e.target.id === 'rtYear') { rtState().year = e.target.value; renderSide(); return; }
+  if (e.target.id === 'rtDist') { rtState().dist = e.target.value; renderSide(); return; }
   if (e.target.id === 'hxDev' || e.target.id === 'hxSince') { view.hx = Object.assign(view.hx || {}, { [e.target.id === 'hxDev' ? 'dev' : 'since']: e.target.value, n: 40 }); renderSide(); return; }
   const id = e.target.id;
   if (id === 'pmFile' && e.target.files[0]) { const f = e.target.files[0]; pmInstall(f, f.name); e.target.value = ''; }
@@ -7992,6 +8166,7 @@ $('side').addEventListener('mouseover', e => {
 $('side').addEventListener('mouseout', e => { const r = e.target.closest('[data-hlway],[data-hl],[data-hlgap],.card[data-open]'); if (r && !r.contains(e.relatedTarget)) clearHL(); });
 $('side').addEventListener('keydown', e => { if (e.target.id === 'titleEdit' && e.key === 'Enter') { e.preventDefault(); e.target.blur(); } });
 $('side').addEventListener('input', e => {
+  if (e.target.id === 'rtQ') { rtState().q = e.target.value; const box = $('rtList'); if (box) box.innerHTML = rtListHTML(); return; }   // keeps focus while typing
   if (e.target.id === 'revQ') {
     const q = e.target.value.trim().toLowerCase(), box = $('revRes'); if (!box) return;
     const hits = q.length < 2 ? [] : featureItems().filter(i => i.title.toLowerCase().includes(q) && i.open.type !== 'pin').slice(0, 8);
@@ -8106,6 +8281,7 @@ function renderMenu() {
     ${item('settings', 'gear', 'Settings')}
     ${item('help', 'help', 'How to Use')}
     ${item('history', 'history', 'Version History', `You are on ${APP_VERSION}`)}
+    ${item('logout', 'old', GUEST ? 'Exit Guest View' : 'Log Out', GUEST ? 'Back to the PIN screen' : (authInfo() && authInfo().until ? 'Logged in on this device until ' + new Date(authInfo().until).toLocaleDateString(undefined, { weekday: 'short', month: 'short', day: 'numeric' }) : ''))}
     <details class="mlegacy" ${view.legacyOpen ? 'open' : ''}><summary>Legacy</summary>
       ${syncOn() ? item('save', 'save', 'Save File (HTML)', 'Not needed while sync is on') : ''}
       ${item('importOld', 'old', 'Import From an Older Version', 'From a saved Teton Atlas HTML file')}
@@ -8117,6 +8293,8 @@ $('menu').addEventListener('click', e => {
   const b = e.target.closest('[data-menu]'); if (!b) return;
   $('menu').hidden = true; popButtons();
   const m = b.dataset.menu;
+  if (m === 'logout') { logOut(); return; }
+  if (GUEST && !GUEST_MENU.has(m)) { guestNo(); return; }
   const leave = () => { if (editor) stopEditor(); if (areaEd) stopAreaEditor(); closeDash(); };
   if (m === 'save') saveFile();
   if (m === 'sync') { if (syncOn()) syncNow(true); else { leave(); view.setOpen = Object.assign(view.setOpen || {}, { sync: true }); openDetail({ type: 'settings' }); } }
@@ -8715,6 +8893,85 @@ function syncMergeRemote(base, remote, rphotos) {
   return photosHere || cmp(syncPayload().data) !== cmp(rem);
 }
 
+
+// ================= V20.28: Log in =================
+// Owner PIN: this browser stays logged in for 7 days (localStorage teton-auth-v1). Guest PIN: read-only view without photos, until the
+// tab or app is closed (sessionStorage teton-guest-v1). Only hashes of the PINs are in the code. NOTE: this is a lock for the screen,
+// not encryption: the data on a device is readable by anyone with developer tools on it, and the PIN check runs in the browser.
+const AUTH_KEY = 'teton-auth-v1', GUEST_KEY = 'teton-guest-v1', AUTH_DAYS = 7;
+const PIN_HASH = { a85dc816a4fca15b10fe17a4552d42b1294531b300e9104937755d615503f440: 'owner', '9317d96ec7602875d3ee312edc4e50a797b160ae4fa2d41751828046cce86d8b': 'guest' };
+async function pinRole(pin) {
+  const b = await crypto.subtle.digest('SHA-256', new TextEncoder().encode('teton-atlas:' + pin));
+  return PIN_HASH[[...new Uint8Array(b)].map(x => x.toString(16).padStart(2, '0')).join('')] || null;
+}
+const authInfo = () => { try { return JSON.parse(localStorage.getItem(AUTH_KEY) || 'null'); } catch (e) { return null; } };
+const authValid = () => { const a = authInfo(); return !!(a && a.until > Date.now()); };
+const htmlCls = document.documentElement.classList;
+let lkPin = '', lkFails = 0, lkWait = 0;
+function lkDraw(msg) {
+  document.querySelectorAll('#lkDots i').forEach((d, i) => d.classList.toggle('on', i < lkPin.length));
+  if (msg != null) $('lkMsg').textContent = msg;
+}
+function lockNow() { htmlCls.remove('authed', 'guest'); htmlCls.add('locked'); lkPin = ''; lkDraw(''); }
+async function lkKey(k) {
+  if (Date.now() < lkWait) return;
+  if (k === 'del') lkPin = lkPin.slice(0, -1); else if (k === 'clear') lkPin = ''; else if (/^\d$/.test(k) && lkPin.length < 4) lkPin += k;
+  lkDraw(lkPin.length ? '' : null);
+  if (lkPin.length < 4) return;
+  let role = null; try { role = await pinRole(lkPin); } catch (e) { lkPin = ''; lkDraw('This browser cannot check the PIN (it needs a secure https page).'); return; }
+  if (role === 'owner') {
+    try { localStorage.setItem(AUTH_KEY, JSON.stringify({ at: Date.now(), until: Date.now() + AUTH_DAYS * 864e5 })); sessionStorage.removeItem(GUEST_KEY); } catch (e) { /* private mode */ }
+    if (GUEST) { location.reload(); return; }                        // leaving guest view: start again as you
+    lkFails = 0; lkPin = ''; lkDraw(''); htmlCls.remove('locked'); htmlCls.add('authed');
+    try { map && map.resize(); } catch (e) { /* map not ready */ }
+  } else if (role === 'guest') {
+    try { sessionStorage.setItem(GUEST_KEY, '1'); } catch (e) { /* private mode */ }
+    location.reload();                                                 // guest view starts fresh, read only
+  } else {
+    lkFails++; lkPin = ''; const dots = $('lkDots'); dots.classList.remove('bad'); void dots.offsetWidth; dots.classList.add('bad');
+    if (lkFails >= 5) { lkWait = Date.now() + 30000; lkDraw('Too many tries. Wait 30 seconds.'); setTimeout(() => { lkFails = 0; lkDraw(''); }, 30000); }
+    else lkDraw('Wrong PIN');
+  }
+}
+$('lkPad').addEventListener('click', e => { const b = e.target.closest('[data-k]'); if (b) lkKey(b.dataset.k); });
+document.addEventListener('keydown', e => {
+  if (!htmlCls.contains('locked')) return;
+  if (/^\d$/.test(e.key)) lkKey(e.key); else if (e.key === 'Backspace') lkKey('del'); else if (e.key === 'Escape') lkKey('clear');
+  e.stopPropagation(); if (e.key !== 'Tab') e.preventDefault();
+}, true);
+// The week runs out while the app is open: lock again
+function authCheck() { if (htmlCls.contains('authed') && !authValid()) lockNow(); }
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') authCheck(); });
+setInterval(authCheck, 60000);
+function logOut() { try { localStorage.removeItem(AUTH_KEY); sessionStorage.removeItem(GUEST_KEY); } catch (e) { /* private mode */ } location.reload(); }
+$('guestExit').addEventListener('click', () => { try { sessionStorage.removeItem(GUEST_KEY); } catch (e) { /* private mode */ } location.reload(); });
+
+// ---- Guest view: nothing can be changed, saved or synced; photos are not shown ----
+const GUEST_ACTS = new Set(['back', 'actF', 'chipNext', 'close', 'dashClose', 'dashHikes', 'dashPrint', 'exClearAll', 'exMore', 'exReset', 'exSortMenu', 'exSortPick', 'exStatus',
+  'gapZoom', 'hxMore', 'lpShow', 'more', 'openHistory', 'openReport', 'openStats', 'preview', 'repShow', 'repShowAll', 'reportPrint', 'showKeys', 'sumTog', 'trailReport',
+  'yrMetric', 'yrPick', 'zoom', 'zoomHike', 'ideaTab', 'loadForecast', 'rtSt', 'rtSort', 'rtClear', 'noSyncSnooze']);
+const GUEST_MENU = new Set(['stats', 'help', 'history', 'changes', 'logout']);
+let guestToastAt = 0;
+function guestNo() {
+  if (!GUEST) return false;
+  if (Date.now() - guestToastAt > 1500) { guestToastAt = Date.now(); toast('Guest view is read only. Nothing was changed.', 2600); }
+  return true;
+}
+// Buttons a guest can't use are hidden rather than answering "read only"; text fields become read only
+function guestTidy() {
+  for (const b of document.querySelectorAll('#side button[data-act]')) if (!GUEST_ACTS.has(b.dataset.act)) b.style.display = 'none';
+  for (const el of document.querySelectorAll('#side textarea, #side input.edit, #side #titleEdit, #side input[type=date], #side input[type=color]')) { el.readOnly = true; el.tabIndex = -1; }
+  for (const el of document.querySelectorAll('#side [data-color], #side [data-emo], #side [data-emo-more], #side .ph-add, #side [draggable=true]')) { el.style.pointerEvents = 'none'; el.removeAttribute('draggable'); }
+}
+let GUEST_SNAP = null;   // the data as it was when guest view opened; any change is put back at once
+function guestRevert() {
+  guestNo();
+  if (!GUEST_SNAP) return;
+  const keep = { osm: data.osm, photos: data.photos, parkOutline: data.parkOutline, parkSrc: data.parkSrc };
+  data = Object.assign(normalize(JSON.parse(GUEST_SNAP)), keep);
+  applyAllSynced();
+}
+
 // ================= V20.27: show everything that arrived =================
 // After another device's changes are merged in (or a rollback, or a backup restore), re-apply every synced choice to the map and
 // panels: hidden trails and trail sections, the outline, layer switches, layer looks, border styles, status colors, pins, map type,
@@ -8749,6 +9006,7 @@ function applyAllSynced(before) {
 // Trail data regions added on any device download here too (once per session per region; not while you are editing)
 const REG_AUTO_TRIED = new Set(); let regAutoBusy = false;
 async function autoFetchRegions() {
+  if (GUEST) return;
   if (regAutoBusy || !navigator.onLine || (typeof editor !== 'undefined' && editor) || (typeof areaEd !== 'undefined' && areaEd) || (typeof hed !== 'undefined' && hed)) return;
   const here = await regionsHere();
   const miss = regions().filter(r => r.id !== 'teton' && !r.auto && !here.has(r.id) && !REG_AUTO_TRIED.has(r.id));
@@ -8781,7 +9039,7 @@ function syncCleanCfg(c) {
 if (sync.cfg) { const cl = syncCleanCfg(sync.cfg); if (JSON.stringify(cl) !== JSON.stringify(sync.cfg)) { sync.cfg = cl; try { localStorage.setItem(SYNC_KEY, JSON.stringify(cl)); } catch (e) { /* optional */ } } }
 try { Object.assign(sync.st, JSON.parse(localStorage.getItem(SYNC_STATE_KEY) || '{}')); } catch (e) { /* none */ }
 sync.st.sha = sync.st.sha || {};
-const syncOn = () => !!(sync.cfg && sync.cfg.token && sync.cfg.owner && sync.cfg.repo);
+const syncOn = () => !GUEST && !!(sync.cfg && sync.cfg.token && sync.cfg.owner && sync.cfg.repo);
 function syncSaveState() { try { localStorage.setItem(SYNC_STATE_KEY, JSON.stringify(sync.st)); } catch (e) { /* optional */ } }
 function syncClock() { return new Date().toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }); }
 function syncStatus(msg) {
@@ -8793,6 +9051,7 @@ function syncStatus(msg) {
 // Banner at the top of the panel: token rejected or about to expire, repeated failures, or changes stuck for a day
 function updateSyncBanner() {
   const el = $('syncBanner'); if (!el) return;
+  if (GUEST) { el.hidden = true; return; }
   const st = sync.st; let msg = '', act = 'bannerFix', label = 'Fix';
   if (!syncOn()) {
     // V20.25: a device with data of its own but no sync keeps its edits to itself; say so (Not Now hides it here for 7 days)
@@ -9354,7 +9613,7 @@ function initMap() {
     mapReady = true;
     setTimeout(() => { trailReminder().catch(() => {}); }, 8000);   // V20.6
     // V20.27: 1 m terrain areas saved on this device before V20.27 move into the synced settings; regions added elsewhere download here
-    try { if (!Array.isArray(data.settings.hiRegions)) { const old = hiRegions(); if (old.length) hiSave(old); } } catch (e) { console.warn(e); }
+    try { if (!GUEST && !Array.isArray(data.settings.hiRegions)) { const old = hiRegions(); if (old.length) hiSave(old); } } catch (e) { console.warn(e); }
     setTimeout(() => { autoFetchRegions().catch(e => console.warn('regions', e)); }, 4000);
     try { if (data.settings.terrain) set3D(true); } catch (e) { console.warn(e); }
     try { updateSources(); } catch (e) { console.error(e); }
@@ -9472,6 +9731,7 @@ window.addEventListener('focus', () => checkAppUpdate());
   } catch (e) { /* ignore */ }
   if (!(data.osm && data.osm.features && data.osm.features.length)) { const cached = await idbGet('osm'); if (cached && cached.features) data.osm = cached; }
   indexFeatures(); migrateV17();
+  if (GUEST) GUEST_SNAP = JSON.stringify(syncPayload().data);   // V20.28
   await hxLoad(); hxRebase();                                   // V20: changes from here on are recorded
   await pmLoad();
   applyTheme();
