@@ -875,7 +875,7 @@ a.srow[data-open]:hover{background:var(--hover)}
 <script>
 'use strict';
 // ================= Config =================
-const APP_VERSION = 'V20.24';
+const APP_VERSION = 'V20.25';
 // Rough outline of the Teton Range (Teton Pass to Conant Pass, Jackson Hole side and Teton Valley side). Editable from the Layers panel.
 // Borders you can restyle (Layers -> Borders). Add an entry here to make another outline styleable.
 const BORDERS = [
@@ -996,6 +996,9 @@ const BASES = {
 };
 const isVectorBase = k => !!(BASES[k] && BASES[k].vector);
 const VERSIONS = [
+  { v: 'V20.25', notes: [
+    'A device that has your data but is not connected to Sync Between Devices now says so at the top of the panel, with a Set Up Sync button. Before, a computer that was never connected kept its edits (like a reshaped Teton Range outline) to itself with no warning. Not Now hides it on that device for a week.',
+  ] },
   { v: 'V20.24', notes: [
     'Fixed doubled trails (seen at Palisades): the base map\'s own trail line was still drawn beside ours wherever a trail crossed the seam between two downloaded areas. The downloaded areas are now merged into one outline, so the base map\'s copy is hidden everywhere we have our own data.',
   ] },
@@ -2699,7 +2702,7 @@ function touch(opts) {
   dirty = true; data.editedAt = Date.now();
   updateSaveState();
   clearTimeout(touch.tm); touch.tm = setTimeout(saveLocal, 500);
-  syncMarkPending();
+  syncMarkPending(); if (!syncOn()) updateSyncBanner();
   if (!opts || !opts.noRender) { updateSources(); renderSide(); }
   hxSoon();
 }
@@ -7620,6 +7623,7 @@ function onAction(act, el) {
       data.settings.goals = (data.settings.goals || []).concat([g]); view.goalForm = null; touch({ noRender: true }); break; }
     case 'goalDel': data.settings.goals = (data.settings.goals || []).filter(x => x.id !== el.dataset.id); touch({ noRender: true }); break;
     case 'syncNowA': syncNow(true); break;
+    case 'noSyncSnooze': try { localStorage.setItem('teton-nosync-snooze', Date.now() + 7 * 864e5); } catch (e) { /* optional */ } updateSyncBanner(); break;
     case 'openSyncSet': closeDash(); view.setOpen = Object.assign(view.setOpen || {}, { sync: true }); openDetail({ type: 'settings' }); break;
     case 'ckAll': view.ckAll = !view.ckAll; break;
     case 'dashPrint': document.body.classList.add('printdash'); setTimeout(() => { window.print(); setTimeout(() => document.body.classList.remove('printdash'), 500); }, 200); break;
@@ -8605,6 +8609,15 @@ function syncStatus(msg) {
 function updateSyncBanner() {
   const el = $('syncBanner'); if (!el) return;
   const st = sync.st; let msg = '', act = 'bannerFix', label = 'Fix';
+  if (!syncOn()) {
+    // V20.25: a device with data of its own but no sync keeps its edits to itself; say so (Not Now hides it here for 7 days)
+    let snooze = 0; try { snooze = +(localStorage.getItem('teton-nosync-snooze') || 0); } catch (e) { /* optional */ }
+    if (hasLocalContent() && Date.now() > snooze) {
+      el.hidden = false;
+      el.innerHTML = `<span>This device is not syncing. Changes made here (hikes, pins, the Teton Range outline) stay on this device and your other devices can't see them.</span><button class="btn sm primary" data-act="openSyncSet">Set Up Sync</button><button class="btn sm" data-act="noSyncSnooze">Not Now</button>`;
+      return;
+    }
+  }
   if (syncOn()) {
     const exp = st.expires ? Date.parse(String(st.expires).replace(' UTC', 'Z').replace(' ', 'T')) : NaN, left = (exp - Date.now()) / 864e5;
     if (st.authBad) msg = 'Sync is off: GitHub rejected your access token, which may have expired. Your edits are safe on this device but are not uploading.';
