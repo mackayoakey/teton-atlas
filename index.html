@@ -959,7 +959,7 @@ a.srow[data-open]:hover{background:var(--hover)}
 <script>
 'use strict';
 // ================= Config =================
-const APP_VERSION = 'V21.1';
+const APP_VERSION = 'V21.2';
 // Rough outline of the Teton Range (Teton Pass to Conant Pass, Jackson Hole side and Teton Valley side). Editable from the Layers panel.
 // Borders you can restyle (Layers -> Borders). Add an entry here to make another outline styleable.
 const BORDERS = [
@@ -1081,6 +1081,11 @@ const BASES = {
 };
 const isVectorBase = k => !!(BASES[k] && BASES[k].vector);
 const VERSIONS = [
+  { v: 'V21.2', notes: [
+    'Missing trails fixed at the cause: when the public trail server was overloaded it answered "OK" with few or no trails (and a note that it ran out of time). The app took that as the whole answer, so an area could end up marked as loaded with trails missing, and a trail update check could even remove trails. Those answers are now treated as failures and tried again, an update check never removes a large share of a region\'s trails at once, and areas loaded before this fix load again once, so missing trails come back.',
+    'Trails you load anywhere load everywhere: the list of areas with loaded trails syncs, and another device loads them first thing when it opens (and whenever a sync brings more).',
+    'Loading shows an accurate percentage of the whole job, with a bar and a count (e.g. 42% ▰▰▰▰▱▱▱▱▱▱ (5 of 12)).',
+  ] },
   { v: 'V21.1', notes: [
     'While you build or edit something (a route, a hike, an area, the outline, Trim or Add), your completed trails and hike lines turn into a faint see-through blue and every trail shows in its own trail look underneath, so you can see the trail you are drawing on. The hike you are editing stays solid. Everything returns to normal when you finish or cancel.',
   ] },
@@ -1350,6 +1355,7 @@ function normalize(d) {
   d = Object.assign(EMPTY(), d || {});
   for (const k of ['visits', 'names', 'wish', 'settings', 'photos', 'yds', 'hidden', 'info', 'fav', 'verify']) if (!d[k] || typeof d[k] !== 'object') d[k] = {};
   if (!Array.isArray(d.savedMaps)) d.savedMaps = [];
+  if (!Array.isArray(d.tiles)) d.tiles = [];   // V21.2: areas with trails loaded (synced)
   if (d.identified && !Array.isArray(d.identified.features)) d.identified = null;
   if (!d.ideas || typeof d.ideas !== 'object') d.ideas = {};
   for (const k of ['sooner', 'later']) if (!Array.isArray(d.ideas[k])) d.ideas[k] = [];
@@ -1797,7 +1803,13 @@ async function overpass(q) {
       try {
         const r = await fetch(url, { method: 'POST', body: 'data=' + encodeURIComponent(q) });
         if (!r.ok) throw new Error(r.status === 429 || r.status === 504 ? 'the trail server is busy' : 'HTTP ' + r.status);
-        return await r.json();
+        const j = await r.json();
+        // V21.2: an overloaded server answers "OK" with empty or partial results and a remark ("runtime error: Query timed out",
+        // "out of memory"). Taking that as the full answer marked areas as loaded with few or no trails (they then never loaded
+        // again), and a trail update check could delete trails it thought were gone. It now counts as a failed request.
+        if (j && j.remark && /error|timed out|timeout|out of memory|too busy|rate_limited/i.test(j.remark)) throw new Error('the trail server ran out of time');
+        if (!j || !Array.isArray(j.elements)) throw new Error('the trail server sent an incomplete answer');
+        return j;
       } catch (e) { lastErr = e; }
     }
   }
@@ -1897,7 +1909,11 @@ async function fetchRegions(list, opts) {
     old.set(f.id, f);
   }
   // Gone from OpenStreetMap: only features wholly inside a region that was downloaded again. Kept if you have visits on them.
+  // V21.2: if more than a quarter of a region's trails would disappear at once, the answer was incomplete: remove nothing there.
+  const suspect = new Set(list.filter(r => { const inR = [...old.values()].filter(f => f.kind === 'trail' && featAllIn(f, r)); const gone = inR.filter(f => !freshIds.has(f.id)).length; return inR.length >= 8 && gone > inR.length * 0.25; }).map(r => r.id));
+  if (suspect.size) rep.suspect = [...suspect];
   for (const r of list) for (const [id, f] of [...old]) {
+    if (suspect.has(r.id)) break;
     if (freshIds.has(id) || f.ident || !featAllIn(f, r)) continue;
     if (data.visits[id]) { rep.goneKept++; continue; }
     old.delete(id); if (f.kind === 'road') continue; rep.gone++; (rep.byRegion[r.name] = rep.byRegion[r.name] || { trails: 0, mi: 0, peaks: 0, lakes: 0, other: 0, changed: 0, gone: 0 }).gone++;
@@ -4117,7 +4133,12 @@ function snapPoint(c) {
 // around zoomed in (settings.autoTrails, default on). V20.30: the base map's own trail lines and names are never drawn, so each
 // trail is drawn once, by the app, and can be clicked and snapped to.
 let SNAPBOX = null, SNAP_BUSY = null, TILE_FAIL = {};
-const TILE_LOADING = new Set();   // V21: tiles being fetched right now (a second request for them waits instead of fetching twice)
+const TILE_LOADING = new Set();
+// V21.2: "Loading trails here… 42% ▰▰▰▰▱▱▱▱▱▱ (5 of 12)": the share of the whole job's areas that are done
+function loadMsg(msg, job) {
+  const pct = job.total ? Math.round(job.done / job.total * 100) : 0, bars = Math.round(pct / 10);
+  return `${msg} ${pct}% ${'▰'.repeat(bars)}${'▱'.repeat(10 - bars)}${job.total > 1 ? ` (${Math.min(job.done + 1, job.total)} of ${job.total})` : ''}`;
+}   // V21: tiles being fetched right now (a second request for them waits instead of fetching twice)
 const TILE = 0.1, tKey = p => Math.floor(p[1] / TILE + 1e-9) + ',' + Math.floor(p[0] / TILE + 1e-9);
 const tBox = k => { const [a, b] = k.split(',').map(Number); return { k, s: +(a * TILE).toFixed(4), n: +((a + 1) * TILE).toFixed(4), w: +(b * TILE).toFixed(4), e: +((b + 1) * TILE).toFixed(4) }; };
 const boxIn = (t, r) => t.s >= r.s - 1e-6 && t.n <= r.n + 1e-6 && t.w >= r.w - 1e-6 && t.e <= r.e + 1e-6;
@@ -4140,16 +4161,18 @@ async function loadTiles(keys, opts) {
   keys = [...new Set(keys)].filter(k => !tileLoaded(k) && !(TILE_FAIL[k] > Date.now()) && !TILE_LOADING.has(k));
   if (!keys.length || !navigator.onLine) return { trails: 0, roads: 0, tiles: 0 };
   keys.forEach(k => TILE_LOADING.add(k));
+  const job = opts.job || { done: 0, total: keys.length };
   const got = [], boxes = []; let done = 0, failed = 0, lastErr = null;
   try {
     for (const k of keys) {
       const b = tBox(k);
-      if (!opts.quiet) toast(`${opts.msg || 'Loading trails and roads here…'}${keys.length > 1 ? ` ${done + failed + 1} of ${keys.length}` : ''}`, 0);
+      if (!opts.quiet) toast(loadMsg(opts.msg || 'Loading trails and roads here…', job), 0);
+      if (done + failed) await new Promise(r => setTimeout(r, 250));   // V21.2: a short pause between requests (kinder to a busy server)
       let json;
-      try { json = await overpass(overpassQuery(b.s, b.w, b.n, b.e)); }
-      catch (e) { TILE_FAIL[k] = Date.now() + 2 * 60e3; failed++; lastErr = e; if (opts.throwErr && !done) throw e; continue; }   // V21: 2 minutes (was 10)
+      try { json = await overpass(overpassQuery(b.s, b.w, b.n, b.e)); job.done++; }
+      catch (e) { job.done++; TILE_FAIL[k] = Date.now() + 2 * 60e3; failed++; lastErr = e; if (opts.throwErr && !done) throw e; continue; }   // V21: 2 minutes (was 10)
       const fs = buildFeatures(json.elements); got.push(...fs);
-      boxes.push({ k, s: b.s, w: b.w, n: b.n, e: b.e, at: Date.now(), v: 21, n: fs.length }); done++;
+      boxes.push({ k, s: b.s, w: b.w, n: b.n, e: b.e, at: Date.now(), v: 212, n: fs.length }); done++;
     }
   } finally { keys.forEach(k => TILE_LOADING.delete(k)); }
   if (failed) {
@@ -4163,6 +4186,8 @@ async function loadTiles(keys, opts) {
   let nt = 0, nr = 0;
   for (const f of got) if (!have.has(f.id)) { if (f.kind === 'trail') { f.rg = 'auto'; nt++; } else if (f.kind === 'road') nr++; else f.rg = 'auto'; have.set(f.id, f); }
   SNAPBOX.push(...boxes);
+  // V21.2: the list of areas with trails loaded syncs (data.tiles), so every device loads the same areas
+  if (!GUEST) { const known = new Set(data.tiles || []); const add = boxes.map(x => x.k).filter(k => !known.has(k)); if (add.length) { data.tiles = (data.tiles || []).concat(add); touch({ noRender: true }); } }
   data.osm = { fetchedAt: (data.osm && data.osm.fetchedAt) || Date.now(), features: [...have.values()] };
   await idbPut('snapBoxes', SNAPBOX); await idbPut('osm', data.osm);
   indexFeatures(); updateSources(); applyCoverage();
@@ -4200,10 +4225,10 @@ function autoLoadView() {
     const need = keys.filter(k => !tileLoaded(k) && !(TILE_FAIL[k] > Date.now())).sort((p, q) => mid(p) - mid(q)).slice(0, AUTO_MAX);
     if (!need.length) return;
     AUTO_BUSY = true; const view0 = map.getBounds().toArray().join();
-    let trails = 0, tiles = 0;
+    let trails = 0, tiles = 0; const job = { done: 0, total: need.length };
     try {
       for (let i = 0; i < need.length; i += 4) {          // a few at a time, so trails appear as they arrive
-        const r = await loadTiles(need.slice(i, i + 4), { msg: `Loading trails here… (${Math.min(i + 4, need.length)} of ${need.length})` });
+        const r = await loadTiles(need.slice(i, i + 4), { msg: 'Loading trails here…', job });
         trails += r.trails; tiles += r.tiles;
         if (editor) { editor.legs.forEach((l, k) => { if (l && l.off && editor.wps[k + 1] && editor.wps[k + 1].snap) computeLeg(k, true); }); redrawEditor(); }
       }
@@ -9018,6 +9043,7 @@ function merge3(base, loc, rem, pl, plS) {
     else if (k === 'visits') out[k] = m3visits(base[k], loc[k], rem[k]);
     else if (k === 'ideas') { const bi = base.ideas || {}, li = loc.ideas || {}, ri = rem.ideas || {}; out[k] = Object.assign(m3o(bi, li, ri, pl), { sooner: m3set(bi.sooner, li.sooner, ri.sooner), later: m3set(bi.later, li.later, ri.later) }); }
     else if (k === 'editedAt') out[k] = Math.max(+loc[k] || 0, +rem[k] || 0);
+    else if (k === 'tiles') out[k] = [...new Set([...(rem[k] || []), ...(loc[k] || [])])];   // V21.2: loaded areas from every device
     else { const v = m3v(base[k], loc[k], rem[k], k === 'settings' ? plS : pl); if (v !== undefined) out[k] = v; }
   }
   // V20.27: trail data regions and 1 m terrain areas are lists with ids: merge them item by item
@@ -9165,7 +9191,24 @@ function applyAllSynced(before) {
   // A new 1 m terrain area needs the map rebuilt once (the elevation source's detail level is fixed when the map starts)
   if (before && JSON.stringify((before.hi || []).map(hiId).sort()) !== JSON.stringify(hiRegions().map(hiId).sort()))
     toast('Sharper 1 m terrain was added on another device.', 0, { label: 'Reload to Use It', run: () => location.reload() });
-  autoFetchRegions();
+  autoFetchRegions(); syncLoadedTiles();
+}
+// V21.2: areas with trails loaded on any device (data.tiles) load here too, first thing on open and whenever a sync brings more
+let tilesSyncBusy = false;
+async function syncLoadedTiles() {
+  if (GUEST || tilesSyncBusy || !navigator.onLine || !mapReady) return;
+  if (!SNAPBOX) SNAPBOX = (await idbGet('snapBoxes')) || [];
+  await regionsHere();
+  const mine = SNAPBOX.map(b => b.k).filter(k => !(data.tiles || []).includes(k));   // areas loaded here before V21.2: add to the shared list
+  if (mine.length) { data.tiles = (data.tiles || []).concat(mine); touch({ noRender: true }); }
+  const c = map.getCenter(), mid = k => { const [y, x] = k.split(',').map(Number); return Math.hypot((x + 0.5) * TILE - c.lng, (y + 0.5) * TILE - c.lat); };
+  const need = (data.tiles || []).filter(k => !tileLoaded(k) && !(TILE_FAIL[k] > Date.now()) && !TILE_LOADING.has(k)).sort((p, q) => mid(p) - mid(q));
+  if (!need.length) return;
+  tilesSyncBusy = true; const job = { done: 0, total: need.length }; let trails = 0;
+  try {
+    for (let i = 0; i < need.length; i += 4) { const r = await loadTiles(need.slice(i, i + 4), { msg: 'Loading the trails from your other devices…', job }); trails += r.trails; }
+    toast(`Trails from your other devices are loaded here too${trails ? ` (${trails.toLocaleString()} trails)` : ''}.`, 3500);
+  } finally { tilesSyncBusy = false; }
 }
 // Trail data regions added on any device download here too (once per session per region; not while you are editing)
 const REG_AUTO_TRIED = new Set(); let regAutoBusy = false;
@@ -9779,9 +9822,10 @@ function initMap() {
     // V20.27: 1 m terrain areas saved on this device before V20.27 move into the synced settings; regions added elsewhere download here
     try { if (!GUEST && !Array.isArray(data.settings.hiRegions)) { const old = hiRegions(); if (old.length) hiSave(old); } } catch (e) { console.warn(e); }
     setTimeout(() => { autoFetchRegions().catch(e => console.warn('regions', e)); }, 4000);
+    setTimeout(() => { syncLoadedTiles().catch(e => console.warn('tiles', e)); }, 2500);   // V21.2: first thing after opening
     try { if (data.settings.terrain) set3D(true); } catch (e) { console.warn(e); }
     try { updateSources(); } catch (e) { console.error(e); }
-    (async () => { SNAPBOX = SNAPBOX || (await idbGet('snapBoxes')) || []; if (SNAPBOX.some(b => b.v !== 21)) { SNAPBOX = SNAPBOX.filter(b => b.v === 21); await idbPut('snapBoxes', SNAPBOX); } await regionsHere(); applyCoverage(); autoLoadView(); })().catch(e => console.warn('coverage', e));   // V20.13
+    (async () => { SNAPBOX = SNAPBOX || (await idbGet('snapBoxes')) || []; if (SNAPBOX.some(b => b.v !== 212)) { SNAPBOX = SNAPBOX.filter(b => b.v === 212); await idbPut('snapBoxes', SNAPBOX); } await regionsHere(); applyCoverage(); autoLoadView(); })().catch(e => console.warn('coverage', e));   // V20.13; V21.2: areas loaded before the timeout check (v !== 212) load again, so missing trails come back
   };
   map.on('style.load', startOverlays);
   map.on('moveend', () => { if (mapReady) autoLoadView(); });
