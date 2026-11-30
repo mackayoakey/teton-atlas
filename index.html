@@ -959,7 +959,7 @@ a.srow[data-open]:hover{background:var(--hover)}
 <script>
 'use strict';
 // ================= Config =================
-const APP_VERSION = 'V21';
+const APP_VERSION = 'V21.1';
 // Rough outline of the Teton Range (Teton Pass to Conant Pass, Jackson Hole side and Teton Valley side). Editable from the Layers panel.
 // Borders you can restyle (Layers -> Borders). Add an entry here to make another outline styleable.
 const BORDERS = [
@@ -1081,6 +1081,9 @@ const BASES = {
 };
 const isVectorBase = k => !!(BASES[k] && BASES[k].vector);
 const VERSIONS = [
+  { v: 'V21.1', notes: [
+    'While you build or edit something (a route, a hike, an area, the outline, Trim or Add), your completed trails and hike lines turn into a faint see-through blue and every trail shows in its own trail look underneath, so you can see the trail you are drawing on. The hike you are editing stays solid. Everything returns to normal when you finish or cancel.',
+  ] },
   { v: 'V21', notes: [
     'Trails are always the app\'s own: the base map\'s trail lines and trail names are no longer drawn, so there are never two lines for one trail and every trail you see can be clicked and snapped to. Trails now load by themselves from zoom 11.5 (was 12.5), so they show a little further out.',
     'Snapping, fixed at the root: two loads running at once (looking around + snapping) could overwrite each other and lose roads and trails for good; they now always add to each other, and areas affected on this device load again. A busy trail server is retried, with a clear message and another try in 2 minutes (was a silent 10-minute pause). When two points are on roads or trails that connect through the next area over, the app looks there too, and every leg that had to be drawn straight is worked out again as soon as more trails and roads arrive.',
@@ -3398,6 +3401,29 @@ function lsScale(v, k) {
   return ['*', v, k];
 }
 const lsOpMul = id => { for (const [k, d] of Object.entries(LST)) if ((d.line || []).includes(id) || (d.cas || []).includes(id)) return lsOf(k).o; return 1; };
+// V21.1: while you build something (a route, a hike, an area, the outline, or edit a hike), your completed trails and hike lines
+// turn into a faint see-through blue, and every trail shows in its own trail look underneath, so you can see the trail itself
+// while you draw on it. The hike being edited stays solid. Everything goes back when you finish or cancel.
+const BUILD_FADE = { tracks: 0.2, cases: 0.08, done: 0.18 };
+const TRACK_LINE_LAYERS = ['track-garmin', 'track-manual', 'track-approved', 'track-pending', 'track-planned', 'track-potential', 'track-ignored'];
+let buildFaded = false, trailLineFilter0 = null, trailCaseFilter0 = null;
+function buildingTid() { return (typeof hed !== 'undefined' && hed && hed.tid) || (typeof editor !== 'undefined' && editor && editor.trackId) || null; }
+function isBuilding() { return !!((typeof editor !== 'undefined' && editor) || (typeof areaEd !== 'undefined' && areaEd) || (typeof hed !== 'undefined' && hed)); }
+function applyBuildFade() {
+  if (typeof map === 'undefined' || !map || !mapReady || !map.getLayer('trail-line')) return;
+  const on = isBuilding();
+  if (!on) { if (buildFaded) { buildFaded = false; if (trailLineFilter0) map.setFilter('trail-line', trailLineFilter0); if (trailCaseFilter0 && map.getLayer('trail-line-case')) map.setFilter('trail-line-case', trailCaseFilter0); applyLayerStyles(); applyGpsOp(); } return; }
+  const set = (id, prop, v) => { if (map.getLayer(id)) try { map.setPaintProperty(id, prop, v); } catch (e) { console.warn('fade', id, e); } };
+  if (!buildFaded) { trailLineFilter0 = map.getFilter('trail-line'); trailCaseFilter0 = map.getLayer('trail-line-case') ? map.getFilter('trail-line-case') : null; buildFaded = true; }
+  map.setFilter('trail-line', true);                               // every trail in its own look underneath
+  if (map.getLayer('trail-line-case')) map.setFilter('trail-line-case', true);
+  set('trail-done', 'line-opacity', BUILD_FADE.done); set('trail-done-case', 'line-opacity', 0);
+  const tid = buildingTid(), keep = (v, faint) => tid ? ['case', ['==', ['get', 'tid'], tid], v, faint] : faint;
+  const ext = editor && editor.kind === 'extend', op = gpsOp(), gpsL = new Set(GPS_OP_LAYERS.map(x => x[0]));
+  // the hike being extended keeps its own look, including the GPS opacity slider (as applyGpsOp sets it)
+  for (const id of TRACK_LINE_LAYERS) { const b = +(lsBase(id, 'line-opacity', 1) * lsOpMul(id)).toFixed(3); set(id, 'line-opacity', keep(ext && gpsL.has(id) ? +(b * op).toFixed(3) : b, BUILD_FADE.tracks)); }
+  for (const id of ['track-case', 'track-approved-case']) set(id, 'line-opacity', keep(+(lsBase(id, 'line-opacity', 0.85) * lsOpMul(id)).toFixed(3), BUILD_FADE.cases));
+}
 function applyLayerStyles() {
   if (!map || !map.getLayer('poi')) return;
   const set = (id, prop, v) => { if (map.getLayer(id)) try { map.setPaintProperty(id, prop, v); } catch (e) { console.warn('style', id, prop, e); } };
@@ -4029,6 +4055,7 @@ function segHTML(name, color, s) {
 
 // ================= Route / hike editor =================
 function startEditor(kind, opts) {
+  setTimeout(applyBuildFade, 0);   // V21.1
   if (guestNo()) return;
   stopHed(true);
   stopEditor(true);
@@ -4052,6 +4079,7 @@ function startEditor(kind, opts) {
   view.detail = { type: 'editor' }; viewStack = []; renderSide();
 }
 function stopEditor(silent) {
+  setTimeout(applyBuildFade, 0);   // V21.1
   stopCut();
   if (!editor) return;
   const e = editor;
@@ -4764,6 +4792,7 @@ function densifyTrack(t, step) {
   }
 }
 function startHed(t) {
+  setTimeout(applyBuildFade, 0);   // V21.1
   if (guestNo()) return;
   stopHed(true);
   densifyTrack(t); ensureTimes(t);
@@ -4772,6 +4801,7 @@ function startHed(t) {
   hedDraw(true);
 }
 function stopHed() {
+  setTimeout(applyBuildFade, 0);   // V21.1
   if (!hed) return;
   for (const m of hed.markers) if (m) m.remove();
   if (hed.jm) hed.jm.remove();
@@ -5176,6 +5206,7 @@ let areaEd = null;
 const findArea = id => data.areas.find(a => a.id === id);
 const ringPerim = r => lineLen(closeRing(r));
 function startAreaEditor(area, purpose, opts) {
+  setTimeout(applyBuildFade, 0);   // V21.1
   if (guestNo()) return;
   stopHed(true);
   if (editor) stopEditor(true);
@@ -5195,6 +5226,7 @@ function startAreaEditor(area, purpose, opts) {
   if (!areaEd.pts.length) toast('Click the map around the edge of the shape. Drag points to adjust; tap or drag a small circle to add a point there; double-click a point to remove it.', 7000);
 }
 function stopAreaEditor(silent) {
+  setTimeout(applyBuildFade, 0);   // V21.1
   if (!areaEd) return;
   for (const m of areaEd.markers) m.remove();
   areaEd = null;
@@ -7440,6 +7472,7 @@ function toolbarContext() {
 }
 const tbb = (act, ic, label, o) => { o = o || {}; return `<button data-tb="${act}" class="${o.on ? 'on' : ''}${o.pri ? ' pri' : ''}${o.snap ? ' snapon' : ''}" ${o.dis ? 'disabled' : ''} title="${esc(o.title || label)}"><i>${ic}</i><em>${label}</em></button>`; };
 function renderToolbar() {
+  applyBuildFade();   // V21.1
   const tb = $('toolbar'); if (!tb) return;
   if (TB_BROWSE === null) TB_BROWSE = tb.innerHTML;
   const c = toolbarContext(), snapOn = data.settings.snap !== false;
