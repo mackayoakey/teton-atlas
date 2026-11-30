@@ -875,7 +875,7 @@ a.srow[data-open]:hover{background:var(--hover)}
 <script>
 'use strict';
 // ================= Config =================
-const APP_VERSION = 'V20.26';
+const APP_VERSION = 'V20.27';
 // Rough outline of the Teton Range (Teton Pass to Conant Pass, Jackson Hole side and Teton Valley side). Editable from the Layers panel.
 // Borders you can restyle (Layers -> Borders). Add an entry here to make another outline styleable.
 const BORDERS = [
@@ -996,6 +996,14 @@ const BASES = {
 };
 const isVectorBase = k => !!(BASES[k] && BASES[k].vector);
 const VERSIONS = [
+  { v: 'V20.27', notes: [
+    'Changes from your other devices now show up right away: a trail or trail section hidden on one computer disappears on the others without reloading, and so do layer switches, layer looks, border styles, colors, pins and the outline. Rolling back a change or restoring a backup refreshes everything the same way.',
+    'Map type and Light/Dark theme now sync, so every device looks the same. Only whether the side panel is open stays per device.',
+    'Trail data regions you add on one device now download on your other devices by themselves.',
+    'High-detail 1 m terrain areas now sync. Other devices load those tiles as you look at them (Download still saves them for offline), so hill shading is equally sharp everywhere; a device is offered a reload when a new area arrives.',
+    'The map is drawn at least at 2× on every screen, so it looks as smooth on a standard or 125%/150%-scaled laptop screen as on a Retina Mac.',
+    'When a device syncs for the first time, your established map looks from your other devices win over its own; its outline, hikes and pins are still kept (newest edit wins).',
+  ] },
   { v: 'V20.26', notes: [
     'Sync now combines edits made on two devices at the same time. Each device remembers how things looked at its last sync, so it can tell exactly what changed on each side: edits to different things are all kept, a delete on one device removes the item everywhere (unless the other device edited it meanwhile), and if both devices changed the same thing, the most recent edit wins. Before, only brand-new items were combined: edits and deletes from the other device could be lost or undone.',
     'An edit made while an upload is in progress now waits and uploads next, instead of being skipped.',
@@ -2901,7 +2909,7 @@ function hxRollback(ids, opts) {
   if (done) {
     // Rebuild what depends on hikes (credited peaks, lakes, trails) when hikes came back or went away
     if (list.some(e => e.d.some(d => d.c === 'tracks'))) { try { for (const t of data.tracks) if (!t.planned && t.approved !== false && list.some(e => e.d.some(d => d.c === 'tracks' && d.id === t.id))) matchTrack(t); } catch (er) { console.warn(er); } }
-    touch(); hxFlush();
+    touch(); hxFlush(); applyAllSynced();   // V20.27
   } else HX.tag = null;
   return { done, skipped };
 }
@@ -8466,12 +8474,12 @@ $('layers').addEventListener('change', e => {
 $('gpxFile').addEventListener('change', async e => { const files = [...e.target.files]; e.target.value = ''; if (files.length) await importGPXFiles(files); });
 $('oldFile').addEventListener('change', async e => {
   const f = e.target.files[0]; e.target.value = ''; if (!f) return;
-  try { HX.tag = { label: 'Imported from ' + f.name }; const n = mergeData(extractEmbedded(await f.text())); for (const t of data.tracks) matchTrack(t); touch(); if (data.settings.photoStore) migratePhotosToStore(); toast(`Imported ${n} items from ${f.name}.`, 6000); }
+  try { HX.tag = { label: 'Imported from ' + f.name }; const n = mergeData(extractEmbedded(await f.text())); for (const t of data.tracks) matchTrack(t); touch(); applyAllSynced(); if (data.settings.photoStore) migratePhotosToStore(); toast(`Imported ${n} items from ${f.name}.`, 6000); }
   catch (err) { toast('Could not import: ' + err.message, 7000); }
 });
 $('jsonFile').addEventListener('change', async e => {
   const f = e.target.files[0]; e.target.value = ''; if (!f) return;
-  try { HX.tag = { label: 'Restored a backup (' + f.name + ')' }; const n = mergeData(JSON.parse(await f.text())); touch(); if (data.settings.photoStore) migratePhotosToStore(); toast(`Imported ${n} items.`); } catch (err) { toast('Could not import: ' + err.message, 7000); }
+  try { HX.tag = { label: 'Restored a backup (' + f.name + ')' }; const n = mergeData(JSON.parse(await f.text())); touch(); applyAllSynced(); if (data.settings.photoStore) migratePhotosToStore(); toast(`Imported ${n} items.`); } catch (err) { toast('Could not import: ' + err.message, 7000); }
 });
 document.addEventListener('keydown', e => {
   const typing = /INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName) || (document.activeElement && document.activeElement.isContentEditable);
@@ -8660,15 +8668,20 @@ function m3set(b, l, r) {
   return out;
 }
 const M3_LISTS = ['tracks', 'pins', 'routes', 'areas', 'peakLists', 'savedMaps', 'trash'];
-function merge3(base, loc, rem, pl) {
-  base = base || {}; const out = {};
+function merge3(base, loc, rem, pl, plS) {
+  base = base || {}; const out = {}; if (plS === undefined) plS = pl;   // plS: same rule, for settings (map looks)
   for (const k of new Set([...Object.keys(loc), ...Object.keys(rem)])) {
     if (['photos', 'osm', 'parkOutline', 'parkSrc'].includes(k)) continue;
     if (M3_LISTS.includes(k)) out[k] = m3list(base[k], loc[k], rem[k], pl);
     else if (k === 'visits') out[k] = m3visits(base[k], loc[k], rem[k]);
     else if (k === 'ideas') { const bi = base.ideas || {}, li = loc.ideas || {}, ri = rem.ideas || {}; out[k] = Object.assign(m3o(bi, li, ri, pl), { sooner: m3set(bi.sooner, li.sooner, ri.sooner), later: m3set(bi.later, li.later, ri.later) }); }
     else if (k === 'editedAt') out[k] = Math.max(+loc[k] || 0, +rem[k] || 0);
-    else { const v = m3v(base[k], loc[k], rem[k], pl); if (v !== undefined) out[k] = v; }
+    else { const v = m3v(base[k], loc[k], rem[k], k === 'settings' ? plS : pl); if (v !== undefined) out[k] = v; }
+  }
+  // V20.27: trail data regions and 1 m terrain areas are lists with ids: merge them item by item
+  if (out.settings) for (const k of ['regions', 'hiRegions']) {
+    const bs = (base.settings || {})[k], ls = (loc.settings || {})[k], rs = (rem.settings || {})[k];
+    if (Array.isArray(ls) || Array.isArray(rs)) out.settings[k] = m3list(Array.isArray(bs) ? bs : [], Array.isArray(ls) ? ls : [], Array.isArray(rs) ? rs : [], plS);
   }
   // A hike deleted (or un-completed) on one device takes its visits with it, even if the other device re-matched it
   const live = new Set((out.tracks || []).filter(t => !t.planned && t.approved !== false).map(t => t.id));
@@ -8683,15 +8696,16 @@ const syncClone = x => JSON.parse(JSON.stringify(x));
 // The synced part of an atlas: no map data, photos, official park outline or per-device view settings
 function syncStrip(d) {
   const { osm, photos, parkOutline, parkSrc, ...rest } = d || {};
-  const settings = Object.assign({}, rest.settings); delete settings.collapsed; delete settings.base; delete settings.theme;
+  const settings = Object.assign({}, rest.settings); delete settings.collapsed;
   return Object.assign({}, rest, { settings });
 }
 function syncMergeRemote(base, remote, rphotos) {
   const loc = syncPayload().data, rem = syncStrip(normalize(syncClone(remote.data || {}))), bas = base ? syncStrip(normalize(syncClone(base))) : {};
-  const pl = (+data.editedAt || 0) >= (+remote.savedAt || 0);              // when the same field changed on both sides
-  const merged = normalize(merge3(bas, loc, rem, pl));
+  const pl = (+data.editedAt || 0) >= (+remote.savedAt || 0);              // same field changed on both sides: newest edit wins
+  const plS = !!base && pl;                                                 // V20.27: a device's first sync takes GitHub's map looks (your outline, hikes and pins still go by newest)
+  const merged = normalize(merge3(bas, loc, rem, pl, plS));
   const keep = { osm: data.osm, parkOutline: data.parkOutline, parkSrc: data.parkSrc, photos: data.photos };
-  const localSettings = { collapsed: data.settings.collapsed, base: data.settings.base, theme: data.settings.theme };
+  const localSettings = { collapsed: data.settings.collapsed };   // V20.27: map type and theme sync too; only the panel's open/closed state is per device
   let photosHere = false;                                                  // a photo this device has and GitHub's list lacks
   if (rphotos) for (const [id, list] of Object.entries(data.photos || {})) for (const ph of list) if (!(rphotos[id] || []).includes(ph)) photosHere = true;
   data = Object.assign(merged, keep);
@@ -8699,6 +8713,53 @@ function syncMergeRemote(base, remote, rphotos) {
   for (const [id, list] of Object.entries(rphotos || {})) { const cur = data.photos[id] = data.photos[id] || []; for (const ph of list) if (!cur.includes(ph)) cur.push(ph); }
   const cmp = d => { const { editedAt, ...x } = syncStrip(d); return m3Canon(x); };
   return photosHere || cmp(syncPayload().data) !== cmp(rem);
+}
+
+// ================= V20.27: show everything that arrived =================
+// After another device's changes are merged in (or a rollback, or a backup restore), re-apply every synced choice to the map and
+// panels: hidden trails and trail sections, the outline, layer switches, layer looks, border styles, status colors, pins, map type,
+// theme, 3D terrain and GPS line opacity. Before, only the lists were redrawn, so e.g. a trail hidden on one computer stayed
+// visible on the other until the app was reloaded.
+function applyAllSynced(before) {
+  const step = (name, f) => { try { f(); } catch (e) { console.warn('apply ' + name, e); } };
+  step('features', () => indexFeatures());
+  step('theme', () => { applyTheme(); try { localStorage.setItem('teton-theme', data.settings.theme || 'auto'); } catch (e) { /* private mode */ } });
+  if (typeof map !== 'undefined' && map && map.getLayer && mapReady) {   // not isStyleLoaded(): that stays false while any tile is still loading
+    step('base', () => { const b = data.settings.base || 'outdoor'; for (const [k, info] of Object.entries(BASES)) if (!info.vector && map.getLayer('base-' + k)) map.setLayoutProperty('base-' + k, 'visibility', k === b ? 'visible' : 'none'); });
+    step('layer looks', applyLayerStyles);
+    step('borders', () => BORDERS.forEach(b => applyBorderStyle(b.id)));
+    step('layers', applyLayerVisibility);
+    step('palette', applyOutdoorPalette);
+    step('icons', restyleIcons);
+    step('gps', applyGpsOp);
+    step('coverage', applyCoverage);
+    step('3d', () => {
+      const on = !!data.settings.terrain, has = !!(map.getTerrain && map.getTerrain());
+      if (on !== has) set3D(on); else if (on) map.setTerrain({ source: 'dem', exaggeration: +(data.settings.exag || 1) });
+    });
+  }
+  step('sources', updateSources);
+  step('pins', () => { syncPins(); sizePinDrag(); });
+  step('panels', () => { renderSide(); renderToolbar(); if ($('layers') && !$('layers').hidden) renderLayers(); });
+  // A new 1 m terrain area needs the map rebuilt once (the elevation source's detail level is fixed when the map starts)
+  if (before && JSON.stringify((before.hi || []).map(hiId).sort()) !== JSON.stringify(hiRegions().map(hiId).sort()))
+    toast('Sharper 1 m terrain was added on another device.', 0, { label: 'Reload to Use It', run: () => location.reload() });
+  autoFetchRegions();
+}
+// Trail data regions added on any device download here too (once per session per region; not while you are editing)
+const REG_AUTO_TRIED = new Set(); let regAutoBusy = false;
+async function autoFetchRegions() {
+  if (regAutoBusy || !navigator.onLine || (typeof editor !== 'undefined' && editor) || (typeof areaEd !== 'undefined' && areaEd) || (typeof hed !== 'undefined' && hed)) return;
+  const here = await regionsHere();
+  const miss = regions().filter(r => r.id !== 'teton' && !r.auto && !here.has(r.id) && !REG_AUTO_TRIED.has(r.id));
+  if (!miss.length) return;
+  regAutoBusy = true; miss.forEach(r => REG_AUTO_TRIED.add(r.id));
+  try {
+    const rep = await fetchRegions(miss, { first: true });
+    toast(`Downloaded ${miss.map(r => r.name).join(', ')} here too (added on another device): ${rep.added.filter(a => a.kind === 'trail').length.toLocaleString()} trails.`, 7000);
+    renderSide();
+  } catch (e) { toast(`Could not download ${miss.map(r => r.name).join(', ')} here yet: ${e.message}. It will try again next time.`, 7000); miss.forEach(r => REG_AUTO_TRIED.delete(r.id)); }
+  finally { regAutoBusy = false; }
 }
 
 // ================= GitHub sync (private data repo) =================
@@ -8830,12 +8891,12 @@ async function syncWrite(dir, name, obj, sha) {
 }
 function syncPayload() {
   const { osm, photos, parkOutline, parkSrc, ...rest } = data;
-  const settings = Object.assign({}, rest.settings); delete settings.collapsed; delete settings.base; delete settings.theme; // per-device view choices
+  const settings = Object.assign({}, rest.settings); delete settings.collapsed; // per-device view choices
   return { app: 'teton-atlas', savedAt: data.editedAt, photoSig: photoSig(), data: Object.assign({}, rest, { settings }) };
 }
 function syncAdopt(remote, remotePhotos) {
   const keep = { osm: data.osm, parkOutline: data.parkOutline, parkSrc: data.parkSrc };
-  const localSettings = { collapsed: data.settings.collapsed, base: data.settings.base, theme: data.settings.theme };
+  const localSettings = { collapsed: data.settings.collapsed };   // V20.27: map type and theme sync too; only the panel's open/closed state is per device
   const next = normalize(Object.assign({}, remote.data, keep, { photos: remotePhotos || data.photos }));
   next.settings = Object.assign({}, next.settings, localSettings);
   next.editedAt = remote.savedAt || next.editedAt;
@@ -8867,6 +8928,7 @@ async function syncOnce() {
     const remoteTxt = JSON.stringify(remote.data || {});
     let rphotos = null;
     if (shas['photos.json'] && (shas['photos.json'] !== st.sha.photos || remote.photoSig !== photoSig())) rphotos = (await syncRead(shas['photos.json'])).photos || {};
+    const before = { hi: hiRegions().slice() };
     if (base || st.pending || (!st.sha.atlas && hasLocalContent())) {
       // V20.26: three-way merge (no base yet = first sync of a device that has its own data: everything from both sides is kept)
       if (syncMergeRemote(base, remote, rphotos)) needPush = true;
@@ -8881,7 +8943,7 @@ async function syncOnce() {
     st.sha.atlas = shas['atlas.json']; if (shas['photos.json']) st.sha.photos = shas['photos.json'];
     await syncBaseSet(remoteTxt); syncSaveState();                           // GitHub's copy is now the common starting point
     hxRebase();                                                                // changes that came from other devices are theirs, not this device's
-    saveLocal(); updateSources(); renderSide();
+    saveLocal(); applyAllSynced(before);                                       // V20.27: everything, not just the lists
   }
   // V20: Change History travels in its own file, combined change by change
   let hxPush = HX.pending || (!shas['history.json'] && HX.entries.length > 0);
@@ -9065,8 +9127,19 @@ async function demProtocol(req) {
 const HI_KEY = 'teton-1m-v1', HI_CACHE = 'teton-dem1m', DEM_Z1 = 15;
 const HI_URL = 'https://elevation.nationalmap.gov/arcgis/rest/services/3DEPElevation/ImageServer/exportImage';
 const HI_PRESETS = { peaks: { label: 'High peaks (Grand Teton, Owen, Teewinot, Moran, Cathedral Group)', w: -110.885, s: 43.690, e: -110.730, n: 43.775 } };
-function hiRegions() { try { return JSON.parse(localStorage.getItem(HI_KEY) || '[]'); } catch (e) { return []; } }
-function hiSave(list) { try { localStorage.setItem(HI_KEY, JSON.stringify(list)); } catch (e) { /* optional */ } }
+// V20.27: the list of 1 m terrain areas syncs (data.settings.hiRegions). Each device fetches those tiles itself as you look at them
+// (or all at once with Download), so the sharper terrain and hill shading are the same on every device.
+const hiId = r => r.id || (r.key + '@' + r.z);
+function hiRegions() {
+  if (Array.isArray(data.settings.hiRegions)) return data.settings.hiRegions;
+  let old = []; try { old = JSON.parse(localStorage.getItem(HI_KEY) || '[]'); } catch (e) { /* none */ }
+  return old.map(r => Object.assign({}, r, { id: hiId(r) }));
+}
+function hiSave(list) {
+  data.settings.hiRegions = list.map(r => Object.assign({}, r, { id: hiId(r) }));
+  try { localStorage.setItem(HI_KEY, JSON.stringify(data.settings.hiRegions)); } catch (e) { /* optional */ }
+  touch({ noRender: true });
+}
 const tile2lon = (x, z) => x / 2 ** z * 360 - 180;
 const tile2lat = (y, z) => Math.atan(Math.sinh(Math.PI * (1 - 2 * y / 2 ** z))) * 180 / Math.PI;
 function tileBox(z, x, y) { return { w: tile2lon(x, z), e: tile2lon(x + 1, z), n: tile2lat(y, z), s: tile2lat(y + 1, z) }; }
@@ -9264,7 +9337,10 @@ function initMap() {
   maplibregl.addProtocol('teton-dem', demProtocol);
   maplibregl.addProtocol('teton-pm', pmProtocol);
   maplibregl.addProtocol('teton-gl', glyphProtocol);
-  map = new maplibregl.Map({ container: 'map', style: buildStyle(), center: [-110.80, 43.74], zoom: 10.3, maxPitch: 85, hash: true, attributionControl: { compact: true } });
+  // V20.27: draw at least 2× on every screen. A Retina Mac already does; on 1× / 125% / 150% Windows screens this supersamples, so
+  // lines, labels and hill shading are as smooth there as on the Mac instead of soft or jagged.
+  const MAP_PR = Math.min(3, Math.max(2, window.devicePixelRatio || 1));
+  map = new maplibregl.Map({ container: 'map', style: buildStyle(), center: [-110.80, 43.74], zoom: 10.3, maxPitch: 85, hash: true, attributionControl: { compact: true }, pixelRatio: MAP_PR });
   map.addControl(new maplibregl.NavigationControl({ visualizePitch: true }), 'bottom-right');
   map.addControl(new maplibregl.ScaleControl({ unit: 'imperial' }), 'bottom-left');
   map.addControl(new maplibregl.GeolocateControl({ positionOptions: { enableHighAccuracy: true } }), 'bottom-right');
@@ -9277,6 +9353,9 @@ function initMap() {
     try { addOverlays(); } catch (e) { console.error('Overlay setup failed', e); }
     mapReady = true;
     setTimeout(() => { trailReminder().catch(() => {}); }, 8000);   // V20.6
+    // V20.27: 1 m terrain areas saved on this device before V20.27 move into the synced settings; regions added elsewhere download here
+    try { if (!Array.isArray(data.settings.hiRegions)) { const old = hiRegions(); if (old.length) hiSave(old); } } catch (e) { console.warn(e); }
+    setTimeout(() => { autoFetchRegions().catch(e => console.warn('regions', e)); }, 4000);
     try { if (data.settings.terrain) set3D(true); } catch (e) { console.warn(e); }
     try { updateSources(); } catch (e) { console.error(e); }
     (async () => { SNAPBOX = SNAPBOX || (await idbGet('snapBoxes')) || []; await regionsHere(); applyCoverage(); autoLoadView(); })().catch(e => console.warn('coverage', e));   // V20.13
