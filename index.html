@@ -875,7 +875,7 @@ a.srow[data-open]:hover{background:var(--hover)}
 <script>
 'use strict';
 // ================= Config =================
-const APP_VERSION = 'V20.25';
+const APP_VERSION = 'V20.26';
 // Rough outline of the Teton Range (Teton Pass to Conant Pass, Jackson Hole side and Teton Valley side). Editable from the Layers panel.
 // Borders you can restyle (Layers -> Borders). Add an entry here to make another outline styleable.
 const BORDERS = [
@@ -996,6 +996,11 @@ const BASES = {
 };
 const isVectorBase = k => !!(BASES[k] && BASES[k].vector);
 const VERSIONS = [
+  { v: 'V20.26', notes: [
+    'Sync now combines edits made on two devices at the same time. Each device remembers how things looked at its last sync, so it can tell exactly what changed on each side: edits to different things are all kept, a delete on one device removes the item everywhere (unless the other device edited it meanwhile), and if both devices changed the same thing, the most recent edit wins. Before, only brand-new items were combined: edits and deletes from the other device could be lost or undone.',
+    'An edit made while an upload is in progress now waits and uploads next, instead of being skipped.',
+    '"Not found on GitHub" now says exactly what is wrong: which account the token belongs to and which repositories it can see (for example a token made for another app). A misspelled repository name is corrected automatically, and extra spaces, quotes or a pasted github.com address in the connection details are cleaned up.',
+  ] },
   { v: 'V20.25', notes: [
     'A device that has your data but is not connected to Sync Between Devices now says so at the top of the panel, with a Set Up Sync button. Before, a computer that was never connected kept its edits (like a reshaped Teton Range outline) to itself with no warning. Not Now hides it on that device for a week.',
   ] },
@@ -7855,10 +7860,10 @@ function onAction(act, el) {
     case 'edCancel': confirmDiscard().then(ok => { if (!ok) return; const back = editor && editor.kind === 'extend' ? backFromEdit(editor.trackId) : null; stopEditor(); view.detail = back; renderSide(); updateSources(); }); break;
     case 'syncSave': {
       const token = $('syToken').value.trim() || (sync.cfg && sync.cfg.token) || '';
-      const cfg = { owner: $('syOwner').value.trim(), repo: $('syRepo').value.trim(), dir: $('syDir').value.trim() || 'data', branch: $('syBranch').value.trim() || 'main', token };
+      const cfg = syncCleanCfg({ owner: $('syOwner').value, repo: $('syRepo').value, dir: $('syDir').value, branch: $('syBranch').value, token });
       if (!cfg.owner || !cfg.repo || !token) { toast('Enter the username, repository and token.', 5000); break; }
       if (!sync.cfg || sync.cfg.owner !== cfg.owner || sync.cfg.repo !== cfg.repo || sync.cfg.dir !== cfg.dir) { sync.st.sha = {}; sync.st.photoSig = ''; sync.st.last = 0; }
-      sync.cfg = cfg; try { localStorage.setItem(SYNC_KEY, JSON.stringify(cfg)); } catch (e) { toast('Could not save on this device.'); break; }
+      sync.cfg = cfg; sync.diagFixed = false; try { localStorage.setItem(SYNC_KEY, JSON.stringify(cfg)); } catch (e) { toast('Could not save on this device.'); break; }
       syncSaveState(); queueAllPhotoRefs(); syncNow(true); renderSide(); break;
     }
     case 'syncNow': syncNow(true); break;
@@ -8588,12 +8593,131 @@ for (const id of ['toolbar', 'collapseBtn']) {
   });
 }
 
+
+// ================= V20.26: three-way sync merge =================
+// Each device keeps a copy of the atlas as it was at its last sync (IndexedDB "syncBase"). When both this device and GitHub
+// have changed since then, every item is compared three ways (base, here, GitHub): a change made on only one side is taken,
+// a delete on one side removes the item (unless the other side edited it meanwhile, then the edit is kept), and when both
+// sides changed the same field of the same item, the side edited most recently wins. Edits on two devices at once now combine
+// instead of one copy overwriting or ignoring the other.
+const SYNC_BASE = 'syncBase';
+const m3J = x => x == null ? 'null' : JSON.stringify(x);
+const m3Obj = x => !!x && typeof x === 'object' && !Array.isArray(x);
+// Stable text of a value, ignoring key order (so the same data never looks "changed")
+function m3Canon(x) { return Array.isArray(x) ? '[' + x.map(m3Canon).join(',') + ']' : m3Obj(x) ? '{' + Object.keys(x).filter(k => x[k] !== undefined).sort().map(k => JSON.stringify(k) + ':' + m3Canon(x[k])).join(',') + '}' : m3J(x); }
+function m3v(b, l, r, pl) {
+  const jl = m3Canon(l), jr = m3Canon(r); if (jl === jr) return l;
+  const jb = m3Canon(b); if (jl === jb) return r; if (jr === jb) return l;
+  if (m3Obj(l) && m3Obj(r) && (b == null || m3Obj(b))) return m3o(b || {}, l, r, pl);   // both changed: go field by field
+  return pl ? l : r;                                                                     // same field changed on both: newest edit wins
+}
+function m3o(b, l, r, pl) {
+  const out = {};
+  for (const k of new Set([...Object.keys(l), ...Object.keys(r), ...Object.keys(b)])) { const v = m3v(b[k], l[k], r[k], pl); if (v !== undefined) out[k] = v; }
+  return out;
+}
+// Lists of items with ids (hikes, pins, routes, areas, peak lists, saved maps, Deleted Items)
+function m3list(b, l, r, pl) {
+  b = b || []; l = l || []; r = r || [];
+  if (![b, l, r].every(a => a.every(x => x && x.id != null))) return m3v(b, l, r, pl);
+  const B = new Map(b.map(x => [x.id, x])), L = new Map(l.map(x => [x.id, x])), R = new Map(r.map(x => [x.id, x]));
+  const one = id => {
+    const bx = B.get(id), lx = L.get(id), rx = R.get(id);
+    if (lx && rx) return m3v(bx, lx, rx, pl);
+    const x = lx || rx; if (!bx) return x;                       // added on one side
+    return m3Canon(x) === m3Canon(bx) ? undefined : x;           // deleted on the other side: gone, unless this side edited it since
+  };
+  // Order: follow GitHub's order unless this device reordered (so two devices never fight over order)
+  const lReord = m3J(l.map(x => x.id).filter(id => B.has(id))) !== m3J(b.map(x => x.id).filter(id => L.has(id)));
+  const [first, second, firstMap] = lReord ? [l, r, L] : [r, l, R];
+  const out = [];
+  for (const x of first) { const v = one(x.id); if (v !== undefined) out.push(v); }
+  for (const x of second) if (!firstMap.has(x.id)) { const v = one(x.id); if (v !== undefined) out.push(v); }
+  return out;
+}
+// Visits: matched hike visits get a new random id each time a device re-matches, so they are compared by what they mean
+const m3vKey = v => v.src === 'track' ? ['t', v.trackId, v.date, v.status].join('|') : [v.src, v.date, v.status, v.note || ''].join('|');
+function m3visits(b, l, r) {
+  b = b || {}; l = l || {}; r = r || {}; const out = {};
+  for (const id of new Set([...Object.keys(l), ...Object.keys(r), ...Object.keys(b)])) {
+    const bl = b[id] || [], ll = l[id] || [], rl = r[id] || [];
+    const bk = new Set(bl.map(m3vKey)), lk = new Set(ll.map(m3vKey)), rk = new Set(rl.map(m3vKey));
+    const lSame = m3J([...lk].sort()) === m3J([...bk].sort()), res = [], seen = new Set();
+    for (const v of lSame ? rl.concat(ll) : ll.concat(rl)) {
+      const k = m3vKey(v); if (seen.has(k)) continue;
+      if (bk.has(k) && !(lk.has(k) && rk.has(k))) continue;      // removed on one side
+      seen.add(k); res.push(v);
+    }
+    if (res.length) out[id] = res;
+  }
+  return out;
+}
+function m3set(b, l, r) {
+  b = b || []; l = l || []; r = r || [];
+  const B = new Set(b.map(m3J)), L = new Set(l.map(m3J)), R = new Set(r.map(m3J)), out = [], seen = new Set();
+  const lSame = m3J([...L].sort()) === m3J([...B].sort());
+  for (const x of lSame ? r.concat(l) : l.concat(r)) { const k = m3J(x); if (seen.has(k) || (B.has(k) && !(L.has(k) && R.has(k)))) continue; seen.add(k); out.push(x); }
+  return out;
+}
+const M3_LISTS = ['tracks', 'pins', 'routes', 'areas', 'peakLists', 'savedMaps', 'trash'];
+function merge3(base, loc, rem, pl) {
+  base = base || {}; const out = {};
+  for (const k of new Set([...Object.keys(loc), ...Object.keys(rem)])) {
+    if (['photos', 'osm', 'parkOutline', 'parkSrc'].includes(k)) continue;
+    if (M3_LISTS.includes(k)) out[k] = m3list(base[k], loc[k], rem[k], pl);
+    else if (k === 'visits') out[k] = m3visits(base[k], loc[k], rem[k]);
+    else if (k === 'ideas') { const bi = base.ideas || {}, li = loc.ideas || {}, ri = rem.ideas || {}; out[k] = Object.assign(m3o(bi, li, ri, pl), { sooner: m3set(bi.sooner, li.sooner, ri.sooner), later: m3set(bi.later, li.later, ri.later) }); }
+    else if (k === 'editedAt') out[k] = Math.max(+loc[k] || 0, +rem[k] || 0);
+    else { const v = m3v(base[k], loc[k], rem[k], pl); if (v !== undefined) out[k] = v; }
+  }
+  // A hike deleted (or un-completed) on one device takes its visits with it, even if the other device re-matched it
+  const live = new Set((out.tracks || []).filter(t => !t.planned && t.approved !== false).map(t => t.id));
+  for (const [id, list] of Object.entries(out.visits || {})) { const kept = list.filter(v => v.src !== 'track' || live.has(v.trackId)); if (kept.length) out.visits[id] = kept; else delete out.visits[id]; }
+  return out;
+}
+const syncBaseKey = () => [sync.cfg.owner, sync.cfg.repo, sync.cfg.dir || 'data', sync.cfg.branch || 'main'].join('/').toLowerCase();
+async function syncBaseGet() { const v = await idbGet(SYNC_BASE); if (!v || v.cfg !== syncBaseKey()) return null; try { return JSON.parse(v.json); } catch (e) { return null; } }
+async function syncBaseSet(json) { await idbPut(SYNC_BASE, { cfg: syncBaseKey(), json: typeof json === 'string' ? json : JSON.stringify(json), at: Date.now() }); }
+const syncClone = x => JSON.parse(JSON.stringify(x));
+// Combine GitHub's copy into this device's data (both may have changed). Returns true when the result differs from GitHub's copy.
+// The synced part of an atlas: no map data, photos, official park outline or per-device view settings
+function syncStrip(d) {
+  const { osm, photos, parkOutline, parkSrc, ...rest } = d || {};
+  const settings = Object.assign({}, rest.settings); delete settings.collapsed; delete settings.base; delete settings.theme;
+  return Object.assign({}, rest, { settings });
+}
+function syncMergeRemote(base, remote, rphotos) {
+  const loc = syncPayload().data, rem = syncStrip(normalize(syncClone(remote.data || {}))), bas = base ? syncStrip(normalize(syncClone(base))) : {};
+  const pl = (+data.editedAt || 0) >= (+remote.savedAt || 0);              // when the same field changed on both sides
+  const merged = normalize(merge3(bas, loc, rem, pl));
+  const keep = { osm: data.osm, parkOutline: data.parkOutline, parkSrc: data.parkSrc, photos: data.photos };
+  const localSettings = { collapsed: data.settings.collapsed, base: data.settings.base, theme: data.settings.theme };
+  let photosHere = false;                                                  // a photo this device has and GitHub's list lacks
+  if (rphotos) for (const [id, list] of Object.entries(data.photos || {})) for (const ph of list) if (!(rphotos[id] || []).includes(ph)) photosHere = true;
+  data = Object.assign(merged, keep);
+  data.settings = Object.assign({}, data.settings, localSettings);
+  for (const [id, list] of Object.entries(rphotos || {})) { const cur = data.photos[id] = data.photos[id] || []; for (const ph of list) if (!cur.includes(ph)) cur.push(ph); }
+  const cmp = d => { const { editedAt, ...x } = syncStrip(d); return m3Canon(x); };
+  return photosHere || cmp(syncPayload().data) !== cmp(rem);
+}
+
 // ================= GitHub sync (private data repo) =================
 // Your data lives in two files in a private repo: <folder>/atlas.json (trips, pins, ideas, notes...) and <folder>/photos.json.
 // The access token is kept only in this browser (its own storage key), never in the app file or in backups.
 const SYNC_KEY = 'teton-sync-v1', SYNC_STATE_KEY = 'teton-sync-state-v1';
 const sync = { cfg: null, st: { sha: {}, pending: false, last: 0, photoSig: '' }, busy: false, again: false, msg: '' };
 try { sync.cfg = JSON.parse(localStorage.getItem(SYNC_KEY) || 'null'); } catch (e) { /* none */ }
+// V20.26: tidy what was typed or pasted (spaces, a full github.com address, "owner/repo" in the repo box, ".git", a quoted or "Bearer" token)
+function syncCleanCfg(c) {
+  if (!c) return c;
+  const t = x => String(x == null ? '' : x).trim();
+  let owner = t(c.owner).replace(/^@/, '').replace(/^https?:\/\/(www\.)?github\.com\//i, '').split('/')[0];
+  let repo = t(c.repo).replace(/^https?:\/\/(www\.)?github\.com\//i, '').replace(/\.git$/i, '').replace(/\/+$/, '');
+  if (repo.includes('/')) { const parts = repo.split('/').filter(Boolean); if (parts.length >= 2) { owner = parts[0]; repo = parts[1]; } }   // "owner/repo" typed in the repo box
+  const token = t(c.token).replace(/^["']|["']$/g, '').replace(/^(bearer|token)\s+/i, '').trim();
+  return Object.assign({}, c, { owner, repo, token, dir: t(c.dir).replace(/^\/+|\/+$/g, '') || 'data', branch: t(c.branch) || 'main' });
+}
+if (sync.cfg) { const cl = syncCleanCfg(sync.cfg); if (JSON.stringify(cl) !== JSON.stringify(sync.cfg)) { sync.cfg = cl; try { localStorage.setItem(SYNC_KEY, JSON.stringify(cl)); } catch (e) { /* optional */ } } }
 try { Object.assign(sync.st, JSON.parse(localStorage.getItem(SYNC_STATE_KEY) || '{}')); } catch (e) { /* none */ }
 sync.st.sha = sync.st.sha || {};
 const syncOn = () => !!(sync.cfg && sync.cfg.token && sync.cfg.owner && sync.cfg.repo);
@@ -8643,7 +8767,7 @@ function toB64(str) {
 }
 async function gh(path, opts) {
   const c = sync.cfg;
-  const url = `https://api.github.com/repos/${encodeURIComponent(c.owner)}/${encodeURIComponent(c.repo)}${path ? '/' + path : ''}`;
+  const url = (opts && opts.api) ? 'https://api.github.com/' + path : `https://api.github.com/repos/${encodeURIComponent(c.owner)}/${encodeURIComponent(c.repo)}${path ? '/' + path : ''}`;
   const res = await fetch(url, Object.assign({ cache: 'no-store' }, opts, { headers: Object.assign({ Authorization: 'Bearer ' + c.token, Accept: 'application/vnd.github+json', 'X-GitHub-Api-Version': '2022-11-28' }, (opts && opts.headers) || {}) }));
   const exp = res.headers.get('github-authentication-token-expiration'); if (exp && sync.st.expires !== exp) { sync.st.expires = exp; syncSaveState(); }
   if (res.status === 401) { const e = new Error('GitHub rejected the token. Make a new one and paste it in Settings → Sync.'); e.auth = true; throw e; }
@@ -8655,13 +8779,40 @@ async function syncListing() {
   const res = await gh(`contents/${dir}?ref=${encodeURIComponent(c.branch || 'main')}`);
   if (res.status === 404) {
     const r = await gh('');
-    if (r.status === 404) throw new Error('Not found on GitHub. Check the username and repository name, and that the token includes this repo.');
+    if (r.status === 404) {
+      if (await syncDiagnose404()) return syncListing();   // V20.26: the token can see the data repo under the right name: fixed, try again
+      throw new Error(sync.diag || 'Not found on GitHub. Check the username and repository name, and that the token includes this repo.');
+    }
     return { dir, shas: {} };                         // repo exists, folder not created yet
   }
   if (!res.ok) throw new Error('GitHub error ' + res.status);
   const list = await res.json(), shas = {};
   for (const f of list) shas[f.name] = f.sha;
   return { dir, shas };
+}
+// V20.26: GitHub answers 404 both for a wrong name and for a repo the token was not given. Ask GitHub which account the token
+// belongs to and which repos it can see, then either fix the name (returns true) or say exactly what to change (sync.diag).
+async function syncDiagnose404() {
+  const c = sync.cfg, want = (c.owner + '/' + c.repo).toLowerCase(); let who = '', repos = null;
+  sync.diag = '';
+  try { const u = await gh('user', { api: true }); if (u.ok) who = (await u.json()).login || ''; } catch (e) { /* keep going */ }
+  try { const r = await gh('user/repos?per_page=100&sort=updated', { api: true }); if (r.ok) repos = (await r.json()).map(x => x.full_name); } catch (e) { /* keep going */ }
+  if (repos && repos.length) {
+    const pick = repos.find(n => n.toLowerCase() === want) || repos.find(n => n.split('/')[1].toLowerCase() === c.repo.toLowerCase()) || repos.find(n => /\/teton-atlas-data$/i.test(n));
+    if (pick && pick.toLowerCase() !== want && !sync.diagFixed) {
+      const [owner, repo] = pick.split('/');
+      sync.cfg = Object.assign({}, c, { owner, repo }); sync.diagFixed = true;
+      sync.st.sha = {}; sync.st.photoSig = ''; syncSaveState();
+      try { localStorage.setItem(SYNC_KEY, JSON.stringify(sync.cfg)); } catch (e) { /* optional */ }
+      toast(`Sync: corrected the repository to ${pick}.`, 6000);
+      return true;
+    }
+  }
+  const tok = who ? `Your token belongs to ${who}` : 'Your token';
+  if (repos && !repos.length) sync.diag = `${tok} but has no repositories. On GitHub, edit the token (Settings → Developer settings → Fine-grained tokens), add ${c.owner}/${c.repo} under Repository access with Contents: Read and write, then tap Sync Now. You don't need a new token.`;
+  else if (repos) sync.diag = `${tok} and can only see ${repos.slice(0, 4).join(', ')}${repos.length > 4 ? ` and ${repos.length - 4} more` : ''}, not ${c.owner}/${c.repo}. It may be the token for another app. On GitHub, edit the token (Settings → Developer settings → Fine-grained tokens), add ${c.repo} under Repository access with Contents: Read and write, then tap Sync Now. Or paste the Teton Atlas token here.`;
+  else sync.diag = `GitHub can't find ${c.owner}/${c.repo} with this token${who ? ' (it belongs to ' + who + ')' : ''}. Check the token was given access to ${c.repo} (Contents: Read and write), and the username and repository under Connection Details.`;
+  return false;
 }
 async function syncRead(sha) {
   const res = await gh('git/blobs/' + sha, { headers: { Accept: 'application/vnd.github.raw+json' } });
@@ -8707,21 +8858,28 @@ async function syncOnce() {
   const st = sync.st;
   hxFlush();                                                                   // V20: record local edits before anything from another device arrives
   let needPush = st.pending || !shas['atlas.json'];
+  let base = await syncBaseGet();
+  if (!base && shas['atlas.json'] && shas['atlas.json'] === st.sha.atlas && !st.pending) {   // V20.26: devices from before V20.26 start their base from GitHub's copy
+    const txt = JSON.stringify((await syncRead(shas['atlas.json'])).data || {}); await syncBaseSet(txt); base = JSON.parse(txt);
+  }
   if (shas['atlas.json'] && shas['atlas.json'] !== st.sha.atlas) {            // remote has changes we have not seen
     const remote = await syncRead(shas['atlas.json']);
+    const remoteTxt = JSON.stringify(remote.data || {});
     let rphotos = null;
     if (shas['photos.json'] && (shas['photos.json'] !== st.sha.photos || remote.photoSig !== photoSig())) rphotos = (await syncRead(shas['photos.json'])).photos || {};
-    if (!st.pending && !(!st.sha.atlas && hasLocalContent())) {
+    if (base || st.pending || (!st.sha.atlas && hasLocalContent())) {
+      // V20.26: three-way merge (no base yet = first sync of a device that has its own data: everything from both sides is kept)
+      if (syncMergeRemote(base, remote, rphotos)) needPush = true;
+      st.photoSig = photoSig() === (remote.photoSig || '') ? photoSig() : st.photoSig;
+    } else if (!st.pending && !(!st.sha.atlas && hasLocalContent())) {
       // V20.3: an outline this device has but GitHub never got is kept and uploaded, not wiped by the other copy
       const keepShapes = {}; for (const k of ['range', 'parkCustom']) if (data[k] && data[k].length && !(remote.data && remote.data[k] && remote.data[k].length)) keepShapes[k] = data[k];
       syncAdopt(remote, rphotos);                                             // nothing waiting here: take the other device's copy
       st.photoSig = remote.photoSig || photoSig();
       if (Object.keys(keepShapes).length) { Object.assign(data, keepShapes); needPush = true; }
-    } else {
-      mergeData(Object.assign({}, remote.data, { photos: rphotos || {} }), true);    // both sides have changes: combine, then upload
-      needPush = true;
     }
     st.sha.atlas = shas['atlas.json']; if (shas['photos.json']) st.sha.photos = shas['photos.json'];
+    await syncBaseSet(remoteTxt); syncSaveState();                           // GitHub's copy is now the common starting point
     hxRebase();                                                                // changes that came from other devices are theirs, not this device's
     saveLocal(); updateSources(); renderSide();
   }
@@ -8749,9 +8907,12 @@ async function syncOnce() {
       if (ns === null) return false;
       st.sha.photos = ns; st.photoSig = sig;
     }
-    const na = await syncWrite(dir, 'atlas.json', syncPayload(), shas['atlas.json']);
+    const n0 = st.pendingN || 0, pay = syncPayload(), payTxt = JSON.stringify(pay.data);
+    const na = await syncWrite(dir, 'atlas.json', pay, shas['atlas.json']);
     if (na === null) return false;
-    st.sha.atlas = na; st.pending = false; st.pendingN = 0; st.pendingSince = 0;
+    st.sha.atlas = na; await syncBaseSet(payTxt);
+    if ((st.pendingN || 0) === n0) { st.pending = false; st.pendingN = 0; st.pendingSince = 0; }   // V20.26: an edit made while uploading stays waiting
+    syncSaveState();
   }
   if ((st.photoQueue || []).length && await uploadPhotoQueue(dir)) setTimeout(() => syncNow(), 20000);
   return true;
