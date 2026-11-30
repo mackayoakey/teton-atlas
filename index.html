@@ -199,6 +199,22 @@ html.guest .photos,html.guest .ph,html.guest .ph-add,html.guest img[data-ph]{dis
 html.guest #toolbar [data-mode],html.guest [data-act="newRoute"],html.guest [data-act="planTrip"],html.guest [data-act="gpx"],html.guest [data-act="drawHike"],html.guest .acttop,html.guest #bottomImport{display:none!important}
 /* V20.28: Routes (all routes and hikes in one sortable, filterable list) */
 .rt-new{display:flex;gap:8px;margin:14px 0 10px}.rt-new .btn{flex:1;padding:11px}
+.rt-bar{position:relative;display:flex;align-items:center;gap:6px;margin:2px 0 6px}
+.rt-count{flex:1;min-width:0;font-size:12px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rt-ib{display:inline-flex;align-items:center;gap:5px;height:30px;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:999px;padding:0 11px;font-size:12.5px;font-weight:650;white-space:nowrap}
+.rt-ib.ic{width:30px;padding:0;justify-content:center}.rt-ib.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.rt-ib .bd{min-width:16px;height:16px;border-radius:8px;background:var(--blue);color:#fff;font-size:10.5px;display:inline-flex;align-items:center;justify-content:center;padding:0 4px}
+.rt-pop{position:absolute;right:0;top:36px;z-index:20;width:min(300px,calc(100vw - 40px));background:var(--bg);border:1px solid var(--line);border-radius:14px;box-shadow:0 12px 32px rgba(0,0,0,.22);padding:8px}
+.rt-pop h4{margin:8px 6px 4px;font-size:11px;text-transform:uppercase;letter-spacing:.05em;color:var(--muted)}
+.rt-opt{display:flex;align-items:center;justify-content:space-between;width:100%;border:0;background:none;color:var(--ink);padding:8px 8px;border-radius:9px;font-size:13.5px;font-weight:550;text-align:left}
+.rt-opt:hover{background:var(--soft)}.rt-opt.on{font-weight:750}.rt-opt.on::after{content:'✓';color:var(--blue);font-weight:800}
+.rt-seg{display:grid;grid-template-columns:1fr 1fr;gap:4px;background:var(--soft);border-radius:10px;padding:3px;margin:4px 4px 2px}
+.rt-seg button{border:0;background:none;color:var(--muted);border-radius:8px;padding:6px;font-size:12.5px;font-weight:650}.rt-seg button.on{background:var(--bg);color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.12)}
+.rt-pills{display:flex;flex-wrap:wrap;gap:5px;padding:2px 4px 4px}
+.rt-pills button{border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:999px;padding:4px 10px;font-size:12.5px;font-weight:600;display:inline-flex;align-items:center;gap:6px}
+.rt-pills button i{width:8px;height:8px;border-radius:50%}.rt-pills button b{color:var(--muted);font-size:11px}
+.rt-pills button.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}.rt-pills button.on b{color:inherit;opacity:.75}
+.rt-pfoot{display:flex;justify-content:space-between;gap:8px;padding:8px 4px 2px;border-top:1px solid var(--line);margin-top:6px}
 .rt-search{position:relative;margin-bottom:8px}.rt-search input{padding-left:32px;border-radius:999px;background:var(--soft);border-color:transparent}.rt-search svg{position:absolute;left:11px;top:50%;transform:translateY(-50%);color:var(--muted)}
 .rt-chips{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:8px}
 .rt-chips button{border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:999px;padding:6px 12px 6px 10px;font-size:12.5px;font-weight:650;display:flex;align-items:center;gap:7px}.rt-chips button b{margin-left:auto}
@@ -209,7 +225,7 @@ html.guest #toolbar [data-mode],html.guest [data-act="newRoute"],html.guest [dat
 .rt-filters select{padding:6px 8px;font-size:12.5px;border-radius:9px}
 .rt-sum{display:flex;justify-content:space-between;align-items:center;font-size:12px;color:var(--muted);margin:2px 0 4px}
 .rt-sum button{border:0;background:none;color:var(--blue);font-weight:600;font-size:12px;padding:2px 0}
-.rt-head,.rt-row{display:grid;grid-template-columns:12px minmax(0,1fr) 54px 62px;gap:8px;align-items:center}
+.rt-head,.rt-row,.rt-yr{display:grid;grid-template-columns:12px minmax(0,1fr) 72px 64px;gap:8px;align-items:center}
 .rt-head{position:sticky;top:0;z-index:2;background:var(--bg);border-bottom:1px solid var(--line);padding:7px 2px;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.04em;color:var(--muted)}
 .rt-head button{border:0;background:none;padding:0;font:inherit;color:inherit;text-transform:inherit;letter-spacing:inherit;text-align:left;cursor:pointer;white-space:nowrap}
 .rt-head button.num{text-align:right}.rt-head button.on{color:var(--ink)}
@@ -221,10 +237,10 @@ html.guest #toolbar [data-mode],html.guest [data-act="newRoute"],html.guest [dat
 .rt-tag{display:inline-block;font-size:10.5px;font-weight:700;padding:1px 6px;border-radius:999px;margin-right:4px;vertical-align:1px}
 .rt-num{text-align:right;font-variant-numeric:tabular-nums;font-weight:650;font-size:13px;white-space:nowrap}
 .rt-num small{font-weight:500;color:var(--muted);font-size:10.5px;margin-left:2px}
-.rt-act{display:grid;grid-template-columns:12px minmax(0,1fr) 54px 62px;gap:8px;align-items:center;padding:5px 2px 8px;margin-top:-1px;border-bottom:1px solid var(--line);cursor:pointer;border-radius:8px;font-size:12px;color:var(--muted)}
+.rt-act{display:grid;grid-template-columns:12px minmax(0,1fr) 72px 64px;gap:8px;align-items:center;padding:5px 2px 8px;margin-top:-1px;border-bottom:1px solid var(--line);cursor:pointer;border-radius:8px;font-size:12px;color:var(--muted)}
 .rt-act .rt-num{font-size:12px;font-weight:600;color:var(--muted)}
 .rt-act span.l{padding-left:2px}.rt-act span.l b{color:var(--ink);font-weight:650}
-.rt-yr{font-size:11.5px;font-weight:800;color:var(--muted);letter-spacing:.05em;padding:12px 2px 4px}
+.rt-yr{font-size:11.5px;font-weight:800;color:var(--muted);letter-spacing:.05em;padding:14px 2px 5px;border-bottom:1px solid var(--line)}.rt-yr .rt-num{font-size:11.5px;color:var(--muted);font-weight:700}.rt-yr .rt-num small{font-size:10px}
 .rt-empty{padding:28px 6px;text-align:center;color:var(--muted)}
 .card:hover{background:linear-gradient(90deg,transparent,var(--soft),transparent)}
 .card .ic{flex:none;width:42px;height:42px;border-radius:12px;background:var(--soft);display:flex;align-items:center;justify-content:center;font-size:20px}
@@ -238,6 +254,8 @@ html.guest #toolbar [data-mode],html.guest [data-act="newRoute"],html.guest [dat
 
 /* Detail page */
 .back{display:inline-flex;align-items:center;gap:6px;border:0;background:none;padding:14px 0 4px;color:var(--muted);font-weight:600}
+.d-topbar{position:sticky;top:0;z-index:4;display:flex;align-items:center;justify-content:space-between;background:var(--bg);margin:0 -4px;padding:0 4px 4px}
+.d-topbar .back{padding:10px 0 4px}.d-topbar .save{margin-top:6px;padding:6px 16px;font-size:13px}
 .d-title{font-size:28px;font-weight:800;letter-spacing:-.02em;margin:6px 0 2px;line-height:1.15}
 .d-sub{color:var(--muted);margin-bottom:14px}
 .stats{display:grid;grid-template-columns:repeat(4,auto);justify-content:space-between;gap:10px;margin:16px 0 34px}
@@ -936,7 +954,7 @@ a.srow[data-open]:hover{background:var(--hover)}
 <script>
 'use strict';
 // ================= Config =================
-const APP_VERSION = 'V20.28';
+const APP_VERSION = 'V20.29';
 // Rough outline of the Teton Range (Teton Pass to Conant Pass, Jackson Hole side and Teton Valley side). Editable from the Layers panel.
 // Borders you can restyle (Layers -> Borders). Add an entry here to make another outline styleable.
 const BORDERS = [
@@ -1058,6 +1076,10 @@ const BASES = {
 };
 const isVectorBase = k => !!(BASES[k] && BASES[k].vector);
 const VERSIONS = [
+  { v: 'V20.29', notes: [
+    'Routes: search, sort and filter are now three small buttons in one row (search, Sort, Filter) instead of a block of menus. Filter shows how many filters are on. Trips with no date are grouped as Future, and every year / Future heading shows its total distance and gain. The column now says Distance.',
+    'Hike and route pages have a Save button at the top right that stays in view while you scroll, so you no longer need to scroll down to Save Details.',
+  ] },
   { v: 'V20.28', notes: [
     'Routes now lists every route and hike in one place: Potential, Planned, Completed and Uploaded. A completed hike shows its recorded GPS line ("Actual") right under it, not as a separate entry. Search, filter by status, year and distance, and sort by date, name, distance, elevation gain, days or status (or tap the column headings). Hover a row to see it on the map; click to open it.',
     'Log in with a PIN. Your PIN keeps this browser logged in for 7 days (Menu → Log Out to lock it sooner). The guest PIN opens a read-only view: everything is visible except photos, and nothing can be changed, saved or synced; Exit returns to the PIN screen.',
@@ -5775,6 +5797,8 @@ function renderSideInner() {
   body().innerHTML = q ? pageSearch(q) : ({ explore: pageExplore, routes: pageRoutes, activity: pageActivity, stats: pageStats }[view.tab] || pageExplore)();
 }
 const backBtn = () => `<button class="back" data-act="back">‹ Back</button>`;
+// V20.29: Back on the left and Save on the right, pinned to the top while you scroll
+const saveBar = act => `<div class="d-topbar">${backBtn()}<button class="btn sm primary save" data-act="${act}">Save</button></div>`;
 function fitTo(coords, maxZoom) {
   if (!coords || !coords.length || !map) return;
   const b = bboxOf(coords);
@@ -6007,32 +6031,46 @@ function rtRowHTML(i) {
     <span></span><span class="l">↳ <b>Actual</b> · recorded GPS</span><div class="rt-num">${fmtMi(i.act.len)}<small>mi</small></div><div class="rt-num">${fmtFt(i.act.gain)}<small>ft</small></div></div>` : '';
   return row + act;
 }
+function rtGroupHTML(label, items) {
+  const t = items.reduce((a, x) => { a.len += x.len; a.gain += x.gain; return a; }, { len: 0, gain: 0 });
+  return `<div class="rt-yr"><span></span><span>${esc(label)} <span style="font-weight:600">· ${items.length}</span></span><div class="rt-num">${fmtMi(t.len)}<small>mi</small></div><div class="rt-num">${fmtFt(t.gain)}<small>ft</small></div></div>${items.map(rtRowHTML).join('')}`;
+}
 function rtListHTML() {
   const v = rtState(), { list, all } = rtFiltered();
-  const tot = list.reduce((a, i) => { a.len += i.len; a.gain += i.gain; return a; }, { len: 0, gain: 0 });
-  const filtered = v.st.length || v.year !== 'all' || v.dist !== 'any' || v.q.trim();
   const arrow = k => v.sort === k ? (v.dir === 1 ? ' ↑' : ' ↓') : '';
   const head = `<div class="rt-head"><span></span><button data-act="rtSort" data-k="name" class="${v.sort === 'name' ? 'on' : ''}">Name${arrow('name')}</button>
-    <button data-act="rtSort" data-k="len" class="num ${v.sort === 'len' ? 'on' : ''}">Dist${arrow('len')}</button><button data-act="rtSort" data-k="gain" class="num ${v.sort === 'gain' ? 'on' : ''}">Gain${arrow('gain')}</button></div>`;
+    <button data-act="rtSort" data-k="len" class="num ${v.sort === 'len' ? 'on' : ''}">Distance${arrow('len')}</button><button data-act="rtSort" data-k="gain" class="num ${v.sort === 'gain' ? 'on' : ''}">Gain${arrow('gain')}</button></div>`;
   let rows = '';
-  if (v.sort === 'date') { let yr = null; for (const i of list) { const y = i.date ? i.date.slice(0, 4) : 'No date'; if (y !== yr) { yr = y; rows += `<div class="rt-yr">${y}</div>`; } rows += rtRowHTML(i); } }
-  else rows = list.map(rtRowHTML).join('');
-  return `<div class="rt-sum"><span>${list.length} of ${all.length} · ${fmtMi(tot.len)} mi · ${fmtFt(tot.gain)} ft</span>${filtered ? '<button data-act="rtClear">Clear filters</button>' : ''}</div>
-    ${head}${rows || `<div class="rt-empty">${all.length ? 'Nothing matches these filters.' : 'No routes or hikes yet. Build a route, plan a trip, draw a hike or import a GPX.'}</div>`}`;
+  if (v.sort === 'date') {   // grouped by year; trips with no date yet are "Future"
+    const groups = []; for (const i of list) { const y = i.date ? i.date.slice(0, 4) : 'Future'; const g = groups[groups.length - 1]; if (g && g.y === y) g.items.push(i); else groups.push({ y, items: [i] }); }
+    rows = groups.map(g => rtGroupHTML(g.y, g.items)).join('');
+  } else rows = list.map(rtRowHTML).join('');
+  return `${head}${rows || `<div class="rt-empty">${all.length ? 'Nothing matches these filters. <button class="btn sm" data-act="rtClear" style="margin-top:8px">Clear filters</button>' : 'No routes or hikes yet. Build a route, plan a trip, draw a hike or import a GPX.'}</div>`}`;
+}
+const rtFilterCount = v => v.st.length + (v.year !== 'all' ? 1 : 0) + (v.dist !== 'any' ? 1 : 0);
+function rtBarHTML() {
+  const v = rtState(), { list, all } = rtFiltered(), n = k => all.filter(i => i.status === k).length, fc = rtFilterCount(v);
+  const tot = list.reduce((a, i) => { a.len += i.len; a.gain += i.gain; return a; }, { len: 0, gain: 0 });
+  const years = [...new Set(all.map(i => i.date.slice(0, 4)).filter(Boolean))].sort().reverse();
+  const sortName = (RT_SORTS.find(x => x[0] === v.sort) || [0, 'Date'])[1];
+  const dirTxt = d => v.sort === 'name' ? (d === 1 ? 'A → Z' : 'Z → A') : v.sort === 'date' ? (d === -1 ? 'Newest first' : 'Oldest first') : (d === -1 ? 'Highest first' : 'Lowest first');
+  let pop = '';
+  if (v.menu === 'sort') pop = `<div class="rt-pop" role="menu"><h4>Sort by</h4>${RT_SORTS.map(([k, l]) => `<button class="rt-opt ${v.sort === k ? 'on' : ''}" data-act="rtSortPick" data-k="${k}">${l}</button>`).join('')}
+    <div class="rt-seg"><button class="${v.dir === -1 ? 'on' : ''}" data-act="rtDirPick" data-d="-1">${dirTxt(-1)}</button><button class="${v.dir === 1 ? 'on' : ''}" data-act="rtDirPick" data-d="1">${dirTxt(1)}</button></div></div>`;
+  if (v.menu === 'filter') pop = `<div class="rt-pop" role="menu">
+    <h4>Status</h4><div class="rt-pills">${RT_ST.map(k => `<button data-act="rtSt" data-k="${k}" class="${v.st.includes(k) ? 'on' : ''}"><i style="background:${HIKE_TYPES[k].color}"></i>${HIKE_TYPES[k].label}<b>${n(k)}</b></button>`).join('')}</div>
+    <h4>Year</h4><div class="rt-pills">${[['all', 'All'], ...years.map(y => [y, y]), ['none', 'Future']].map(([k, l]) => `<button data-act="rtYearPick" data-k="${k}" class="${v.year === k ? 'on' : ''}">${l}</button>`).join('')}</div>
+    <h4>Distance</h4><div class="rt-pills">${RT_DIST.map(([k, l]) => `<button data-act="rtDistPick" data-k="${k}" class="${v.dist === k ? 'on' : ''}">${k === 'any' ? 'Any' : l}</button>`).join('')}</div>
+    <div class="rt-pfoot"><button class="btn sm" data-act="rtClear" ${fc ? '' : 'disabled'}>Clear</button><button class="btn sm primary" data-act="rtDone">Done</button></div></div>`;
+  const search = v.searchOpen || v.q ? `<div class="rt-search"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><input id="rtQ" placeholder="Search routes and hikes" value="${esc(v.q)}" autocomplete="off"></div>` : '';
+  return `<div class="rt-bar"><div class="rt-count" id="rtCount">${list.length}${list.length !== all.length ? ' of ' + all.length : ''} · ${fmtMi(tot.len)} mi · ${fmtFt(tot.gain)} ft</div>
+    <button class="rt-ib ic ${v.searchOpen || v.q ? 'on' : ''}" data-act="rtSearch" title="Search" aria-label="Search"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg></button>
+    <button class="rt-ib ${v.menu === 'sort' ? 'on' : ''}" data-act="rtMenu" data-k="sort" title="Sort: ${sortName}, ${dirTxt(v.dir)}"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M7 4v16M3 16l4 4 4-4M17 20V4M13 8l4-4 4 4"/></svg>Sort</button>
+    <button class="rt-ib ${v.menu === 'filter' || fc ? 'on' : ''}" data-act="rtMenu" data-k="filter" title="Filter"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round"><path d="M3 5h18l-7 8.5V19l-4 2v-7.5z"/></svg>Filter${fc ? `<span class="bd">${fc}</span>` : ''}</button>${pop}</div>${search}`;
 }
 function pageRoutes() {
-  const v = rtState(), all = rtItems(), n = k => all.filter(i => i.status === k).length;
-  const years = [...new Set(all.map(i => i.date.slice(0, 4)).filter(Boolean))].sort().reverse();
   return `<div class="rt-new"><button class="btn primary" data-act="newRoute">＋ New Route</button><button class="btn" data-act="planTrip">🗓️ Plan a Trip</button></div>
-    <div class="rt-search"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><input id="rtQ" placeholder="Search routes and hikes" value="${esc(v.q)}" autocomplete="off"></div>
-    <div class="rt-chips">${RT_ST.map(k => `<button data-act="rtSt" data-k="${k}" class="${v.st.includes(k) ? 'on' : ''}"><i style="background:${HIKE_TYPES[k].color}"></i>${HIKE_TYPES[k].label}<b>${n(k)}</b></button>`).join('')}</div>
-    <div class="rt-filters">
-      <select id="rtSortSel" aria-label="Sort by">${RT_SORTS.map(([k, l]) => `<option value="${k}" ${v.sort === k ? 'selected' : ''}>Sort: ${l}</option>`).join('')}</select>
-      <select id="rtDir" aria-label="Order"><option value="-1" ${v.dir === -1 ? 'selected' : ''}>${v.sort === 'name' ? 'Z → A' : v.sort === 'date' ? 'Newest first' : 'Highest first'}</option><option value="1" ${v.dir === 1 ? 'selected' : ''}>${v.sort === 'name' ? 'A → Z' : v.sort === 'date' ? 'Oldest first' : 'Lowest first'}</option></select>
-      <select id="rtYear" aria-label="Year"><option value="all">All years</option>${years.map(y => `<option value="${y}" ${v.year === y ? 'selected' : ''}>${y}</option>`).join('')}<option value="none" ${v.year === 'none' ? 'selected' : ''}>No date</option></select>
-      <select id="rtDist" aria-label="Distance">${RT_DIST.map(([k, l]) => `<option value="${k}" ${v.dist === k ? 'selected' : ''}>${l}</option>`).join('')}</select>
-    </div>
-    <div id="rtList">${rtListHTML()}</div>`;
+    ${rtBarHTML()}<div id="rtList">${rtListHTML()}</div>`;
 }
 // Activity: your hikes by type. Uploaded (waiting for review) first, then Planned (with a date), Potential (no date) and Completed.
 function hikeCard(t, extraSub) {
@@ -6830,7 +6868,7 @@ function pageRoute(d) {
   const r = findRoute(d.id); if (!r) return backBtn() + '<div class="empty">Route not found.</div>';
   const line = routeLine(r), prof = profileSync(line), len = lineLen(line), c = climb(prof), breaks = routeBreaks(r);
   const segs = segmentStats(prof, len, breaks);
-  return `${backBtn()}
+  return `${saveBar('saveRouteTop')}
     ${titleInputHTML(r.name, 'Route name')}
     <div class="d-sub">Route · created ${fmtDate(r.created)}</div>
     <div class="stats">${statHTML(fmtMi(len), 'mi', 'Length')}${statHTML(fmtFt(c.gain), 'ft', 'Elev. gain')}${statHTML(estTime(len, c.gain), 'hr', 'Est. time')}${statHTML(segs.length, '', segs.length > 1 ? 'Segments' : 'Segment')}</div>
@@ -7066,7 +7104,7 @@ function pageTrack(d) {
   const placesHTML = t.planned ? (() => { const smp = trackSamples(t), ids = smp.length > 1 ? [...new Set(matchHits(smp).map(h => WAY2GROUP[h.id] || h.id))] : []; return ids.map(id => { const g = GROUPS[id], f = FEAT[id]; if (!g && !f) return ''; const k = g ? 'trail' : f.kind; return cardHTML({ title: g ? g.name : (nameOf(f) || unnamedLabel(f)), icon: kindInfo(k).icon, sub: kindInfo(k).label + (f && f.ele ? ' · ' + fmtFt(f.ele) + ' ft' : ''), st: placeStatus(id), open: { type: 'feature', id } }); }).join('') || '<div class="empty small">No mapped places on this line yet.</div>'; })()
       : places.map(id => { const g = GROUPS[id], f = FEAT[id], a = !g && !f ? findArea(id) : null; if (!g && !f && !a) return ''; const k = g ? 'trail' : a ? 'area' : f.kind; const swam = (data.visits[id] || []).some(v => v.trackId === t.id && v.swim); return cardHTML({ title: g ? g.name : a ? a.name : (nameOf(f) || unnamedLabel(f)), icon: a ? '🟩' : kindInfo(k).icon, sub: (a ? 'Area' : kindInfo(k).label) + (f && f.ele ? ' · ' + fmtFt(f.ele) + ' ft' : '') + (swam ? ' · 🏊 jumped in' : ''), st: 'done', open: a ? { type: 'area', id } : { type: 'feature', id } }); }).join('') || '<div class="empty small">No mapped places credited.' + (FEATS.length ? '' : ' Download map data first.') + '</div>';
   const daysBody = (byDays || segs.length > 1) ? stripH2(daysHTML0) : '';
-  return `${backBtn()}${justDone ? `<div class="donebar"><span>✅</span><div style="flex:1"><b>Completed!</b><div class="small">${justDone.n} place${justDone.n === 1 ? '' : 's'} credited. Everything below can still be changed.</div></div><button class="btn primary" data-act="doneClose">Done</button></div>` : ''}
+  return `${saveBar('saveTrack')}${justDone ? `<div class="donebar"><span>✅</span><div style="flex:1"><b>Completed!</b><div class="small">${justDone.n} place${justDone.n === 1 ? '' : 's'} credited. Everything below can still be changed.</div></div><button class="btn primary" data-act="doneClose">Done</button></div>` : ''}
     ${titleInputHTML(t.name, 'Hike name')}
     <div class="d-sub">${meta}</div>
     ${statusCard}
@@ -7707,7 +7745,14 @@ function onAction(act, el) {
     case 'back': goBack(); break;
     case 'rtSt': { const v = rtState(), k = el.dataset.k; v.st = v.st.includes(k) ? v.st.filter(x => x !== k) : v.st.concat(k); renderSide(); break; }
     case 'rtSort': { const v = rtState(), k = el.dataset.k; if (v.sort === k) v.dir = -v.dir; else { v.sort = k; v.dir = k === 'name' ? 1 : -1; } renderSide(); break; }
-    case 'rtClear': { const v = rtState(); v.st = []; v.year = 'all'; v.dist = 'any'; v.q = ''; renderSide(); break; }
+    case 'rtClear': { const v = rtState(); v.st = []; v.year = 'all'; v.dist = 'any'; v.q = ''; v.searchOpen = false; renderSide(); break; }
+    case 'rtSearch': { const v = rtState(); v.searchOpen = !(v.searchOpen || v.q); if (!v.searchOpen) v.q = ''; v.menu = null; renderSide(); if (v.searchOpen) setTimeout(() => { const q = $('rtQ'); if (q) q.focus(); }, 0); break; }
+    case 'rtMenu': { const v = rtState(); v.menu = v.menu === el.dataset.k ? null : el.dataset.k; renderSide(); break; }
+    case 'rtSortPick': { const v = rtState(); v.sort = el.dataset.k; v.dir = v.sort === 'name' ? 1 : -1; v.menu = null; renderSide(); break; }
+    case 'rtDirPick': { const v = rtState(); v.dir = +el.dataset.d; v.menu = null; renderSide(); break; }
+    case 'rtYearPick': rtState().year = el.dataset.k; renderSide(); break;
+    case 'rtDistPick': rtState().dist = el.dataset.k; renderSide(); break;
+    case 'rtDone': rtState().menu = null; renderSide(); break;
     case 'hxUndo': hxUndoAction(el.dataset.id); break;
     case 'hxDevRollback': hxDevRollbackAction(); break;
     case 'hxRename': askDeviceName(false).then(() => renderSide()); break;
@@ -7928,6 +7973,7 @@ function onAction(act, el) {
     case 'showKeys': showShortcuts(); break;
     case 'delRoute': sure('Delete this route?', { body: 'You can restore it from Deleted Items.' }).then(ok => { if (ok) { trashPut('route', r); touch({ noRender: true }); goBack(); } }); break;
     case 'saveRoute': r.notes = $('rNotes').value; touch(); toast('Saved.'); break;
+    case 'saveRouteTop': { const te = $('titleEdit'), rn = $('rNotes'); if (te && te.value.trim()) r.name = te.value.trim(); if (rn) r.notes = rn.value; touch(); toast('Saved.'); break; }
     case 'split': if (t && d.type === 'review') reviewReturn = t.id; setMode('split'); break;
     case 'unsplit': sure('Undo all path edits?', { body: 'This removes the parts you drew, brings back everything that was cut off, and returns the hike to how it was imported.', ok: 'Undo All', danger: false }).then(ok => { if (ok) { hedPush(t); unsplit(t); matchIfCounted(t); touch(); } }); break;
     case 'gpxTrack': {
@@ -7982,7 +8028,7 @@ function onAction(act, el) {
       if (!txt) { toast('This list is empty.'); break; }
       navigator.clipboard.writeText(txt).then(() => toast('Copied to clipboard.'), () => toast('Could not copy here. Select the text and copy it manually.', 6000)); break;
     }
-    case 'saveTrack': saveTrackFields(t); touch({ noRender: true }); toast('Saved.'); hlPin = null; selectedPinId = null; view.detail = null; viewStack = []; renderSide(); updateSources(); break;
+    case 'saveTrack': { const te = $('titleEdit'); if (te && te.value.trim()) t.name = te.value.trim(); } saveTrackFields(t); touch({ noRender: true }); toast('Saved.'); hlPin = null; selectedPinId = null; view.detail = null; viewStack = []; renderSide(); updateSources(); break;
     case 'verOne': { const id = d.id, f = FEAT[id]; if (!f) break; if (el.dataset.k === 'real') { data.verify[id] = 'real'; touch(); toast('Kept as a real trail.'); } else { hideFeatures([id], 'Not a real trail (unverified)'); goBack(); toast('Hidden. Restore it from Deleted Items.', 5000); } break; }
     case 'verReal': verDecide('real'); break;
     case 'verNot': verDecide('not'); break;
@@ -8049,6 +8095,8 @@ function onAction(act, el) {
     case 'saveSettings': data.settings.pace = Math.max(0.5, Math.min(5, +$('sPace').value || 2)); data.settings.snap = $('sSnap').checked; if ($('sPhoto')) data.settings.photoMax = +$('sPhoto').value || 1200; touch(); toast('Settings saved.'); break;
   }
 }
+// V20.29: a click anywhere outside an open Sort / Filter menu closes it
+document.addEventListener('click', e => { if (view.rt && view.rt.menu && !e.target.closest('.rt-pop,[data-act=rtMenu]')) { view.rt.menu = null; if (!view.detail && view.tab === 'routes') renderSide(); } });
 $('side').addEventListener('click', e => {
   const a = e.target.closest('[data-act]'); if (a) { e.preventDefault(); onAction(a.dataset.act, a); return; }
   const o = e.target.closest('[data-open]');
@@ -8166,7 +8214,7 @@ $('side').addEventListener('mouseover', e => {
 $('side').addEventListener('mouseout', e => { const r = e.target.closest('[data-hlway],[data-hl],[data-hlgap],.card[data-open]'); if (r && !r.contains(e.relatedTarget)) clearHL(); });
 $('side').addEventListener('keydown', e => { if (e.target.id === 'titleEdit' && e.key === 'Enter') { e.preventDefault(); e.target.blur(); } });
 $('side').addEventListener('input', e => {
-  if (e.target.id === 'rtQ') { rtState().q = e.target.value; const box = $('rtList'); if (box) box.innerHTML = rtListHTML(); return; }   // keeps focus while typing
+  if (e.target.id === 'rtQ') { rtState().q = e.target.value; const box = $('rtList'); if (box) box.innerHTML = rtListHTML(); const c = $('rtCount'); if (c) { const { list, all } = rtFiltered(); const tot = list.reduce((a, i) => a + i.len, 0), g = list.reduce((a, i) => a + i.gain, 0); c.textContent = `${list.length}${list.length !== all.length ? ' of ' + all.length : ''} · ${fmtMi(tot)} mi · ${fmtFt(g)} ft`; } return; }   // keeps focus while typing
   if (e.target.id === 'revQ') {
     const q = e.target.value.trim().toLowerCase(), box = $('revRes'); if (!box) return;
     const hits = q.length < 2 ? [] : featureItems().filter(i => i.title.toLowerCase().includes(q) && i.open.type !== 'pin').slice(0, 8);
@@ -8949,7 +8997,7 @@ $('guestExit').addEventListener('click', () => { try { sessionStorage.removeItem
 // ---- Guest view: nothing can be changed, saved or synced; photos are not shown ----
 const GUEST_ACTS = new Set(['back', 'actF', 'chipNext', 'close', 'dashClose', 'dashHikes', 'dashPrint', 'exClearAll', 'exMore', 'exReset', 'exSortMenu', 'exSortPick', 'exStatus',
   'gapZoom', 'hxMore', 'lpShow', 'more', 'openHistory', 'openReport', 'openStats', 'preview', 'repShow', 'repShowAll', 'reportPrint', 'showKeys', 'sumTog', 'trailReport',
-  'yrMetric', 'yrPick', 'zoom', 'zoomHike', 'ideaTab', 'loadForecast', 'rtSt', 'rtSort', 'rtClear', 'noSyncSnooze']);
+  'yrMetric', 'yrPick', 'zoom', 'zoomHike', 'ideaTab', 'loadForecast', 'rtSt', 'rtSort', 'rtClear', 'rtSearch', 'rtMenu', 'rtSortPick', 'rtDirPick', 'rtYearPick', 'rtDistPick', 'rtDone', 'noSyncSnooze']);
 const GUEST_MENU = new Set(['stats', 'help', 'history', 'changes', 'logout']);
 let guestToastAt = 0;
 function guestNo() {
