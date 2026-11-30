@@ -959,7 +959,7 @@ a.srow[data-open]:hover{background:var(--hover)}
 <script>
 'use strict';
 // ================= Config =================
-const APP_VERSION = 'V21.2';
+const APP_VERSION = 'V21.3';
 // Rough outline of the Teton Range (Teton Pass to Conant Pass, Jackson Hole side and Teton Valley side). Editable from the Layers panel.
 // Borders you can restyle (Layers -> Borders). Add an entry here to make another outline styleable.
 const BORDERS = [
@@ -1081,6 +1081,10 @@ const BASES = {
 };
 const isVectorBase = k => !!(BASES[k] && BASES[k].vector);
 const VERSIONS = [
+  { v: 'V21.3', notes: [
+    'Trails show once you zoom in (from about the same zoom they load at) and disappear again when you zoom out, like AllTrails. Completed trails and your hike lines (blue) stay at every zoom.',
+    'Outside the Teton Range only trails show: lakes, peaks, waterfalls and passes there are left off. Inside the range nothing changes. Settings → Time & Map Details → Places Outside the Tetons switches back to Everything.',
+  ] },
   { v: 'V21.2', notes: [
     'Missing trails fixed at the cause: when the public trail server was overloaded it answered "OK" with few or no trails (and a note that it ran out of time). The app took that as the whole answer, so an area could end up marked as loaded with trails missing, and a trail update check could even remove trails. Those answers are now treated as failures and tried again, an update check never removes a large share of a region\'s trails at once, and areas loaded before this fix load again once, so missing trails come back.',
     'Trails you load anywhere load everywhere: the list of areas with loaded trails syncs, and another device loads them first thing when it opens (and whenever a sync brings more).',
@@ -3524,6 +3528,11 @@ function addOverlays() {
   ];
   for (const [id, filter, , , w] of TR) map.addLayer({ id: id + '-case', type: 'line', source: 'trails', minzoom: 10, filter, layout: { 'line-cap': 'round', 'line-join': 'round' }, paint: { 'line-color': '#ffffff', 'line-opacity': 0.75, 'line-width': ['interpolate', ['linear'], ['zoom'], 9, w[4] + 1.4, 15, w[6] + 2.6] } });
   for (const [id, filter, cap, dash, w] of TR) map.addLayer({ id, type: 'line', source: 'trails', filter, layout: { 'line-cap': cap, 'line-join': 'round' }, paint: Object.assign({ 'line-color': '#a0522d', 'line-width': w }, dash ? { 'line-dasharray': dash } : {}) });
+  // V21.3: like AllTrails, trails show once you zoom in (from where they load, zoom 11.5) and go away when you zoom out.
+  // Completed trails (blue) stay at every zoom, as do your hike lines (their own layers).
+  for (const [id] of TR) if (id !== 'trail-done') { map.setLayerZoomRange(id, TRAIL_MINZ, 24); map.setLayerZoomRange(id + '-case', TRAIL_MINZ, 24); }
+  map.setLayerZoomRange('trail-done-case', 0, 24);
+  if (map.getLayer('trail-hit')) map.setLayerZoomRange('trail-hit', TRAIL_MINZ, 24);
   // V20.9: routes are plans: thin and see-through (blue means done). V20.17: every line is solid.
   map.addLayer({ id: 'route-case', type: 'line', source: 'routes', layout: { 'line-cap': 'round', 'line-join': 'round' }, paint: { 'line-color': '#ffffff', 'line-width': ['case', ['get', 'sel'], 6.5, 3.6], 'line-opacity': ['case', ['get', 'sel'], 0.85, 0.45] } });
   map.addLayer({ id: 'route-line', type: 'line', source: 'routes', layout: { 'line-cap': 'round', 'line-join': 'round' }, paint: { 'line-color': ['get', 'color'], 'line-width': ['case', ['get', 'sel'], 4, 2.2], 'line-opacity': ['case', ['get', 'sel'], 0.95, 0.65] } });
@@ -3676,7 +3685,18 @@ function setBase(k) {
 }
 // What to draw: unnamed places only when "Unnamed & identified" is on, and only places inside the Teton Range when "Only show the range" is on
 const rangeHides = f => data.settings.rangeView && !f.rg && !inRangeF(f);   // V20.6: trails from regions you added always show
+// V21.3: outside the Teton Range outline only trails show, unless Settings → Places Outside the Tetons is Everything
+// (settings.outsidePlaces, synced). Inside the range nothing changes. Whether a place is inside is remembered per outline.
+let RANGE_REF = null, RANGE_LEN = -1;
+function inRangeCached(f) {
+  const r = rangeRing();   // the same array until the outline is changed (edits and syncs replace it)
+  if (r !== RANGE_REF || r.length !== RANGE_LEN) { RANGE_REF = r; RANGE_LEN = r.length; for (const g of FEATS) delete g._inR; }
+  if (f._inR === undefined) f._inR = inRangeF(f);
+  return f._inR;
+}
+const outsideTrailsOnly = () => !data.settings.outsidePlaces;
 function featVisible(f) {
+  if (f.kind !== 'trail' && outsideTrailsOnly() && !inRangeCached(f)) return false;
   if (f.kind !== 'trail' && rangeHides(f)) return false;   // V20.8: trails always draw (the base map's own trail lines are turned off where we have data); lists and stats still keep to the range
   if (!nameOf(f) && f.kind !== 'trail' && !layerOn('unnamed')) return false;
   return true;
@@ -4212,7 +4232,7 @@ async function ensureSnapData(pts) {
 }
 // Load the tiles in view when you are zoomed in (a few at a time, one request after another)
 let AUTO_T = null, AUTO_BUSY = false;
-const AUTO_ZOOM = 11.5, AUTO_MAX = 40;   // V21: from zoom 11.5 (was 12.5: trails show twice as far out); up to 40 tiles of 0.1°, nearest the centre first (was: skip if more than 9)
+const AUTO_ZOOM = 11.5, AUTO_MAX = 40, TRAIL_MINZ = 11.5;   // V21.3: trails show from the same zoom they load at   // V21: from zoom 11.5 (was 12.5: trails show twice as far out); up to 40 tiles of 0.1°, nearest the centre first (was: skip if more than 9)
 function autoLoadView() {
   clearTimeout(AUTO_T);
   AUTO_T = setTimeout(async () => {
@@ -7425,6 +7445,8 @@ function pageSettings() {
       <div class="small muted">Hike dates and start and end times use this zone on every device, so a hike never moves to another day when you travel. Times recorded by your watch are not changed, only how they are shown.</div>
       <label class="f">Smallest Unnamed Lake to Show</label><select id="sLakeMin">${[[0, 'Show all'], [0.1, '0.1 acre'], [0.25, '0.25 acre'], [0.5, '0.5 acre'], [1, '1 acre'], [2, '2 acres'], [5, '5 acres']].map(([k, l]) => `<option value="${k}" ${lakeMin() === k ? 'selected' : ''}>${l}</option>`).join('')}</select>
       <div class="small muted">Tiny unnamed ponds below this size are left off the map and lists. Named lakes always show.</div>
+      <label class="f">Places Outside the Tetons</label><select id="sOutside"><option value="trails" ${!s.outsidePlaces ? 'selected' : ''}>Trails only</option><option value="all" ${s.outsidePlaces ? 'selected' : ''}>Everything (trails, lakes, peaks, waterfalls, passes)</option></select>
+      <div class="small muted">Outside the Teton Range outline. Inside the range, lakes, peaks, waterfalls and passes always show.</div>
     </details>
     <details class="set" data-k="stc" ${setOpen('stc', false)}><summary>Status Colors<span class="sv">${ST_KEYS.filter(k => k !== 'none').map(k => `<i style="display:inline-block;width:10px;height:10px;border-radius:50%;background:${stColor(k)};margin-left:3px"></i>`).join('')}</span></summary>
       <div class="small muted" style="margin-bottom:6px">Every peak, pass, lake, trail, area and pin is colored by its status. Change any color here.</div>
@@ -8277,6 +8299,7 @@ $('side').addEventListener('change', e => {
   if (id === 'tetonsOnlyCk') { data.settings.tetonsOnly = e.target.checked; touch(); toast(e.target.checked ? 'Hikes outside the Tetons are hidden from the map, lists and stats.' : 'Showing hikes everywhere.'); }
   if (id === 'sTz') { data.settings.tz = e.target.value; touch(); toast('Hike times now show in ' + e.target.options[e.target.selectedIndex].text + '.'); }
   if (id === 'sLakeMin') { data.settings.lakeMin = +e.target.value; indexFeatures(); updateSources(); touch(); }
+  if (id === 'sOutside') { data.settings.outsidePlaces = e.target.value === 'all'; updateSources(); touch(); toast(data.settings.outsidePlaces ? 'Showing lakes, peaks, waterfalls and passes outside the Tetons too.' : 'Outside the Tetons, only trails show.', 3000); }
   if (e.target.dataset.stc) { data.settings.stColors = Object.assign({}, data.settings.stColors, { [e.target.dataset.stc]: e.target.value }); touch({ noRender: true }); restyleIcons(); syncPins(); renderSide(); }
   if (e.target.dataset && e.target.dataset.cutkind && areaEd) { areaEd.cut.kinds[e.target.dataset.cutkind] = e.target.checked; highlightCut(); renderSide(); }
   if (id === 'arName' && areaEd) areaEd.name = e.target.value;
