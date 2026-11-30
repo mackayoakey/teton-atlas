@@ -350,6 +350,13 @@ html.guest #toolbar [data-mode],html.guest [data-act="newRoute"],html.guest [dat
 .wpm{width:16px;height:16px;border-radius:50%;background:#fff;border:3px solid var(--ink);cursor:grab}
 .wpm.first{border-color:var(--green)}
 .wpm.brk{border-color:var(--orange);width:20px;height:20px}
+.chdays{position:relative;height:20px;margin-bottom:2px}.chdays span{position:absolute;top:0;display:flex;justify-content:center;overflow:hidden}
+.chdays span b{font-size:10.5px;font-weight:800;color:#1b1b1b;padding:1px 7px;border-radius:999px;white-space:nowrap}
+.chdays i{position:absolute;top:1px;transform:translateX(-50%);font-style:normal;font-size:12px;line-height:1}
+.wpm.camp{width:28px;height:28px;border-width:2px;display:flex;align-items:center;justify-content:center;font-size:15px;line-height:1;box-shadow:0 2px 6px rgba(0,0,0,.3)}
+.wpm.from{box-shadow:0 0 0 4px rgba(30,136,229,.45)}
+.wpmenu{display:flex;flex-direction:column;gap:6px;padding:4px;min-width:170px}.wpmenu .btn{text-align:left;justify-content:flex-start}
+.tbseg{display:flex;background:rgba(255,255,255,.1);border-radius:12px;padding:3px;gap:2px}.tbseg button{min-width:58px}
 .maplibregl-ctrl-bottom-right{bottom:0}
 #toast .tact{margin-left:10px;border:0;border-radius:999px;background:var(--lime);color:#111;font-weight:700;padding:5px 12px}
 #toast .tx{display:inline-block;margin-left:8px;opacity:.7;font-size:16px;vertical-align:middle}
@@ -959,7 +966,7 @@ a.srow[data-open]:hover{background:var(--hover)}
 <script>
 'use strict';
 // ================= Config =================
-const APP_VERSION = 'V21.3';
+const APP_VERSION = 'V22';
 // Rough outline of the Teton Range (Teton Pass to Conant Pass, Jackson Hole side and Teton Valley side). Editable from the Layers panel.
 // Borders you can restyle (Layers -> Borders). Add an entry here to make another outline styleable.
 const BORDERS = [
@@ -1081,6 +1088,12 @@ const BASES = {
 };
 const isVectorBase = k => !!(BASES[k] && BASES[k].vector);
 const VERSIONS = [
+  { v: 'V22', notes: [
+    'Click a point while drawing for a menu: Route From Here (your next clicks go right after that point, until Done), Make Campsite Here / Remove Campsite, and Delete Point.',
+    'Point | Campsite switch in the bottom bar. In Campsite mode a click puts the campsite on the closest spot of your route (that day splits in two; the route itself does not change). Past the end of the route, the end becomes the campsite; then just click on to start the next day.',
+    'Drag a ⛺ campsite and it slides along the route to the new closest spot, keeping its name.',
+    'The elevation chart shows each day as its own coloured band with Day 1, Day 2… labels and a ⛺ line where each day ends, for hikes as well as routes.',
+  ] },
   { v: 'V21.3', notes: [
     'Trails show once you zoom in (from about the same zoom they load at) and disappear again when you zoom out, like AllTrails. Completed trails and your hike lines (blue) stay at every zoom.',
     'Outside the Teton Range only trails show: lakes, peaks, waterfalls and passes there are left off. Inside the range nothing changes. Settings → Time & Map Details → Places Outside the Tetons switches back to Everything.',
@@ -4046,12 +4059,16 @@ function chartHTML(prof, breaks, colors) {
   const path = pts.map((p, i) => (i ? 'L' : 'M') + X(p.d).toFixed(1) + ' ' + Y(p.e).toFixed(1)).join('');
   const area = path + `L${W} ${H}L0 ${H}Z`;
   const grid = [0, H / 2, H].map(y => `<line x1="0" x2="${W}" y1="${y}" y2="${y}" stroke="#e3e3df" vector-effect="non-scaling-stroke" ${y === H / 2 ? 'stroke-dasharray="6 6"' : ''}/>`).join('');
-  const brk = (breaks || []).map(b => `<line x1="${X(b)}" x2="${X(b)}" y1="0" y2="${H}" stroke="#bdbdb8" stroke-dasharray="3 4" vector-effect="non-scaling-stroke"/>`).join('');
+  // V22: multi-day: each day is a band in its map colour, labelled Day 1, Day 2…, with a ⛺ line where the day ends
+  const bs = (breaks || []).filter(b => b > 0 && b < total).sort((a, b) => a - b), edges = [0, ...bs, total];
+  const bands = bs.length ? edges.slice(0, -1).map((a, k) => `<rect x="${X(a).toFixed(1)}" y="0" width="${(X(edges[k + 1]) - X(a)).toFixed(1)}" height="${H}" fill="${DAY_COLORS[k % DAY_COLORS.length]}" fill-opacity="0.16"/>`).join('') : '';
+  const brk = bs.map(b => `<line x1="${X(b)}" x2="${X(b)}" y1="0" y2="${H}" stroke="#e65100" stroke-width="1.6" vector-effect="non-scaling-stroke"/>`).join('');
+  const dayLbl = bs.length ? `<div class="chdays">${edges.slice(0, -1).map((a, k) => `<span style="left:${(X(a) / W * 100).toFixed(2)}%;width:${((X(edges[k + 1]) - X(a)) / W * 100).toFixed(2)}%"><b style="background:${DAY_COLORS[k % DAY_COLORS.length]}">Day ${k + 1}</b></span>`).join('')}${bs.map(b => `<i style="left:${(X(b) / W * 100).toFixed(2)}%">⛺</i>`).join('')}</div>` : '';
   const ticks = [0, 0.25, 0.5, 0.75, 1].map(t => `<span>${(total * t / M_PER_MI).toFixed(1)} mi</span>`).join('');
   setTimeout(() => wireChart(id, pts, total, W), 0);
   return `<div class="chart" id="${id}">
     <div style="position:relative">
-      <svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" style="height:${H}px">${grid}${brk}<path d="${area}" fill="#f2f2ee"/><path d="${path}" fill="none" stroke="#1b1b1b" stroke-width="2.2" vector-effect="non-scaling-stroke"/><line class="cur" y1="0" y2="${H}" stroke="#1b1b1b" vector-effect="non-scaling-stroke" visibility="hidden"/></svg>
+      ${dayLbl}<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" style="height:${H}px">${bands}${grid}${brk}<path d="${area}" fill="#f2f2ee"/><path d="${path}" fill="none" stroke="#1b1b1b" stroke-width="2.2" vector-effect="non-scaling-stroke"/><line class="cur" y1="0" y2="${H}" stroke="#1b1b1b" vector-effect="non-scaling-stroke" visibility="hidden"/></svg>
       <span class="small muted" style="position:absolute;right:0;top:-18px">${fmtFt(max)} ft</span>
       <span class="small muted" style="position:absolute;right:0;bottom:-18px">${fmtFt(min)} ft</span>
       <div class="tip" hidden></div>
@@ -4365,6 +4382,17 @@ function computeLeg(i, noFetch) {
   }
 }
 function addPoint(c, quiet) {
+  // V22: Route From Here: new points go right after the chosen point (the legs around it are worked out again)
+  const ins = editor.insertAt;
+  if (ins != null && ins > 0 && ins < editor.wps.length) {
+    const wp = { c: snapPoint([+c[0].toFixed(6), +c[1].toFixed(6)]), brk: false, snap: editor.snap };
+    editor.redo = []; editor.wps.splice(ins, 0, wp); editor.legs.splice(ins - 1, 1, null, null);
+    if (editor.camps) editor.camps.splice(ins, 0, '');
+    computeLeg(ins - 1); computeLeg(ins); editor.insertAt = ins + 1;
+    if (!quiet) { redrawEditor(); renderSide(); renderToolbar(); }
+    return;
+  }
+  if (ins != null) editor.insertAt = null;
   if (editor.closed) { toast('This section already ends at B. Undo the last point to keep drawing.', 3000); return; }
   const wp = { c: snapPoint([+c[0].toFixed(6), +c[1].toFixed(6)]), brk: false, snap: editor.snap };
   editor.redo = []; editor.wps.push(wp);
@@ -4375,6 +4403,13 @@ function undoPoint() { if (!editor || !editor.wps.length) return; if (editor.kin
 function removePoint(i) {
   if (editor.kind === 'extend' && editor.anchorPt && i === 0) { toast('That start point is where the recorded line ends, so it stays.', 3000); return; }
   if (editor.closed && i === editor.wps.length - 1) editor.closed = false;
+  const rm = editor.wps[i];
+  if (rm && rm.onRoute && i > 0 && i < editor.wps.length - 1 && editor.legs[i - 1] && editor.legs[i]) {   // V22: a campsite placed on the route: lift it off, the route stays as it was
+    editor.redo = []; editor.wps.splice(i, 1); editor.legs.splice(i - 1, 2, { off: editor.legs[i - 1].off && editor.legs[i].off, pts: editor.legs[i - 1].pts.concat(editor.legs[i].pts.slice(1)) });
+    if (editor.camps) editor.camps.splice(i, 1); if (editor.insertAt != null && editor.insertAt > i) editor.insertAt--;
+    redrawEditor(); renderSide(); renderToolbar(); return;
+  }
+  if (editor.camps) editor.camps.splice(i, 1); if (editor.insertAt != null && editor.insertAt > i) editor.insertAt--;
   editor.redo = []; const old = editor.legs; editor.wps.splice(i, 1);
   const L = [];
   for (let k = 0; k < editor.wps.length - 1; k++) L[k] = k < i - 1 ? old[k] : k >= i ? old[k + 1] : null;
@@ -4463,20 +4498,30 @@ function redrawEditor() {
   for (const m of editor.markers) m.remove();
   editor.markers = editor.wps.map((w, i) => {
     const el = document.createElement('div');
-    el.className = 'wpm' + (i === 0 ? ' first' : '') + (w.brk ? ' brk' : '');
-    el.title = i === 0 ? 'Start' : w.brk ? 'End of day' : 'Point ' + (i + 1);
+    const camp = w.brk && i > 0;
+    el.className = 'wpm' + (i === 0 ? ' first' : '') + (camp ? ' brk camp' : '') + (editor.insertAt === i + 1 ? ' from' : '');
+    if (camp) el.textContent = '⛺';
+    el.title = i === 0 ? 'Start' : camp ? 'Campsite (end of day). Drag it along the route to move it.' : 'Point ' + (i + 1);
     const m = new maplibregl.Marker({ element: el, draggable: true }).setLngLat(w.c).addTo(map);
-    m.on('dragend', () => { const ll = m.getLngLat(); moveWaypoint(i, [ll.lng, ll.lat]); });
+    // V22: a campsite slides along the route while you drag it
+    if (camp && i < editor.wps.length - 1) m.on('drag', () => { const ll = m.getLngLat(), nr = nearestOnRoute([ll.lng, ll.lat]); if (nr && nr.d < 2000) m.setLngLat(nr.P); });
+    m.on('dragend', () => { const ll = m.getLngLat(); if (camp && i < editor.wps.length - 1) moveCamp(i, [ll.lng, ll.lat]); else moveWaypoint(i, [ll.lng, ll.lat]); });
     el.addEventListener('click', e => {
       e.stopPropagation();
+      const n = editor.wps.length, canDay = editor.kind !== 'extend' || editor.mode === 'approve';
       const html = document.createElement('div');
-      html.innerHTML = `<div style="display:flex;flex-direction:column;gap:6px;padding:4px">
-        ${i > 0 && i < editor.wps.length - 1 && editor.kind === 'route' ? `<button class="btn sm" data-a="brk">${w.brk ? 'Remove day break' : 'End day here'}</button>` : ''}
-        <button class="btn sm danger" data-a="del">Remove point</button></div>`;
-      const pop = new maplibregl.Popup({ closeButton: false, offset: 12 }).setLngLat(w.c).setDOMContent(html).addTo(map);
+      html.innerHTML = `<div class="wpmenu">
+        ${i < n - 1 ? `<button class="btn sm" data-a="from">↪ Route From Here</button>` : ''}
+        ${canDay && i > 0 ? `<button class="btn sm" data-a="brk">${camp ? 'Remove Campsite' : '⛺ Make Campsite Here'}</button>` : ''}
+        <button class="btn sm danger" data-a="del">🗑 Delete Point</button></div>`;
+      const pop = new maplibregl.Popup({ closeButton: false, offset: 14, className: 'wppop' }).setLngLat(w.c).setDOMContent(html).addTo(map);
       html.addEventListener('click', ev => {
         const a = ev.target.closest('[data-a]'); if (!a) return; pop.remove();
-        if (a.dataset.a === 'brk') { w.brk = !w.brk; redrawEditor(); renderSide(); }
+        if (a.dataset.a === 'from') { editor.insertAt = i + 1; editor.campPick = false; redrawEditor(); renderSide(); renderToolbar(); toast(`Click the map to add points after point ${i + 1}. Press Done (or click the end of the route) to go back to adding at the end.`, 4500); }
+        if (a.dataset.a === 'brk') {
+          if (camp && w.onRoute) removePoint(i);                                   // a campsite placed on the route: lift it off
+          else { w.brk = !w.brk; if (i === n - 1) editor.awaitDay = w.brk; if (w.brk && i < n - 1) { const k = dayIndexOfWp(editor, i); (editor.dayNames = editor.dayNames || []).splice(k + 1, 0, ''); } redrawEditor(); renderSide(); renderToolbar(); }
+        }
         if (a.dataset.a === 'del') removePoint(i);
       });
     });
@@ -4494,7 +4539,7 @@ function redrawEditor() {
 function editorStatsHTML() {
   const line = editorLine(), len = lineLen(line), prof = editor.prof;
   const fake = { wps: editor.wps, legs: editor.legs.filter(Boolean) };
-  const breaks = editor.kind === 'route' ? routeBreaks(fake) : [];
+  const breaks = routeBreaks(fake);   // V22: days on hikes too, not only routes
   const c = prof ? climb(prof) : { gain: 0 };
   return `<div class="stats">${statHTML(fmtMi(len), 'mi', 'Length')}${statHTML(prof ? fmtFt(c.gain) : '…', 'ft', 'Elev. gain')}${statHTML(prof ? fmtFt(c.loss) : '…', 'ft', 'Elev. loss')}${statHTML(estTime(len, c.gain), 'hr', 'Est. time')}</div>
     ${line.length > 1 ? (prof ? chartHTML(prof, breaks) : '<div class="empty small">Loading elevation…</div>') : ''}
@@ -7354,9 +7399,10 @@ function editorPointsHTML(e) {
     return dayCard + night;
   }).join('');
   const k = days.length;
-  const act = e.campPick ? `<div class="notice info" style="display:flex;align-items:center;gap:8px"><span style="flex:1">⛺ Click the map where you camped.</span><button class="btn sm" data-act="campCancel">Cancel</button></div>`
+  const from = e.insertAt != null && e.insertAt < n ? `<div class="notice info" style="display:flex;align-items:center;gap:8px;margin-bottom:6px"><span style="flex:1">↪ Adding points after point ${e.insertAt}.</span><button class="btn sm" data-act="fromDone">Done</button></div>` : '';
+  const act = from + (e.campPick ? `<div class="notice info" style="display:flex;align-items:center;gap:8px"><span style="flex:1">⛺ Campsite mode: click the route where you camp. Drag a ⛺ to move it.</span><button class="btn sm" data-act="campCancel">Back to Points</button></div>`
     : e.awaitDay ? `<button class="btn wide" data-act="addDay">＋ Add Day ${k + 1}</button>`
-    : n >= 1 ? `<button class="btn wide" data-act="campPick">⛺ Mark Campsite</button>` : '';
+    : n >= 2 ? `<button class="btn wide" data-act="campPick">⛺ Place a Campsite</button>` : '');
   return `<h3 class="sec">Days <span class="small muted">${k} day${k === 1 ? '' : 's'}${k > 1 || e.awaitDay ? ` · ${e.awaitDay ? k : k - 1} night${(e.awaitDay ? k : k - 1) === 1 ? '' : 's'}` : ''}</span></h3>${out}${act}`;
 }
 // V20.6: while drawing a hike (or marking the trail you took), click a place and mark it Completed or Seen at that point.
@@ -7402,13 +7448,54 @@ function applyEditorMarks(t, e) {
 }
 // V20.4: snapping turns off while you pick the campsite (camps are usually off the trail) and back on when the next day starts
 function setEdSnap(on) { if (!editor) return; editor.snap = on; const ck = $('edSnap'); if (ck) ck.checked = on; }
-function startCampPick() { if (guestNo()) return; if (!editor || !editor.wps.length) return; editor.campPick = true; editor.snapBefore = editor.snap; setEdSnap(false); renderSide(); renderToolbar(); toast('Snap is off. Click the map where you camped.', 4000); }
-function cancelCampPick() { if (!editor) return; editor.campPick = false; setEdSnap(editor.snapBefore !== false); renderSide(); renderToolbar(); }
+function startCampPick() { if (guestNo()) return; if (!editor) return; editor.campPick = true; editor.insertAt = null; renderSide(); renderToolbar(); toast('⛺ Campsite mode: click the route where you camp. It goes on the closest spot of the route. Switch back to Point to keep drawing.', 4500); return; toast('Snap is off. Click the map where you camped.', 4000); }
+function cancelCampPick() { if (!editor) return; editor.campPick = false; renderSide(); renderToolbar(); }
 function addDayNow() { if (!editor) return; editor.awaitDay = false; setEdSnap(true); renderSide(); renderToolbar(); toast('Snap is back on. Click the map to draw the next day.', 3000); }
-function campPicked(ll) {
-  const e = editor; e.campPick = false;
-  addPoint(ll); const w = e.wps[e.wps.length - 1]; if (w && e.wps.length > 1) { w.brk = true; e.awaitDay = true; }
+function campPicked(ll) { placeCampAt(ll); }
+// V22: the closest spot on the drawn route to a point: { li: leg, j: segment, P: [lon, lat], d: metres }
+function nearestOnRoute(ll) {
+  const e = editor; let best = null;
+  e.legs.forEach((l, li) => { if (!l || !l.pts) return; for (let j = 0; j < l.pts.length - 1; j++) {
+    const a = l.pts[j], b = l.pts[j + 1], kx = Math.cos(ll[1] * Math.PI / 180), ax = (b[0] - a[0]) * kx, ay = b[1] - a[1], px = (ll[0] - a[0]) * kx, py = ll[1] - a[1];
+    const t = Math.max(0, Math.min(1, (ax * px + ay * py) / ((ax * ax + ay * ay) || 1e-18))), P = [+(a[0] + (b[0] - a[0]) * t).toFixed(6), +(a[1] + (b[1] - a[1]) * t).toFixed(6)];
+    const d = dist(ll[1], ll[0], P[1], P[0]); if (!best || d < best.d) best = { li, j, P, d, t };
+  } });
+  return best;
+}
+const dayIndexOfWp = (e, i) => e.wps.slice(1, i).filter(w => w.brk).length;
+// V22: Campsite mode puts a campsite on the route at the spot closest to the click (the route's path does not change; that
+// day is split in two). A click past the end of the route (or far from it) makes the end the campsite, as before.
+function placeCampAt(ll, opts) {
+  const e = editor; if (!e) return; opts = opts || {};
+  const n = e.wps.length;
+  if (n < 2 || !e.legs.some(Boolean)) { addPoint(ll); const w = e.wps[e.wps.length - 1]; if (w && e.wps.length > 1) { w.brk = true; e.awaitDay = true; } redrawEditor(); renderSide(); renderToolbar(); return; }
+  const near = nearestOnRoute(ll), end = e.wps[n - 1].c, dEnd = dist(ll[1], ll[0], end[1], end[0]);
+  if (!near || (near.d > 400 && dEnd <= near.d + 400) || (near.li === n - 2 && near.d > 60 && dEnd < 60)) {   // at or past the end: the end is the campsite
+    if (near && near.d > 400) addPoint(ll);
+    const w = e.wps[e.wps.length - 1]; w.brk = true; e.awaitDay = true;
+    if (opts.name) (e.camps = e.camps || [])[e.wps.length - 1] = opts.name;
+    redrawEditor(); renderSide(); renderToolbar(); if (!opts.quiet) toast('⛺ Campsite at the end of the route. Click on to start the next day.', 3000); return;
+  }
+  // an existing point right there becomes the campsite
+  for (let i = 1; i < n; i++) { const c = e.wps[i].c; if (dist(near.P[1], near.P[0], c[1], c[0]) < 25) { e.wps[i].brk = true; if (i === n - 1) e.awaitDay = true; if (opts.name) (e.camps = e.camps || [])[i] = opts.name; redrawEditor(); renderSide(); renderToolbar(); if (!opts.quiet) toast('⛺ Campsite placed.', 2000); return; } }
+  // split the leg at that spot
+  const L = e.legs[near.li], A = { off: L.off, pts: L.pts.slice(0, near.j + 1).concat([near.P]) }, B = { off: L.off, pts: [near.P].concat(L.pts.slice(near.j + 1)) };
+  const at = near.li + 1, wp = { c: near.P, brk: true, snap: e.wps[at].snap, onRoute: true };
+  e.redo = []; e.wps.splice(at, 0, wp); e.legs.splice(near.li, 1, A, B);
+  e.camps = e.camps || []; e.camps.splice(at, 0, opts.name || '');
+  if (!opts.keepDays) { const k = dayIndexOfWp(e, at); (e.dayNames = e.dayNames || []).splice(k + 1, 0, ''); }
   redrawEditor(); renderSide(); renderToolbar();
+  if (!opts.quiet) toast(`⛺ Campsite placed: Day ${dayIndexOfWp(e, at) + 1} ends here. Drag it along the route to move it.`, 3500);
+}
+// V22: drag a campsite and it slides along the route to the closest spot
+function moveCamp(i, ll) {
+  const e = editor, w = e.wps[i]; if (!w) return;
+  const name = (e.camps || [])[i] || '';
+  if (i < e.wps.length - 1 && e.legs[i - 1] && e.legs[i]) {   // take it off the route (join its two legs), then place it again
+    const merged = { off: e.legs[i - 1].off && e.legs[i].off, pts: e.legs[i - 1].pts.concat(e.legs[i].pts.slice(1)) };
+    if (w.onRoute || true) { e.wps.splice(i, 1); e.legs.splice(i - 1, 2, merged); (e.camps || []).splice(i, 1); }
+    placeCampAt(ll, { name, quiet: true, keepDays: true });
+  } else { moveWaypoint(i, ll); }
 }
 function pageIdeas() {
   const tab = view.ideaTab || 'sooner', list = data.ideas[tab];
@@ -7535,7 +7622,7 @@ function renderToolbar() {
   if (c === 'route') {
     h = tbb('undo', SVG.rundo, 'Undo', { dis: !editor.wps.length }) + tbb('redo', SVG.rredo, 'Redo', { dis: !editor.redo.length }) + snapB
       + tbb('reverse', '⇄', 'Reverse', { dis: editor.wps.length < 2 }) + tbb('loop', '⟳', 'Loop', { dis: editor.wps.length < 2, title: 'Close the loop: return to the start' }) + tbb('outback', '↔', 'Out & back', { dis: editor.wps.length < 2 })
-      + (editor.awaitDay ? tbb('addday', '＋', 'Add day') : tbb('camp', '⛺', 'Campsite', { dis: !editor.wps.length, on: !!editor.campPick, title: 'Mark where you camped, then add the next day' })) + tbb('clear', '🗑', 'Clear', { dis: !editor.wps.length })
+      + `<div class="tbseg" role="group" aria-label="What a click places">${tbb('ptmode', '📍', 'Point', { on: !editor.campPick, title: 'Clicks add points' })}${tbb('camp', '⛺', 'Campsite', { dis: editor.wps.length < 2 && !editor.campPick, on: !!editor.campPick, title: 'Clicks place a campsite on the closest spot of the route' })}</div>` + tbb('clear', '🗑', 'Clear', { dis: !editor.wps.length })
       + tbb('save', '✓', 'Save', { pri: true, dis: editor.wps.length < 2 }) + tbb('cancel', '✕', 'Cancel');
   } else if (c === 'draw') {
     const first = editor.anchorPt ? 1 : 0;
@@ -7570,7 +7657,8 @@ function tbAction(a) {
     case 'snapcancel': secCancel(); break;
     case 'snapdone': snapDone(); break;
     case 'undo': if (editor) undoPoint(); break;
-    case 'camp': if (editor) { if (editor.campPick) cancelCampPick(); else startCampPick(); } break;
+    case 'camp': if (editor && !editor.campPick) startCampPick(); break;
+    case 'ptmode': if (editor && editor.campPick) { cancelCampPick(); toast('📍 Point mode: clicks add points.', 2000); } break;
     case 'addday': addDayNow(); break;
     case 'redo': redoPoint(); break;
     case 'snap': toggleSnap(); break;
@@ -8194,6 +8282,7 @@ function onAction(act, el) {
     case 'delPin': sure(`Delete “${pinName(p)}”?`, { body: 'You can restore it from Deleted Items.' }).then(ok => { if (ok) { trashPut('pin', p); selectedPinId = null; touch({ noRender: true }); goBack(); } }); break;
     case 'edUndo': undoPoint(); break;
     case 'campPick': startCampPick(); break;
+    case 'fromDone': if (editor) { editor.insertAt = null; redrawEditor(); renderSide(); renderToolbar(); toast('Back to adding points at the end.', 2000); } break;
     case 'extPick': extPick(el.dataset.q, el.dataset.i); break;
     case 'openStats': if ($('dash').hidden) openDash(); else closeDash(); break;
     case 'edSnapMode': if (editor) { const k = el.dataset.k; if (k !== 'off' && (data.settings.snapRoads !== false) !== (k === 'both')) { data.settings.snapRoads = k === 'both'; buildGraph(); touch({ noRender: true }); } setEdSnap(k !== 'off'); data.settings.snap = k !== 'off'; renderToolbar(); renderSide(); } break;
@@ -9892,7 +9981,7 @@ function initMap() {
     }
     if (hed) { hedMapClick(ll); return; }
     if (editor && editor.markPick) { markPickAt(e.point); return; }
-    if (editor) { if (editor.campPick) campPicked(ll); else if (editor.awaitDay) toast('Press ＋ Add Day to keep drawing, or save if you are done.', 3500); else addPoint(ll); return; }
+    if (editor) { if (editor.campPick) campPicked(ll); else { if (editor.awaitDay) { editor.awaitDay = false; setEdSnap(true); } addPoint(ll); } return; }   // V22: after a campsite, just click on for the next day
     const box = [[e.point.x - 7, e.point.y - 7], [e.point.x + 7, e.point.y + 7]];
     if (mode === 'split') {
       const h = map.queryRenderedFeatures(box, { layers: ['track-hit'] }).filter(f => f.properties.src === 'garmin').sort((a, b) => (b.properties.sel ? 1 : 0) - (a.properties.sel ? 1 : 0));
