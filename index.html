@@ -195,7 +195,7 @@ html.locked #lock{display:flex}html.locked body>*:not(#lock){visibility:hidden}
 html.guest #guestBar{display:flex;align-items:center;justify-content:center;gap:8px;position:fixed;top:10px;left:50%;transform:translateX(-50%);z-index:9000;background:#151515;color:#fff;border-radius:999px;padding:6px 8px 6px 14px;font-size:12.5px;font-weight:600;box-shadow:0 4px 16px rgba(0,0,0,.3)}
 #guestBar button{border:0;background:#aef07f;color:#151515;border-radius:999px;padding:4px 10px;font-weight:700;font-size:12px}
 html.guest .menu-i:not([data-menu=stats]):not([data-menu=help]):not([data-menu=history]):not([data-menu=changes]):not([data-menu=logout]),html.guest #menu .segbtn,html.guest #menu .mlegacy,html.guest #menu .mh{display:none!important}
-html.guest .photos,html.guest .ph,html.guest .ph-add,html.guest img[data-ph]{display:none!important}
+html.guest #attachPick,html.guest .photos,html.guest .ph,html.guest .ph-add,html.guest img[data-ph]{display:none!important}
 html.guest #toolbar [data-mode],html.guest [data-act="newRoute"],html.guest [data-act="planTrip"],html.guest [data-act="gpx"],html.guest [data-act="drawHike"],html.guest .acttop,html.guest #bottomImport{display:none!important}
 /* V20.28: Routes (all routes and hikes in one sortable, filterable list) */
 .rt-new{display:flex;gap:8px;margin:14px 0 10px}.rt-new .btn{flex:1;padding:11px}
@@ -494,11 +494,16 @@ h3.sec{font-size:11.5px;margin:18px 0 6px}
 .linkrow button:hover{color:var(--ink)}
 .linkrow button.on{color:var(--accent)}
 html[data-theme=light] .linkrow button.on,:root:not([data-theme=dark]) .linkrow button.on{color:#15803d}
-.kv{display:grid;grid-template-columns:auto 1fr auto;gap:0 10px;align-items:center;margin:4px 0}
-.kv>div{padding:8px 0;border-bottom:1px solid var(--line);font-size:13.5px}
-.kv .k{color:var(--muted);white-space:nowrap}
-.kv .v{word-break:break-word}
-.kv .v input{padding:5px 8px;font-size:13.5px}
+.kv{margin:4px 0 10px;border-top:1px solid var(--line)}
+/* V20.30: one grid per row, so every row has a single full-width divider and the label, value and button line up */
+.kvr{display:grid;grid-template-columns:96px minmax(0,1fr) auto;gap:10px;align-items:center;min-height:42px;padding:6px 0;border-bottom:1px solid var(--line);font-size:13.5px}
+.kvr.na{grid-template-columns:96px minmax(0,1fr)}
+.kv .k{color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.kv .v{word-break:break-word;min-width:0}
+.kv .v input{padding:6px 9px;font-size:13.5px;width:100%}
+.kv .k input{padding:6px 9px;font-size:13px;width:100%;color:var(--muted)}
+.kv .x{width:28px;height:28px}
+.kv-note{margin:2px 0 10px}
 .stcard{background:var(--soft);border-radius:14px;padding:10px;margin:8px 0 14px}.stcard .seg2{margin:0}.stseg button{gap:6px}.stseg .si{width:9px;height:9px;border-radius:50%;flex:none}.stseg button.on{box-shadow:0 1px 3px rgba(0,0,0,.12),inset 0 0 0 2px var(--c)}
 .stdate{margin-top:8px}.stdate label{display:block;font-size:12px;font-weight:700;color:var(--muted);margin-bottom:3px}.stdate input{width:100%}
 .acts{display:flex;gap:8px;margin:12px 0}.act{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:12px;padding:9px 4px;font-size:12.5px;font-weight:650;cursor:pointer}.act span{font-size:17px;line-height:1}.act:hover{background:var(--hover)}.act.on{background:var(--ink);color:var(--bg)}
@@ -954,7 +959,7 @@ a.srow[data-open]:hover{background:var(--hover)}
 <script>
 'use strict';
 // ================= Config =================
-const APP_VERSION = 'V20.29';
+const APP_VERSION = 'V21';
 // Rough outline of the Teton Range (Teton Pass to Conant Pass, Jackson Hole side and Teton Valley side). Editable from the Layers panel.
 // Borders you can restyle (Layers -> Borders). Add an entry here to make another outline styleable.
 const BORDERS = [
@@ -1076,6 +1081,13 @@ const BASES = {
 };
 const isVectorBase = k => !!(BASES[k] && BASES[k].vector);
 const VERSIONS = [
+  { v: 'V21', notes: [
+    'Trails are always the app\'s own: the base map\'s trail lines and trail names are no longer drawn, so there are never two lines for one trail and every trail you see can be clicked and snapped to. Trails now load by themselves from zoom 11.5 (was 12.5), so they show a little further out.',
+    'Snapping, fixed at the root: two loads running at once (looking around + snapping) could overwrite each other and lose roads and trails for good; they now always add to each other, and areas affected on this device load again. A busy trail server is retried, with a clear message and another try in 2 minutes (was a silent 10-minute pause). When two points are on roads or trails that connect through the next area over, the app looks there too, and every leg that had to be drawn straight is worked out again as soon as more trails and roads arrive.',
+    'Completed hikes: a new button next to Trip Report and Export GPX switches the map between the Completed Line and your Actual GPS line. The separate "Actual" rows in Routes are gone.',
+    'Attach a GPX Recording to a completed hike later (for example one you drew by hand), from a file or from an upload. Your line still decides the places credited; the recording measures distance, climbing and time. Replace the GPS Recording swaps it; Trim or Add → Back to Original undoes it.',
+    'Pin, area and place Info: rows line up with one divider each, and Notes is a full-width box (no second empty Description box).',
+  ] },
   { v: 'V20.29', notes: [
     'Routes: search, sort and filter are now three small buttons in one row (search, Sort, Filter) instead of a block of menus. Filter shows how many filters are on. Trips with no date are grouped as Future, and every year / Future heading shows its total distance and gain. The column now says Distance.',
     'Hike and route pages have a Save button at the top right that stays in view while you scroll, so you no longer need to scroll down to Save Details.',
@@ -1776,12 +1788,15 @@ function buildFeatures(els) {
 }
 async function overpass(q) {
   let lastErr;
-  for (const url of OVERPASS_URLS) {
-    try {
-      const r = await fetch(url, { method: 'POST', body: 'data=' + encodeURIComponent(q) });
-      if (!r.ok) throw new Error('HTTP ' + r.status);
-      return await r.json();
-    } catch (e) { lastErr = e; }
+  for (let pass = 0; pass < 2; pass++) {             // V21: two rounds over the three servers, with a pause, before giving up
+    if (pass) await new Promise(r => setTimeout(r, 2500));
+    for (const url of OVERPASS_URLS) {
+      try {
+        const r = await fetch(url, { method: 'POST', body: 'data=' + encodeURIComponent(q) });
+        if (!r.ok) throw new Error(r.status === 429 || r.status === 504 ? 'the trail server is busy' : 'HTTP ' + r.status);
+        return await r.json();
+      } catch (e) { lastErr = e; }
+    }
   }
   throw lastErr;
 }
@@ -1949,7 +1964,7 @@ function pageRegions() {
     ${FEATS.length && !ROADS.length ? '<div class="notice warn">Snapping can follow roads now (for hikes that start on a road). Tap <b>Check All Regions</b> once to download the roads in your regions.</div>' : ''}
     <button class="btn primary big" data-act="trailCheck">🔄 Check All Regions for Trail Updates</button>
     <label class="toggle" style="margin:10px 0 2px"><input type="checkbox" id="autoTrails" ${data.settings.autoTrails !== false ? 'checked' : ''}> Load trails automatically wherever I zoom in</label>
-    <div class="small muted" style="margin-bottom:8px">Fetches trails and roads for the area on screen (zoomed in past about 1:50,000), so they can be clicked and snapped to anywhere. ${(SNAPBOX || []).length ? `${SNAPBOX.length} area${SNAPBOX.length === 1 ? '' : 's'} loaded this way on this device; they are checked with your regions.` : ''}</div>
+    <div class="small muted" style="margin-bottom:8px">Fetches trails and roads for the area on screen once you zoom in a little (zoom 11.5, a scale bar of about 1 mi), so every trail you see can be clicked and snapped to. Trails only show where they have been loaded this way or in a region (the base map's own trail lines are not drawn, so there are never two lines for one trail). ${(SNAPBOX || []).length ? `${SNAPBOX.length} area${SNAPBOX.length === 1 ? '' : 's'} loaded this way on this device; they are checked with your regions.` : ''}</div>
     <label class="f">Remind me to check</label><select id="trailEvery">${[[0, 'Never'], [30, 'Every month'], [90, 'Every 3 months'], [180, 'Every 6 months']].map(([v, l]) => `<option value="${v}" ${(data.settings.trailEvery ?? 30) === v ? 'selected' : ''}>${l}</option>`).join('')}</select>
     <h2 class="sec">Your Regions <span class="small muted">${list.length}</span></h2>
     ${list.map(r => `<div class="visit"><span>🗺️</span><div class="tx"><b>${esc(r.name)}</b><div class="small muted">${here.has(r.id) ? `${cnt(r).toLocaleString()} trails · downloaded ${when(r.at)}` : 'Not downloaded on this device'}</div></div>
@@ -3232,9 +3247,9 @@ function outdoorLayers() {
   const roadW = (lo, hi) => ['interpolate', ['exponential', 1.5], ['zoom'], 9, byCls(...lo), 16, byCls(...hi)];
   const outsideData = ['!', ['within', { type: 'Polygon', coordinates: [[[BBOX.w, BBOX.s], [BBOX.e, BBOX.s], [BBOX.e, BBOX.n], [BBOX.w, BBOX.n], [BBOX.w, BBOX.s]]] }]];
   // Inside the Teton download area your own trail data draws the trails (so a hidden trail really disappears); the base map's trails show only outside it
-  add({ id: 'o-path-case', type: 'line', 'source-layer': 'transportation', minzoom: 10.5, filter: ['all', cls('path'), outsideData], layout: { 'line-cap': 'round', 'line-join': 'round' }, paint: { 'line-color': '#ffffff', 'line-opacity': 0.7, 'line-width': ['interpolate', ['linear'], ['zoom'], 11, 1.6, 16, 4] } }, { 'line-color': '#11151a', 'line-opacity': 0.6 });
-  add({ id: 'o-path', type: 'line', 'source-layer': 'transportation', minzoom: 10.5, filter: ['all', cls('path'), outsideData], layout: { 'line-cap': 'butt', 'line-join': 'round' }, paint: { 'line-color': '#a0522d', 'line-width': ['interpolate', ['linear'], ['zoom'], 11, 0.9, 16, 2.4], 'line-dasharray': [2.2, 1.4] } }, { 'line-color': '#e0a070' });
-  add({ id: 'o-road-track', type: 'line', 'source-layer': 'transportation', minzoom: 11, filter: ['all', cls('track'), outsideData], paint: { 'line-color': '#b59b7a', 'line-width': 1.2, 'line-dasharray': [3, 2] } }, { 'line-color': '#7d6a52' });
+  add({ id: 'o-path-case', type: 'line', 'source-layer': 'transportation', minzoom: 10.5, filter: ['<', ['zoom'], 0], layout: { 'line-cap': 'round', 'line-join': 'round' }, paint: { 'line-color': '#ffffff', 'line-opacity': 0.7, 'line-width': ['interpolate', ['linear'], ['zoom'], 11, 1.6, 16, 4] } }, { 'line-color': '#11151a', 'line-opacity': 0.6 });
+  add({ id: 'o-path', type: 'line', 'source-layer': 'transportation', minzoom: 10.5, filter: ['<', ['zoom'], 0], layout: { 'line-cap': 'butt', 'line-join': 'round' }, paint: { 'line-color': '#a0522d', 'line-width': ['interpolate', ['linear'], ['zoom'], 11, 0.9, 16, 2.4], 'line-dasharray': [2.2, 1.4] } }, { 'line-color': '#e0a070' });
+  add({ id: 'o-road-track', type: 'line', 'source-layer': 'transportation', minzoom: 11, filter: ['<', ['zoom'], 0], paint: { 'line-color': '#b59b7a', 'line-width': 1.2, 'line-dasharray': [3, 2] } }, { 'line-color': '#7d6a52' });
   add({ id: 'o-road-case', type: 'line', 'source-layer': 'transportation', filter: cls('motorway', 'trunk', 'primary', 'secondary', 'tertiary', 'minor', 'service'), layout: { 'line-cap': 'round', 'line-join': 'round' }, paint: { 'line-color': '#d3cab9', 'line-width': roadW([2.4, 1.6, 0.8], [14, 11, 7]) } }, { 'line-color': '#11151a' });
   add({ id: 'o-road', type: 'line', 'source-layer': 'transportation', filter: cls('motorway', 'trunk', 'primary', 'secondary', 'tertiary', 'minor', 'service'), layout: { 'line-cap': 'round', 'line-join': 'round' }, paint: { 'line-color': ['match', ['get', 'class'], ['motorway', 'trunk', 'primary'], '#fdf4d8', '#ffffff'], 'line-width': roadW([1.4, 0.9, 0.3], [11, 8.5, 5]) } }, { 'line-color': ['match', ['get', 'class'], ['motorway', 'trunk', 'primary'], '#5a5346', '#3b4247'] });
   // Labels come in later than before, so a zoomed-out map stays clean
@@ -3661,10 +3676,13 @@ function updateSources() {
     // Hike status: planned and pending hikes show on the map, but only approved, taken hikes count in the heatmap
     const ts = t.planned ? (t.date ? 'planned' : 'potential') : t.approved === false ? 'pending' : 'done', isSel = (sel.type === 'track' || sel.type === 'hikeEdit' || sel.type === 'review') && sel.id === t.id;
     // trimmed parts are dropped from hikes; any left over (set aside, not measuring) are never drawn
+    const lm = isSel && ts === 'done' && isMeasured(t) ? lineMode(t) : null;   // V20.30: Completed Line / Actual GPS toggle
     t.segments.forEach((s, si) => {
       if (s.pts.length < 2 || (s.src === 'ignored' && !s.meas)) return;
       if (!isSel && !layerOn(ts === 'done' ? 'completed' : 'tracks')) return;
-      trackF.push({ type: 'Feature', properties: { tid: t.id, si, src: s.src, ts, sel: isSel }, geometry: { type: 'LineString', coordinates: s.pts.map(p => [p[0], p[1]]) } });
+      if (lm === 'trail' && s.src === 'ignored') return;            // completed trail only
+      if (lm === 'actual' && s.src === 'approved') return;          // actual GPS only, drawn as a full GPS line
+      trackF.push({ type: 'Feature', properties: { tid: t.id, si, src: lm === 'actual' && s.src === 'ignored' ? 'garmin' : s.src, ts, sel: isSel }, geometry: { type: 'LineString', coordinates: s.pts.map(p => [p[0], p[1]]) } });
       if (ts === 'done' && s.src !== 'ignored' && hm !== 'places') for (const p of resample(s.pts, 40)) heatF.push({ type: 'Feature', properties: { w: 1 }, geometry: { type: 'Point', coordinates: [p[0], p[1]] } });
     });
     if (isSel) { const l = trackLine(t); if (l.length > 1) ends.push(endPt(l[0], 'start'), endPt(l[l.length - 1], 'end')); }
@@ -4068,9 +4086,10 @@ function snapPoint(c) {
 // V20.13: one source of trails everywhere. The map is split into 0.1° × 0.1° tiles (about 8 × 11 km). A tile is "loaded"
 // when this device has fetched its trails and roads (IndexedDB 'snapBoxes', entries { k, s, w, n, e }) or it lies wholly
 // inside a region downloaded here with roads. Tiles load (1) for snapping, around the points you click, and (2) as you look
-// around zoomed in (settings.autoTrails, default on). Inside loaded tiles and regions the base map's own trail lines and
-// names are hidden, so each trail is drawn once, by the app, and can be clicked and snapped to.
+// around zoomed in (settings.autoTrails, default on). V20.30: the base map's own trail lines and names are never drawn, so each
+// trail is drawn once, by the app, and can be clicked and snapped to.
 let SNAPBOX = null, SNAP_BUSY = null, TILE_FAIL = {};
+const TILE_LOADING = new Set();   // V21: tiles being fetched right now (a second request for them waits instead of fetching twice)
 const TILE = 0.1, tKey = p => Math.floor(p[1] / TILE + 1e-9) + ',' + Math.floor(p[0] / TILE + 1e-9);
 const tBox = k => { const [a, b] = k.split(',').map(Number); return { k, s: +(a * TILE).toFixed(4), n: +((a + 1) * TILE).toFixed(4), w: +(b * TILE).toFixed(4), e: +((b + 1) * TILE).toFixed(4) }; };
 const boxIn = (t, r) => t.s >= r.s - 1e-6 && t.n <= r.n + 1e-6 && t.w >= r.w - 1e-6 && t.e <= r.e + 1e-6;
@@ -4090,27 +4109,39 @@ async function loadTiles(keys, opts) {
   opts = opts || {};
   if (!SNAPBOX) SNAPBOX = (await idbGet('snapBoxes')) || [];
   await regionsHere();
-  keys = [...new Set(keys)].filter(k => !tileLoaded(k) && !(TILE_FAIL[k] > Date.now()));
+  keys = [...new Set(keys)].filter(k => !tileLoaded(k) && !(TILE_FAIL[k] > Date.now()) && !TILE_LOADING.has(k));
   if (!keys.length || !navigator.onLine) return { trails: 0, roads: 0, tiles: 0 };
-  const have = new Map(((data.osm && data.osm.features) || []).map(f => [f.id, f]));
-  let nt = 0, nr = 0, done = 0;
-  for (const k of keys) {
-    const b = tBox(k);
-    if (!opts.quiet) toast(`${opts.msg || 'Loading trails and roads here…'}${keys.length > 1 ? ` ${done + 1} of ${keys.length}` : ''}`, 0);
-    let json;
-    try { json = await overpass(overpassQuery(b.s, b.w, b.n, b.e)); } catch (e) { TILE_FAIL[k] = Date.now() + 10 * 60e3; if (opts.throwErr) throw e; continue; }
-    for (const f of buildFeatures(json.elements)) {
-      const o = have.get(f.id);
-      if (!o) { if (f.kind === 'trail') { f.rg = 'auto'; nt++; } else if (f.kind === 'road') nr++; else f.rg = 'auto'; have.set(f.id, f); }
+  keys.forEach(k => TILE_LOADING.add(k));
+  const got = [], boxes = []; let done = 0, failed = 0, lastErr = null;
+  try {
+    for (const k of keys) {
+      const b = tBox(k);
+      if (!opts.quiet) toast(`${opts.msg || 'Loading trails and roads here…'}${keys.length > 1 ? ` ${done + failed + 1} of ${keys.length}` : ''}`, 0);
+      let json;
+      try { json = await overpass(overpassQuery(b.s, b.w, b.n, b.e)); }
+      catch (e) { TILE_FAIL[k] = Date.now() + 2 * 60e3; failed++; lastErr = e; if (opts.throwErr && !done) throw e; continue; }   // V21: 2 minutes (was 10)
+      const fs = buildFeatures(json.elements); got.push(...fs);
+      boxes.push({ k, s: b.s, w: b.w, n: b.n, e: b.e, at: Date.now(), v: 21, n: fs.length }); done++;
     }
-    SNAPBOX.push({ k, s: b.s, w: b.w, n: b.n, e: b.e, at: Date.now() }); done++;
+  } finally { keys.forEach(k => TILE_LOADING.delete(k)); }
+  if (failed) {
+    toast(`Could not load trails and roads for ${failed} area${failed === 1 ? '' : 's'} here (${lastErr ? lastErr.message : 'no answer'}). Trying again in 2 minutes; snapping fills in then.`, 7000);
+    clearTimeout(loadTiles.retry); loadTiles.retry = setTimeout(() => { autoLoadView(); if (editor) editor.legs.forEach((l, k) => { if (l && l.off && editor.wps[k + 1] && editor.wps[k + 1].snap) snapFetchLeg(k); }); }, 2 * 60e3 + 1000);
   }
-  if (!done) return { trails: 0, roads: 0, tiles: 0 };
+  if (!done) return { trails: 0, roads: 0, tiles: 0, failed };
+  // V21: merge into the trail data as it is NOW. Before, a load started from a copy taken when it began; two loads running at
+  // once (looking around + snapping) then overwrote each other, losing trails and roads in tiles already marked as loaded.
+  const have = new Map(((data.osm && data.osm.features) || []).map(f => [f.id, f]));
+  let nt = 0, nr = 0;
+  for (const f of got) if (!have.has(f.id)) { if (f.kind === 'trail') { f.rg = 'auto'; nt++; } else if (f.kind === 'road') nr++; else f.rg = 'auto'; have.set(f.id, f); }
+  SNAPBOX.push(...boxes);
   data.osm = { fetchedAt: (data.osm && data.osm.fetchedAt) || Date.now(), features: [...have.values()] };
   await idbPut('snapBoxes', SNAPBOX); await idbPut('osm', data.osm);
   indexFeatures(); updateSources(); applyCoverage();
   for (const t of data.tracks) if (!t.planned && t.approved !== false) matchTrack(t);
-  return { trails: nt, roads: nr, tiles: done };
+  // every snapped leg that had to be drawn straight is worked out again with the new trails and roads
+  if (editor) { editor.legs.forEach((l, k) => { if (l && l.off && editor.wps[k + 1] && editor.wps[k + 1].snap) computeLeg(k, true); }); redrawEditor(); renderSide(); }
+  return { trails: nt, roads: nr, tiles: done, failed };
 }
 async function ensureSnapData(pts) {
   if (!SNAPBOX) SNAPBOX = (await idbGet('snapBoxes')) || [];
@@ -4128,23 +4159,32 @@ async function ensureSnapData(pts) {
 }
 // Load the tiles in view when you are zoomed in (a few at a time, one request after another)
 let AUTO_T = null, AUTO_BUSY = false;
+const AUTO_ZOOM = 11.5, AUTO_MAX = 40;   // V21: from zoom 11.5 (was 12.5: trails show twice as far out); up to 40 tiles of 0.1°, nearest the centre first (was: skip if more than 9)
 function autoLoadView() {
   clearTimeout(AUTO_T);
   AUTO_T = setTimeout(async () => {
-    if (AUTO_BUSY || data.settings.autoTrails === false || !mapReady || map.getZoom() < 12.5 || !navigator.onLine || !FEATS.length) return;
+    if (AUTO_BUSY || data.settings.autoTrails === false || !mapReady || map.getZoom() < AUTO_ZOOM || !navigator.onLine || !FEATS.length) return;
     if (!SNAPBOX) SNAPBOX = (await idbGet('snapBoxes')) || [];
     await regionsHere();
-    const b = map.getBounds(), keys = [];
+    const b = map.getBounds(), c = map.getCenter(), keys = [];
     for (let y = Math.floor(b.getSouth() / TILE); y <= Math.floor(b.getNorth() / TILE); y++) for (let x = Math.floor(b.getWest() / TILE); x <= Math.floor(b.getEast() / TILE); x++) keys.push(y + ',' + x);
-    const need = keys.filter(k => !tileLoaded(k) && !(TILE_FAIL[k] > Date.now()));
-    if (!need.length || need.length > 9) return;
-    AUTO_BUSY = true;
+    const mid = k => { const [y, x] = k.split(',').map(Number); return Math.hypot((x + 0.5) * TILE - c.lng, ((y + 0.5) * TILE - c.lat) * 1.4); };
+    const need = keys.filter(k => !tileLoaded(k) && !(TILE_FAIL[k] > Date.now())).sort((p, q) => mid(p) - mid(q)).slice(0, AUTO_MAX);
+    if (!need.length) return;
+    AUTO_BUSY = true; const view0 = map.getBounds().toArray().join();
+    let trails = 0, tiles = 0;
     try {
-      const r = await loadTiles(need, { msg: 'Loading trails here…' });
-      if (r.tiles) toast(r.trails ? `Loaded ${r.trails} trail${r.trails === 1 ? '' : 's'} in this area.` : 'Loaded this area (no new trails).', 2500);
-      if (editor) { editor.legs.forEach((l, k) => { if (l && l.off && editor.wps[k + 1] && editor.wps[k + 1].snap) computeLeg(k, true); }); redrawEditor(); }
-    } finally { AUTO_BUSY = false; }
-  }, 1200);
+      for (let i = 0; i < need.length; i += 4) {          // a few at a time, so trails appear as they arrive
+        const r = await loadTiles(need.slice(i, i + 4), { msg: `Loading trails here… (${Math.min(i + 4, need.length)} of ${need.length})` });
+        trails += r.trails; tiles += r.tiles;
+        if (editor) { editor.legs.forEach((l, k) => { if (l && l.off && editor.wps[k + 1] && editor.wps[k + 1].snap) computeLeg(k, true); }); redrawEditor(); }
+      }
+      if (tiles) toast(trails ? `Loaded ${trails} trail${trails === 1 ? '' : 's'} in this area.` : 'Loaded this area (no new trails).', 2500);
+    } finally {
+      AUTO_BUSY = false;
+      if (map.getBounds().toArray().join() !== view0) autoLoadView();   // you moved while it loaded: catch up
+    }
+  }, 900);
 }
 // The areas where the app draws trails itself: hide the base map's trail lines and trail names there
 function coverRects() {
@@ -4202,19 +4242,35 @@ function coverFilter() {
   if (!COVER_POLY.poly.length) return true;
   return ['!', ['within', { type: 'MultiPolygon', coordinates: COVER_POLY.poly }]];
 }
+// V20.30: the base map's own trail and track lines (and their names) are never drawn. They are only a picture: they can't be
+// clicked or snapped to, and where they met our trail data (at the edge of a downloaded area, where MapLibre's "within" can't
+// hide a line that is only partly inside) they showed as a second line. Every trail on the map is now the app's own data, which
+// loads by itself wherever you look from zoom 11 (autoLoadView), so whatever you see can be clicked and snapped to.
+const NO_BASE_TRAILS = ['<', ['zoom'], 0];   // never true (a plain ['==', 1, 0] is rejected by MapLibre and breaks the whole map)
 function applyCoverage() {
   if (!map || !map.getStyle()) return;
-  const out = coverFilter(), cls = (...c) => ['match', ['get', 'class'], c, true, false];
+  const cls = (...c) => ['match', ['get', 'class'], c, true, false];
   const set = (id, f) => { if (map.getLayer(id)) try { map.setFilter(id, f); } catch (e) { console.warn('cover', id, e); } };
-  set('o-path-case', ['all', cls('path'), out]); set('o-path', ['all', cls('path'), out]); set('o-road-track', ['all', cls('track'), out]);
-  set('o-road-name', ['any', ['!', cls('path', 'track')], out]);
+  set('o-path-case', NO_BASE_TRAILS); set('o-path', NO_BASE_TRAILS); set('o-road-track', NO_BASE_TRAILS);
+  set('o-road-name', ['!', cls('path', 'track')]);
+}
+// V21: two points that are both on (or by) a trail or road but have no connection in the loaded data: the connection may run
+// through a neighbouring tile, so load the tiles around both points (once per leg) and try again.
+async function snapExpand(a, b) {
+  if (!nearestOnTrail(a[0], a[1], 250) || !nearestOnTrail(b[0], b[1], 250)) return false;
+  const y0 = Math.floor(Math.min(a[1], b[1]) / TILE) - 1, y1 = Math.floor(Math.max(a[1], b[1]) / TILE) + 1, x0 = Math.floor(Math.min(a[0], b[0]) / TILE) - 1, x1 = Math.floor(Math.max(a[0], b[0]) / TILE) + 1;
+  const need = []; for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) { const k = y + ',' + x; if (!tileLoaded(k) && !(TILE_FAIL[k] > Date.now())) need.push(k); }
+  if (!need.length || need.length > 16) return false;
+  const r = await loadTiles(need, { msg: 'Looking a little further for a trail or road that connects these points…' });
+  return r.tiles > 0;
 }
 function snapFetchLeg(i) {
   const e = editor; if (!e || !e.wps[i + 1] || !e.wps[i + 1].snap) return;
-  const a = e.wps[i].c, b = e.wps[i + 1].c;
-  if (SNAPBOX && REG_HERE && snapCovered(a) && snapCovered(b)) return;
-  const run = () => ensureSnapData([a, b]).then(got => {
+  const a = e.wps[i].c, b = e.wps[i + 1].c, wasOff = () => e.legs[i] && e.legs[i].off;
+  if (SNAPBOX && REG_HERE && snapCovered(a) && snapCovered(b) && !wasOff()) return;
+  const run = () => ensureSnapData([a, b]).then(async got => {
     if (editor !== e) return;
+    if (wasOff()) { try { got = (await snapExpand(a, b)) || got; } catch (err) { /* reported by loadTiles */ } if (editor !== e) return; }   // still straight after the first load: look one tile further
     if (!got) { if (e.legs[i] && e.legs[i].off && snapCovered(a) && snapCovered(b)) toast('No trail or road connection here, so this leg is drawn off-trail.', 2500); return; }
     e.legs.forEach((l, k) => { if (l && l.off && e.wps[k + 1] && e.wps[k + 1].snap) computeLeg(k, true); });
     redrawEditor(); renderSide();
@@ -4223,7 +4279,7 @@ function snapFetchLeg(i) {
 }
 function computeLeg(i, noFetch) {
   const a = editor.wps[i].c, b = editor.wps[i + 1].c, snap = editor.wps[i + 1].snap;
-  if (snap && !noFetch) snapFetchLeg(i);
+  if (snap && !noFetch) setTimeout(() => { if (editor && editor.wps[i + 1] && editor.wps[i + 1].c === b) snapFetchLeg(i); }, 0);   // V21: after this leg is worked out
   let path = snap ? routeBetween(a, b) : null;
   if (path && path.length > 1) {
     const st = path[0], en = path[path.length - 1];
@@ -5976,6 +6032,8 @@ function extPick(q, i) {
 // V20.28: Routes = every route and hike in one list: Potential, Planned, Completed (with its actual GPS line attached), Uploaded.
 // Search, filter by status / year / distance, sort by any column. Hover a row to see it on the map; click to open it.
 const RT_ST = ['potential', 'planned', 'completed', 'uploaded'];
+// V20.30: on a completed hike's page, the map shows either the completed trail line or the actual (recorded GPS) line
+const lineMode = t => (view.lineMode && view.lineMode.tid === t.id && view.lineMode.mode) || 'trail';
 function rtState() {
   const v = view.rt = view.rt || {};
   if (!v.st) v.st = []; if (!v.sort) v.sort = 'date'; if (!v.dir) v.dir = -1; if (!v.year) v.year = 'all'; if (!v.dist) v.dist = 'any'; if (v.q == null) v.q = '';
@@ -5994,10 +6052,6 @@ function rtItems() {
     const it = { key: 't' + t.id, kind: 'track', id: t.id, name: t.name || 'Hike', status: type, date: t.date || '', len: st.len || 0, gain: st.gain || 0,
       days: Math.max(1, (t.nights || 0) + 1), trip: t.trip || '', open: type === 'uploaded' ? { type: 'review', id: t.id, step: 'path' } : { type: 'track', id: t.id },
       sub: [t.planned ? '' : tripLabel(t), r ? 'from route ' + (r.name || '') : '', t.trip || ''].filter(Boolean).join(' · ') };   // status is shown already; Trip # and GPS/Manual for hikes
-    if (type === 'completed' && isMeasured(t)) {                // marked trail + the GPS recording that measures it
-      const tr = lineStats(t.segments.filter(sg => sg.src === 'approved' && sg.pts.length > 1).flatMap(sg => sg.pts));
-      it.act = { len: st.len || 0, gain: st.gain || 0 }; it.len = tr.len || it.len; it.gain = tr.gain || it.gain;
-    }
     out.push(it);
   }
   return out;
@@ -6027,9 +6081,7 @@ function rtRowHTML(i) {
     <i class="rt-dot" style="background:${c};color:${c}"></i>
     <div style="min-width:0"><div class="rt-name">${esc(i.name)}</div><div class="rt-sub">${gps}<span style="color:${c};font-weight:650">${HT.label}</span>${dateTxt ? ' · ' + esc(dateTxt) : ''}${days}${i.sub ? ' · ' + esc(i.sub) : ''}</div></div>
     <div class="rt-num">${fmtMi(i.len)}<small>mi</small></div><div class="rt-num">${fmtFt(i.gain)}<small>ft</small></div></div>`;
-  const act = i.act ? `<div class="rt-act" data-open='${esc(JSON.stringify(i.open))}' data-hl="act:${esc(i.id)}" title="Your recorded GPS line for this hike">
-    <span></span><span class="l">↳ <b>Actual</b> · recorded GPS</span><div class="rt-num">${fmtMi(i.act.len)}<small>mi</small></div><div class="rt-num">${fmtFt(i.act.gain)}<small>ft</small></div></div>` : '';
-  return row + act;
+  return row;
 }
 function rtGroupHTML(label, items) {
   const t = items.reduce((a, x) => { a.len += x.len; a.gain += x.gain; return a; }, { len: 0, gain: 0 });
@@ -6689,12 +6741,16 @@ function markLinksHTML(id, kind) {
 // Info like Google My Maps: facts about the place plus any fields and a description you add
 function infoOf(id) { return data.info[id] || { desc: '', fields: [] }; }
 function infoHTML(id, facts) {
-  const inf = infoOf(id);
+  const inf = infoOf(id), shown = facts.filter(f => f[1] !== '' && f[1] != null);
+  // V20.30: a Notes box sits below the table at full width (not squeezed into a row); with Notes there, an empty Description box is not shown too
+  const boxes = shown.filter(f => /^\s*<textarea/.test(String(f[1]))), rows = shown.filter(f => !boxes.includes(f));
+  const row = (k, v, a) => `<div class="kvr${a ? '' : ' na'}"><div class="k">${k}</div><div class="v">${v}</div>${a ? `<div>${a}</div>` : ''}</div>`;
   return `<h2 class="sec">Info</h2>
-    <div class="kv">${facts.filter(f => f[1] !== '' && f[1] != null).map(([k, v, copy]) => `<div class="k">${k}</div><div class="v">${v}</div><div>${copy ? `<button class="btn sm" data-act="copyText" data-t="${esc(copy)}" title="Copy">Copy</button>` : ''}</div>`).join('')}
-      ${inf.fields.map((f, i) => `<div class="k"><input data-infok="${i}" value="${esc(f.k)}" placeholder="Field"></div><div class="v"><input data-infov="${i}" value="${esc(f.v)}" placeholder="Value"></div><div><button class="x" data-act="infoDel" data-i="${i}" title="Remove field">×</button></div>`).join('')}</div>
+    <div class="kv">${rows.map(([k, v, copy]) => row(k, v, copy ? `<button class="btn sm" data-act="copyText" data-t="${esc(copy)}" title="Copy">Copy</button>` : '')).join('')}
+      ${inf.fields.map((f, i) => row(`<input data-infok="${i}" value="${esc(f.k)}" placeholder="Field">`, `<input data-infov="${i}" value="${esc(f.v)}" placeholder="Value">`, `<button class="x" data-act="infoDel" data-i="${i}" title="Remove field">×</button>`)).join('')}</div>
     <div class="row"><button class="btn sm" data-act="infoAdd">＋ Add a Field</button><span class="small muted">e.g. Water, Best Season, Permit, Parking</span></div>
-    <label class="f">Description</label><textarea id="infoDesc" rows="3" placeholder="Anything worth remembering about this place">${esc(inf.desc || '')}</textarea>`;
+    ${boxes.map(([k, v]) => `<div class="kv-note"><label class="f">${k}</label>${v.replace(/rows="2"/, 'rows="3"')}</div>`).join('')}
+    ${boxes.length && !inf.desc ? '' : `<label class="f">Description</label><textarea id="infoDesc" rows="3" placeholder="Anything worth remembering about this place">${esc(inf.desc || '')}</textarea>`}`;
 }
 const coordTxt = c => `${c[1].toFixed(5)}, ${c[0].toFixed(5)}`;
 function titleInputHTML(value, placeholder) { return `<input class="d-title edit" id="titleEdit" value="${esc(value || '')}" placeholder="${esc(placeholder)}" aria-label="Name (tap to edit)" title="Tap to rename" autocomplete="off">`; }
@@ -7115,7 +7171,10 @@ function pageTrack(d) {
       ${t.planned ? '' : '<button class="act" data-act="editHike"><span>✂️</span>Trim or Add</button>'}
       <button class="act" data-act="openReport"><span>📄</span>${t.planned ? 'Trip Plan' : 'Trip Report'}</button>
       <button class="act" data-act="gpxTrack"><span>⬇</span>Export GPX</button>
+      ${measured && !t.planned ? (lineMode(t) === 'actual' ? '<button class="act on" data-act="lineMode" title="The map shows your recorded GPS line. Tap to show the completed trail line."><span>📡</span>Actual GPS</button>' : '<button class="act" data-act="lineMode" title="The map shows the completed trail line. Tap to show your recorded GPS line."><span>🥾</span>Completed Line</button>') : ''}
     </div>
+    ${canAttach(t) ? (() => { const ups = data.tracks.filter(u => u.approved === false && !u.planned && u.id !== t.id);
+      return `<div class="row attachrow" style="margin:-4px 0 12px;gap:8px;flex-wrap:wrap"><button class="btn sm" data-act="attachGpx">📡 ${measured ? 'Replace the GPS Recording' : 'Attach a GPX Recording'}</button>${ups.length ? `<select id="attachPick" style="flex:1;min-width:150px"><option value="">or use an uploaded GPX…</option>${ups.map(u => `<option value="${u.id}">${esc(u.name)} · ${fmtDate(u.date)}</option>`).join('')}</select>` : ''}</div>`; })() : ''}
     ${planCardHTML(t)}
     ${sect('tplaces', t.planned ? 'Places on This Trip' : 'Places Credited', placeCount, placesHTML, true)}
     ${daysBody ? sect('tdays', byDays ? 'Days' : 'Segments', byDays ? `${breaks.length + 1} days` : segs.length, daysBody, false) : ''}
@@ -7743,6 +7802,8 @@ function onAction(act, el) {
   const t = (d.type === 'track' || d.type === 'hikeEdit' || d.type === 'review') ? findTrack(d.id) : null, r = d.type === 'route' ? findRoute(d.id) : null, p = d.type === 'pin' ? findPin(d.id) : null;
   switch (act) {
     case 'back': goBack(); break;
+    case 'attachGpx': if (t) { let fi = $('attachFile'); if (!fi) { fi = document.createElement('input'); fi.type = 'file'; fi.id = 'attachFile'; fi.accept = '.gpx,application/gpx+xml'; fi.hidden = true; document.body.appendChild(fi); fi.addEventListener('change', () => { const f = fi.files[0], tt = findTrack(fi.dataset.tid); fi.value = ''; if (f && tt) attachFromFile(tt, f).then(() => renderSide()); }); } fi.dataset.tid = t.id; fi.click(); } break;
+    case 'lineMode': if (t) { view.lineMode = { tid: t.id, mode: lineMode(t) === 'actual' ? 'trail' : 'actual' }; updateSources(); renderSide(); toast(view.lineMode.mode === 'actual' ? 'Showing your actual GPS line.' : 'Showing the completed trail line.', 1800); } break;
     case 'rtSt': { const v = rtState(), k = el.dataset.k; v.st = v.st.includes(k) ? v.st.filter(x => x !== k) : v.st.concat(k); renderSide(); break; }
     case 'rtSort': { const v = rtState(), k = el.dataset.k; if (v.sort === k) v.dir = -v.dir; else { v.sort = k; v.dir = k === 'name' ? 1 : -1; } renderSide(); break; }
     case 'rtClear': { const v = rtState(); v.st = []; v.year = 'all'; v.dist = 'any'; v.q = ''; v.searchOpen = false; renderSide(); break; }
@@ -8183,8 +8244,30 @@ $('side').addEventListener('change', e => {
   if (dv.type === 'print') { readPrintForm(); updatePrintFrame(); }
   if (id === 'planDate' && dv.type === 'track') { const tt = findTrack(dv.id); if (tt) { tt.date = e.target.value; if (tt.date) view.askDate = null; touch(); } }
   if (id === 'linkPick' && e.target.value && dv.type === 'track') linkUpload(findTrack(dv.id), findTrack(e.target.value));
+  if (id === 'attachPick' && e.target.value && dv.type === 'track') { const t = findTrack(dv.id), up = findTrack(e.target.value); if (t && up && attachRecording(t, up.segments.filter(sg => sg.src !== 'ignored'), up.name)) { trashPut('track', up, (up.name || 'Upload') + ' (attached to ' + (t.name || 'a hike') + ')'); touch(); renderSide(); } }
 });
 // Tie a planned trip to the GPX you recorded: the upload keeps its line and gets the plan's name, trip, notes and camps; the plan goes to Deleted Items
+// V21: attach a GPX recording to a hike that is already Completed (drawn by hand, or to swap its recording). The hike's own
+// line stays the completed trail (it decides which places are credited); the recording becomes its Actual GPS line, which
+// measures distance, climbing and time. Trim or Add → Back to Original undoes it.
+const canAttach = t => t && !t.planned && t.approved !== false && !t.segments.some(sg => sg.src === 'garmin');
+function attachRecording(t, segs, from) {
+  segs = (segs || []).filter(sg => sg.pts && sg.pts.length > 1);
+  if (!t || !segs.length) { toast('No recorded track found in that file.', 4000); return false; }
+  const replacing = isMeasured(t);
+  ensureOrig(t); hedPush(t);
+  const trail = t.segments.filter(sg => sg.src !== 'ignored' && sg.pts.length > 1).map(sg => Object.assign({}, sg, { src: 'approved' }));
+  t.segments = trail.concat(segs.map(sg => ({ src: 'ignored', meas: true, pts: sg.pts.map(q => q.slice()) })));
+  t.edited = true; t.measMig = true;
+  if (segs.some(sg => sg.pts.some(q => q[3] != null))) syncHikeTimes(t);
+  matchIfCounted(t); touch();
+  toast(`${replacing ? 'Replaced the GPS recording' : 'Attached the GPS recording'}${from ? ' from ' + from : ''}. Distance and climbing now come from it; your line still decides the places credited.`, 6500);
+  return true;
+}
+async function attachFromFile(t, f) {
+  try { const list = parseGPX(await f.text(), f.name); attachRecording(t, list.flatMap(x => x.segments), f.name); }
+  catch (e) { toast('Could not read that GPX: ' + e.message, 6000); }
+}
 function linkUpload(plan, up) {
   if (!plan || !up) return;
   up.name = plan.name || up.name; up.trip = up.trip || plan.trip; up.notes = [plan.notes, up.notes].filter(Boolean).join('\n'); up.camps = [...new Set([...(up.camps || []), ...(plan.camps || [])])]; up.nights = up.nights || plan.nights; up.planId = plan.id;
@@ -8997,7 +9080,7 @@ $('guestExit').addEventListener('click', () => { try { sessionStorage.removeItem
 // ---- Guest view: nothing can be changed, saved or synced; photos are not shown ----
 const GUEST_ACTS = new Set(['back', 'actF', 'chipNext', 'close', 'dashClose', 'dashHikes', 'dashPrint', 'exClearAll', 'exMore', 'exReset', 'exSortMenu', 'exSortPick', 'exStatus',
   'gapZoom', 'hxMore', 'lpShow', 'more', 'openHistory', 'openReport', 'openStats', 'preview', 'repShow', 'repShowAll', 'reportPrint', 'showKeys', 'sumTog', 'trailReport',
-  'yrMetric', 'yrPick', 'zoom', 'zoomHike', 'ideaTab', 'loadForecast', 'rtSt', 'rtSort', 'rtClear', 'rtSearch', 'rtMenu', 'rtSortPick', 'rtDirPick', 'rtYearPick', 'rtDistPick', 'rtDone', 'noSyncSnooze']);
+  'yrMetric', 'yrPick', 'zoom', 'zoomHike', 'ideaTab', 'loadForecast', 'rtSt', 'rtSort', 'rtClear', 'lineMode', 'rtSearch', 'rtMenu', 'rtSortPick', 'rtDirPick', 'rtYearPick', 'rtDistPick', 'rtDone', 'noSyncSnooze']);
 const GUEST_MENU = new Set(['stats', 'help', 'history', 'changes', 'logout']);
 let guestToastAt = 0;
 function guestNo() {
@@ -9665,7 +9748,7 @@ function initMap() {
     setTimeout(() => { autoFetchRegions().catch(e => console.warn('regions', e)); }, 4000);
     try { if (data.settings.terrain) set3D(true); } catch (e) { console.warn(e); }
     try { updateSources(); } catch (e) { console.error(e); }
-    (async () => { SNAPBOX = SNAPBOX || (await idbGet('snapBoxes')) || []; await regionsHere(); applyCoverage(); autoLoadView(); })().catch(e => console.warn('coverage', e));   // V20.13
+    (async () => { SNAPBOX = SNAPBOX || (await idbGet('snapBoxes')) || []; if (SNAPBOX.some(b => b.v !== 21)) { SNAPBOX = SNAPBOX.filter(b => b.v === 21); await idbPut('snapBoxes', SNAPBOX); } await regionsHere(); applyCoverage(); autoLoadView(); })().catch(e => console.warn('coverage', e));   // V20.13
   };
   map.on('style.load', startOverlays);
   map.on('moveend', () => { if (mapReady) autoLoadView(); });
