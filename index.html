@@ -967,7 +967,7 @@ a.srow[data-open]:hover{background:var(--hover)}
 <script>
 'use strict';
 // ================= Config =================
-const APP_VERSION = 'V23.3';
+const APP_VERSION = 'V23.4';
 // Rough outline of the Teton Range (Teton Pass to Conant Pass, Jackson Hole side and Teton Valley side). Editable from the Layers panel.
 // Borders you can restyle (Layers -> Borders). Add an entry here to make another outline styleable.
 const BORDERS = [
@@ -1091,6 +1091,10 @@ const BASES = {
 };
 const isVectorBase = k => !!(BASES[k] && BASES[k].vector);
 const VERSIONS = [
+  { v: 'V23.4', notes: [
+    'Edit a trip\'s line after it\'s made: on any hike or trip page tap the pencil (top right) or ⋯ → Edit the Line. Planned and Potential trips open in the route editor; completed hikes open Trim or Add.',
+    'In the route editor you can now press anywhere on the line, even the middle, and drag: a new point goes there and the route is worked out again around it. Tapping the map still adds to the end; tap a point to delete it or route from it. Saving takes you back to the trip, which follows the new line.',
+  ] },
   { v: 'V23.3', notes: [
     'The loading pill has an × to stop loading (after Are you sure). Trails that already arrived stay; loading picks up again the next time you move the map. A stopped region download changes nothing. The pill now sits just above the toolbar, clear of messages at the top.',
     'Area pages: Load All Trails in This Area loads every trail piece that touches the area you drew (asks first for very big areas; stop it any time with the ×). The button shows ✓ once it\'s all loaded.',
@@ -4505,6 +4509,7 @@ function pageShared() {
 // ================= Route / hike editor =================
 function startEditor(kind, opts) {
   setTimeout(applyBuildFade, 0);   // V21.1
+  wireLineDrag();   // V23.4
   if (guestNo()) return;
   stopHed(true);
   stopEditor(true);
@@ -5176,7 +5181,8 @@ async function saveEditor() {
       const days = routeDays(r), nt = { id: uid(), name: r.name === 'New route' ? 'New trip' : r.name, date: e.planDate || '', trip: '', notes: e.planNotes || '', planned: true, approved: true, camps: [], nights: Math.max(0, days.length - 1), routeId: r.id, segments: days.map(pts => ({ src: 'manual', pts })) };
       data.tracks.push(nt); stopEditor(); touch({ noRender: true }); openDetail({ type: 'track', id: nt.id }, true); toast(nt.date ? `Saved as a Planned trip for ${fmtDate(nt.date)}.` : 'Saved as a Potential trip. Give it a date to make it Planned.', 6000); return;
     }
-    stopEditor(); touch({ noRender: true }); openDetail({ type: 'route', id: r.id }, true);
+    const back = e.returnTrack && findTrack(e.returnTrack);
+    stopEditor(); touch({ noRender: true }); if (back) { openDetail({ type: 'track', id: back.id }, true); toast('Trip line updated.', 2500); } else openDetail({ type: 'route', id: r.id }, true);
     toast('Route saved.');
   } else {
     const pts = joinLegs(legs);
@@ -6530,7 +6536,7 @@ function renderSideInner() {
 }
 const backBtn = () => `<button class="back" data-act="back">‹ Back</button>`;
 // V20.29: Back on the left and Save on the right, pinned to the top while you scroll
-const saveBar = (act, more) => `<div class="d-topbar">${backBtn()}<span class="d-tbr">${more ? `<button class="icobtn" data-act="shareTrail" title="Share" aria-label="Share"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V3M7 8l5-5 5 5"/><path d="M5 12v7a2 2 0 002 2h10a2 2 0 002-2v-7"/></svg></button><button class="icobtn" data-act="moreMenu" title="More" aria-label="More" aria-haspopup="menu"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg></button>` : ''}<button class="btn sm primary save" data-act="${act}">Save</button></span>${more && view.more ? moreMenuHTML() : ''}</div>`;
+const saveBar = (act, more) => `<div class="d-topbar">${backBtn()}<span class="d-tbr">${more ? `<button class="icobtn" data-act="editLine" title="Edit the line" aria-label="Edit the line"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 013 3L7 19l-4 1 1-4z"/></svg></button><button class="icobtn" data-act="shareTrail" title="Share" aria-label="Share"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V3M7 8l5-5 5 5"/><path d="M5 12v7a2 2 0 002 2h10a2 2 0 002-2v-7"/></svg></button><button class="icobtn" data-act="moreMenu" title="More" aria-label="More" aria-haspopup="menu"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg></button>` : ''}<button class="btn sm primary save" data-act="${act}">Save</button></span>${more && view.more ? moreMenuHTML() : ''}</div>`;
 // V23.1: the ⋯ menu on hike and route pages (replaces the row of action buttons)
 document.addEventListener('pointerdown', e => { if (view.more && !e.target.closest('.morepop,[data-act=moreMenu]')) { view.more = false; const m = document.querySelector('.morepop'); if (m) m.remove(); } }, true);
 function moreMenuHTML() {
@@ -6539,7 +6545,7 @@ function moreMenuHTML() {
   if (d.type === 'track') {
     const t = findTrack(d.id); if (!t) return '';
     const hasGps = isMeasured(t);
-    h = (t.planned ? '' : it('editHike', '✂️', 'Trim or Add'))
+    h = (t.planned ? it('editLine', '✏️', 'Edit the Line') : it('editHike', '✂️', 'Edit the Line (Trim or Add)'))
       + it('openReport', '📄', t.planned ? 'Trip Plan' : 'Trip Report')
       + it('gpxTrack', '⬇', 'Export GPX')
       + (hasGps && !t.planned ? (lineMode(t) === 'actual' ? it('lineMode', '🥾', 'Show the Completed Line') : it('lineMode', '📡', 'Show the Actual GPS Line')) : '')
@@ -8006,7 +8012,7 @@ function pageEditor() {
     after: 'The first point is where the recorded line ends. Click along where you went after that.',
     split: 'The first point is where the watch stopped. Click along where you actually went after that.',
     approve: 'Click along the trails you actually hiked. This blue Completed Trail decides which places count; your GPS line still measures distance and climbing.'
-  }[e.mode] || 'Click along where you went.') : 'Click the map to add points. Drag points to adjust. Click a point to remove it.';
+  }[e.mode] || 'Click along where you went.') : 'Click the map to add points. Drag a point, or drag anywhere on the line (even the middle), to reshape it. Click a point to delete it or route from it.';
   return `${backBtn()}
     <div class="d-title">${title}</div><div class="d-sub">${help}</div>
     ${e.kind !== 'extend' ? `<label class="f">Name</label><input id="edName" value="${esc(e.name)}">` : ''}
@@ -8149,6 +8155,62 @@ function moveCamp(i, ll) {
     if (w.onRoute || true) { e.wps.splice(i, 1); e.legs.splice(i - 1, 2, merged); (e.camps || []).splice(i, 1); }
     placeCampAt(ll, { name, quiet: true, keepDays: true });
   } else { moveWaypoint(i, ll); }
+}
+// V23.4: change the middle of a route: press on the line and drag. A new point is put on the line where you pressed
+// (the rest of the route stays as it is) and the two legs next to it are worked out again where you let go.
+// Tap a point for Delete Point / Route From Here as before.
+function insertShapePoint(near) {
+  const e = editor, L = e.legs[near.li]; if (!L) return -1;
+  const A = { off: L.off, pts: L.pts.slice(0, near.j + 1).concat([near.P]) }, B = { off: L.off, pts: [near.P].concat(L.pts.slice(near.j + 1)) };
+  const at = near.li + 1, wp = { c: near.P, brk: false, snap: e.snap !== false, onRoute: true };
+  e.redo = []; e.wps.splice(at, 0, wp); e.legs.splice(near.li, 1, A, B);
+  if (e.camps) e.camps.splice(at, 0, '');
+  return at;
+}
+function wireLineDrag() {
+  if (wireLineDrag.done || !map) return; wireLineDrag.done = true;
+  const start = ev => {
+    const e = editor; if (!e || e.campPick || e.markPick || (e.legs || []).filter(Boolean).length < 1) return;
+    const ll = [ev.lngLat.lng, ev.lngLat.lat], near = nearestOnRoute(ll); if (!near) return;
+    const pp = map.project(near.P); if (Math.hypot(pp.x - ev.point.x, pp.y - ev.point.y) > 22) return;
+    for (const w of e.wps) { const q = map.project(w.c); if (Math.hypot(q.x - ev.point.x, q.y - ev.point.y) < 16) return; }   // on a point: the point handles it
+    if (ev.originalEvent && ev.originalEvent.touches && ev.originalEvent.touches.length > 1) return;
+    ev.preventDefault();   // no map panning for this press
+    const x0 = ev.point.x, y0 = ev.point.y; let i = -1, moved = false;
+    const move = mv => {
+      const p = mv.point || map.project(mv.lngLat);
+      if (!moved && Math.hypot(p.x - x0, p.y - y0) < 6) return;
+      if (!moved) { moved = true; i = insertShapePoint(near); if (i < 0) return; redrawEditor(); }
+      const c = [mv.lngLat.lng, mv.lngLat.lat]; e.wps[i].c = c; if (e.markers[i]) e.markers[i].setLngLat(c);
+      const prev = e.wps[i - 1].c, next = e.wps[i + 1] && e.wps[i + 1].c;   // a quick straight preview while dragging
+      map.getSource('edit').setData(fc([...e.legs.map((l, k) => k === i - 1 || k === i ? null : l && { type: 'Feature', properties: { color: e.color || '#1e6fe0' }, geometry: { type: 'LineString', coordinates: l.pts.map(q => [q[0], q[1]]) } }).filter(Boolean),
+        { type: 'Feature', properties: { color: e.color || '#1e6fe0', off: true }, geometry: { type: 'LineString', coordinates: [prev, c].concat(next ? [next] : []) } }]));
+    };
+    const end = up => {
+      map.off('mousemove', move); map.off('touchmove', move); map.off('mouseup', end); map.off('touchend', end); map.off('touchcancel', end);
+      if (!moved || i < 0) return;
+      e.skipClick = true; setTimeout(() => { if (editor) editor.skipClick = false; }, 400);
+      const c = up && up.lngLat ? [up.lngLat.lng, up.lngLat.lat] : e.wps[i].c;
+      moveWaypoint(i, c);
+    };
+    map.on('mousemove', move); map.on('touchmove', move); map.on('mouseup', end); map.on('touchend', end); map.on('touchcancel', end);
+  };
+  map.on('mousedown', start); map.on('touchstart', start);
+}
+// V23.4: edit the line of a hike or trip from its page (the pencil at the top, or ⋯ → Edit the Line)
+function editLine(t) {
+  if (!t) return;
+  if (!t.planned) { onAction('editHike'); return; }
+  let r = t.routeId && findRoute(t.routeId);
+  if (!r) {   // a trip without a route (shared or old): make one from its days so it can be edited like any route
+    const segs = t.segments.filter(sg => sg.pts.length > 1); if (!segs.length) return toast('This trip has no line to edit yet.', 3000);
+    const wps = [{ c: segs[0].pts[0].slice(0, 2), brk: false, snap: false }], legs = [];
+    segs.forEach((sg, k) => { legs.push({ off: false, pts: sg.pts.map(p => p.slice()) }); wps.push({ c: sg.pts[sg.pts.length - 1].slice(0, 2), brk: k < segs.length - 1, snap: false }); });
+    r = { id: uid(), created: today(), name: t.name || 'Trip', color: ROUTE_DEF, notes: '', wps, legs, dayNames: (t.dayNames || []).slice() };
+    data.routes.push(r); t.routeId = r.id;
+  }
+  startEditor('route', { route: r }); editor.returnTrack = t.id;
+  toast('Drag the line anywhere to reshape it (even the middle). Tap a point to delete it or route from it. Tap the map to add to the end.', 7000);
 }
 function pageIdeas() {
   const tab = view.ideaTab || 'sooner', list = data.ideas[tab];
@@ -8743,6 +8805,7 @@ function onAction(act, el) {
       dl.line.forEach((q, k) => { if (k) d += dist(dl.line[k - 1][1], dl.line[k - 1][0], q[1], q[0]); if (d >= ed[i] - 1 && d <= ed[i + 1] + 1) part.push(q); });
       if (part.length > 1) { if (TRAILVIEW) { const b = bboxOf(part); map.fitBounds([[b[0], b[1]], [b[2], b[3]]], { padding: 28, maxZoom: 15, duration: 800 }); } else { fitTo(part); if (window.matchMedia('(max-width:800px)').matches) setCollapsed(true); } } break; }
     case 'newTrip': newTrip(); break;
+    case 'editLine': if (t) editLine(t); else if (r) onAction('editRoute'); break;
     case 'areaTrails': { const a = findArea(d.id); if (a) loadAreaTrails(a); break; }
     case 'moreMenu': view.more = !view.more; renderSide(); break;
     case 'startMaps': { const ln = t ? statSegs(t).flatMap(sg => sg.pts) : r ? routeLine(r) : []; if (ln.length) window.open(`https://www.google.com/maps/search/?api=1&query=${ln[0][1].toFixed(5)},${ln[0][0].toFixed(5)}`, '_blank', 'noopener'); break; }
@@ -10664,6 +10727,7 @@ function initMap() {
     }
     if (hed) { hedMapClick(ll); return; }
     if (editor && editor.markPick) { markPickAt(e.point); return; }
+    if (editor && editor.skipClick) { editor.skipClick = false; return; }
     if (editor) { if (editor.campPick) campPicked(ll); else { if (editor.awaitDay) { editor.awaitDay = false; setEdSnap(true); } addPoint(ll); } return; }   // V22: after a campsite, just click on for the next day
     const box = [[e.point.x - 7, e.point.y - 7], [e.point.x + 7, e.point.y + 7]];
     if (mode === 'split') {
