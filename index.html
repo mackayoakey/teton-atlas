@@ -14,7 +14,8 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Teton Atlas">
-<script>/* V20.28: log in. Owner PIN keeps this browser logged in for 7 days; guest PIN = read-only, no photos, until the tab/app is closed */try{var _a=JSON.parse(localStorage.getItem('teton-auth-v1')||'null'),_g=sessionStorage.getItem('teton-guest-v1');document.documentElement.classList.add(_a&&_a.until>Date.now()?'authed':_g?'guest':'locked')}catch(e){document.documentElement.classList.add('locked')}</script>
+<script>/* V20.28: log in. Owner PIN keeps this browser logged in for 7 days; guest PIN = read-only, no photos, until the tab/app is closed.
+ V23: a shared link (#trail=… one trail, ?share=… the whole atlas) opens read only without a PIN and never touches this browser's own data */try{var _cl=document.documentElement.classList,_tv=/^#trail=/.test(location.hash),_sh=/[?&]share=[\w-]+/.test(location.search);if(_tv||_sh){_cl.add('guest','shared');if(_tv)_cl.add('trailview')}else{var _a=JSON.parse(localStorage.getItem('teton-auth-v1')||'null'),_g=sessionStorage.getItem('teton-guest-v1');_cl.add(_a&&_a.until>Date.now()?'authed':_g?'guest':'locked')}}catch(e){document.documentElement.classList.add('locked')}</script>
 <script>try{var _th=localStorage.getItem('teton-theme')||'auto';document.documentElement.setAttribute('data-theme',_th==='auto'?(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'):_th)}catch(e){}</script>
 <link rel="stylesheet" href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css">
 <script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
@@ -196,9 +197,9 @@ html.guest #guestBar{display:flex;align-items:center;justify-content:center;gap:
 #guestBar button{border:0;background:#aef07f;color:#151515;border-radius:999px;padding:4px 10px;font-weight:700;font-size:12px}
 html.guest .menu-i:not([data-menu=stats]):not([data-menu=help]):not([data-menu=history]):not([data-menu=changes]):not([data-menu=logout]),html.guest #menu .segbtn,html.guest #menu .mlegacy,html.guest #menu .mh{display:none!important}
 html.guest #attachPick,html.guest .photos,html.guest .ph,html.guest .ph-add,html.guest img[data-ph]{display:none!important}
-html.guest #toolbar [data-mode],html.guest [data-act="newRoute"],html.guest [data-act="planTrip"],html.guest [data-act="gpx"],html.guest [data-act="drawHike"],html.guest .acttop,html.guest #bottomImport{display:none!important}
+html.guest #toolbar [data-mode],html.guest [data-act="newRoute"],html.guest [data-act="newTrip"],html.guest .rt-up .btn,html.guest .rt-mv,html.guest [data-act="planTrip"],html.guest [data-act="gpx"],html.guest [data-act="drawHike"],html.guest .acttop,html.guest #bottomImport{display:none!important}
 /* V20.28: Routes (all routes and hikes in one sortable, filterable list) */
-.rt-new{display:flex;gap:8px;margin:14px 0 10px}.rt-new .btn{flex:1;padding:11px}
+#loadpill{position:fixed;z-index:40;top:calc(env(safe-area-inset-top,0px) + 14px);left:50%;transform:translateX(-50%);display:grid;grid-template-columns:auto auto;align-items:center;gap:2px 10px;padding:7px 13px 8px;border-radius:999px;background:rgba(17,19,21,.86);color:#fff;font-size:12.5px;font-weight:650;box-shadow:0 4px 14px rgba(0,0,0,.25);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);pointer-events:none;white-space:nowrap;max-width:calc(100vw - 32px)}#loadpill[hidden]{display:none}#loadpill .lp-p{font-variant-numeric:tabular-nums;font-weight:750;opacity:.85}#loadpill i{grid-column:1/-1;height:3px;border-radius:3px;background:rgba(255,255,255,.18);overflow:hidden}#loadpill u{display:block;height:100%;background:#7cc4ff;border-radius:3px;transition:width .3s}#loadpill.ok i{display:none}#loadpill.ok{grid-template-columns:auto}@media (max-width:800px){#loadpill{top:auto;bottom:calc(var(--sab,0px) + 142px)}body:not(.collapsed) #loadpill{display:none}html.trailview #loadpill{display:none}html.trailview #topbar{display:none!important}html.trailview #map{top:0;bottom:auto;height:42vh;height:42dvh}html.trailview #side>*:not(#sideBody){display:none!important}html.trailview .mapbtn{top:calc(var(--sat) + 10px)}html.trailview #side{padding-top:0!important;top:calc(42vh - 14px);top:calc(42dvh - 14px);z-index:5;border-radius:16px 16px 0 0;box-shadow:0 -6px 20px rgba(0,0,0,.18)}html.trailview #sideBody{padding-top:14px}}html.trailview .tabs,html.trailview .search,html.trailview #toolbar,html.trailview #menuBtn,html.trailview #markersBtn,html.trailview #guestBar,html.trailview #brandPct,html.trailview #collapseBtn{display:none!important}html.shared #guestBar{font-size:12px}.shv .stats{margin-bottom:14px}.shv-k{font-size:12px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.04em;margin:2px 0 2px}.shv-btns{display:flex;gap:8px;margin:0 0 16px;flex-wrap:wrap}.shv-btns .btn{flex:1;min-width:130px;padding:11px 10px;display:flex;align-items:center;justify-content:center;gap:6px;text-decoration:none;white-space:nowrap;font-size:14px}.shv-pl{display:flex;flex-direction:column}.shv-pl button{display:flex;gap:10px;align-items:center;text-align:left;border:0;border-bottom:1px solid var(--line);background:none;color:var(--ink);padding:9px 2px;font:inherit;cursor:pointer}.shv-pl small{color:var(--muted);margin-left:auto;font-size:12px}.shv-foot{font-size:12px;color:var(--muted);margin:18px 0 6px;text-align:center}.linkbox{display:flex;gap:6px;margin-top:12px}.linkbox input{flex:1;min-width:0;font-size:12.5px}.acts{flex-wrap:wrap}.act{min-width:64px}@media (max-width:420px){.acts{gap:6px}.act{font-size:11.5px;padding:8px 2px}}.rt-new{display:flex;gap:8px;margin:14px 0 10px}.rt-new .btn{flex:1;padding:11px}.rt-up{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:0 0 10px;padding:9px 11px;border-radius:12px;background:#ea580c14;border:1px solid #ea580c40;font-size:13px}.rt-up b{color:#c2410c}.rt-up span{flex:1;min-width:150px}.rt-row .rt-mv{display:none}.rt-drag .rt-row{grid-template-columns:12px minmax(0,1fr) 72px 64px}@media (hover:none){.rt-drag .rt-row{grid-template-columns:12px minmax(0,1fr) 62px 56px 52px}.rt-row .rt-mv{display:flex;gap:2px}.rt-mv button{border:1px solid var(--line);background:var(--soft);border-radius:8px;width:24px;height:28px;font-size:12px;color:var(--ink);padding:0}}.rt-drag[draggable=true]{cursor:grab}.rt-drag.dragover{box-shadow:0 -2px 0 var(--accent,#1e6fe0)}.rt-drag.dragging{opacity:.4}.rt-sw{display:flex;align-items:center;gap:8px;margin:12px 2px 4px;font-size:13px;font-weight:600}.rt-sw span{flex:1}.choose{display:flex;flex-direction:column;gap:8px;margin-top:14px}.choose button{display:flex;gap:12px;align-items:center;text-align:left;padding:12px 14px;border:1px solid var(--line);border-radius:14px;background:var(--soft);color:var(--ink);cursor:pointer;font:inherit}.choose button:hover{border-color:var(--ink)}.choose .ci{font-size:24px;line-height:1}.choose b{display:block;font-size:14.5px}.choose small{display:block;color:var(--muted);font-size:12.5px;margin-top:2px}.pg-h{display:flex;align-items:baseline;justify-content:space-between;gap:8px}.pg-h .btn{flex:none}.days{border:1px solid var(--line);border-radius:14px;overflow:hidden;margin:0 0 16px}.days-h{display:flex;justify-content:space-between;align-items:baseline;padding:10px 12px;background:var(--soft);font-weight:800;font-size:14px}.days-h small{font-weight:600;color:var(--muted);font-size:12px}.day{display:grid;grid-template-columns:6px minmax(0,1fr);gap:10px;padding:10px 12px;border-top:1px solid var(--line);cursor:pointer}.day:hover{background:var(--soft)}.day>i{border-radius:4px}.day .dn{display:flex;justify-content:space-between;gap:8px;font-weight:750;font-size:14px}.day .dn small{font-weight:600;color:var(--muted);font-size:12px;white-space:nowrap}.day .dg{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px 8px;margin-top:6px}.day .dg div{font-size:15px;font-weight:750;font-variant-numeric:tabular-nums;white-space:nowrap}.day .dg small{font-size:11px;font-weight:600;color:var(--muted);margin-left:1px}.day .dg span{display:block;font-size:10.5px;font-weight:650;color:var(--muted);text-transform:uppercase;letter-spacing:.03em}.day .dx{font-size:12px;color:var(--muted);margin-top:5px}.day.camp{display:block;padding:6px 12px 6px 28px;cursor:default;font-size:12.5px;color:var(--muted);background:transparent}.day.camp a{color:inherit;font-weight:650}@media (max-width:420px){.day .dg{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .rt-bar{position:relative;display:flex;align-items:center;gap:6px;margin:2px 0 6px}
 .rt-count{flex:1;min-width:0;font-size:12px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .rt-ib{display:inline-flex;align-items:center;gap:5px;height:30px;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:999px;padding:0 11px;font-size:12.5px;font-weight:650;white-space:nowrap}
@@ -925,8 +926,8 @@ a.srow[data-open]:hover{background:var(--hover)}
   </div>
   <nav class="tabs">
     <button data-tab="explore" class="on"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"><path d="M3 20l6-12 4 7 3-4 5 9z"/></svg>Explore</button>
-    <button data-tab="routes"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="6" cy="18" r="2.3"/><circle cx="18" cy="6" r="2.3"/><path d="M8.3 18H15a3 3 0 000-6H9a3 3 0 010-6h6.7"/></svg>Routes</button>
-    <button data-tab="activity"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h4l3-8 4 16 3-8h4"/></svg>Activity<span class="tabdot" id="pendDot" hidden></span></button>
+    <button data-tab="routes"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="6" cy="18" r="2.3"/><circle cx="18" cy="6" r="2.3"/><path d="M8.3 18H15a3 3 0 000-6H9a3 3 0 010-6h6.7"/></svg>Trips</button>
+    <button data-tab="activity"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>Progress<span class="tabdot" id="pendDot" hidden></span></button>
   </nav>
   <div id="sideBody"></div>
 </aside>
@@ -947,7 +948,7 @@ a.srow[data-open]:hover{background:var(--hover)}
 <div id="printFrame" hidden><div class="pf-box"><span class="pf-tag" id="pfTag"></span></div></div>
 
 <div id="toolbar">
-  <button data-mode="route" title="Build a route"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="6" cy="18" r="2.5"/><circle cx="18" cy="6" r="2.5"/><path d="M8.5 18H15a3 3 0 000-6H9a3 3 0 010-6h6.5"/></svg><span>Route</span></button>
+  <button data-mode="route" title="Plan a trip: draw the route on the map"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="6" cy="18" r="2.5"/><circle cx="18" cy="6" r="2.5"/><path d="M8.5 18H15a3 3 0 000-6H9a3 3 0 010-6h6.5"/></svg><span>Plan</span></button>
   <button data-mode="track" title="Log a hike by drawing it"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 20l4-1 11-11-3-3L5 16z"/><path d="M14 6l3 3"/></svg><span>Draw Hike</span></button>
   <button data-mode="pin" title="Drop a pin"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 21s-7-6.5-7-12a7 7 0 0114 0c0 5.5-7 12-7 12z"/><circle cx="12" cy="9" r="2.5"/></svg><span>Pin</span></button>
   <button data-mode="area" title="Draw an area: save it, or clean up what is inside it"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M5 7l7-4 7 5-2 10-10 2z"/><circle cx="5" cy="7" r="1.6" fill="currentColor"/><circle cx="12" cy="3" r="1.6" fill="currentColor"/><circle cx="19" cy="8" r="1.6" fill="currentColor"/><circle cx="17" cy="18" r="1.6" fill="currentColor"/><circle cx="7" cy="20" r="1.6" fill="currentColor"/></svg><span>Area</span></button>
@@ -966,7 +967,7 @@ a.srow[data-open]:hover{background:var(--hover)}
 <script>
 'use strict';
 // ================= Config =================
-const APP_VERSION = 'V22';
+const APP_VERSION = 'V23';
 // Rough outline of the Teton Range (Teton Pass to Conant Pass, Jackson Hole side and Teton Valley side). Editable from the Layers panel.
 // Borders you can restyle (Layers -> Borders). Add an entry here to make another outline styleable.
 const BORDERS = [
@@ -1022,6 +1023,8 @@ const OFF_LEVELS = { low: { label: 'Low', zooms: [10, 11] }, medium: { label: 'M
 const OFF_TILE_KB = 25; // rough average for one terrain tile, shown as an estimate only
 const OFF_MAX_TILES = 4000;
 const GUEST = document.documentElement.classList.contains('guest');   // V20.28: guest view (read only, no photos)
+const SHARED = document.documentElement.classList.contains('shared'), TRAILVIEW = document.documentElement.classList.contains('trailview');   // V23: opened from a share link
+const SHARE_ID = (/[?&]share=([\w-]+)/.exec(location.search) || [])[1] || '';
 const LS_KEY = 'teton-atlas-v1'; // shared with V1/V2 so unsaved data carries forward
 const IDB_NAME = 'teton-atlas';
 const FONT = ['Noto Sans Bold'];
@@ -1088,6 +1091,17 @@ const BASES = {
 };
 const isVectorBase = k => !!(BASES[k] && BASES[k].vector);
 const VERSIONS = [
+  { v: 'V23', notes: [
+    'Tabs renamed: Routes is now Trips (every route and hike in one list) and Activity is now Progress (this year so far, the Tetons by type, recent hikes, places seen but not done yet, then all your stats).',
+    'One ＋ New Trip button with a chooser: Plan a Trip, Log a Hike You Did, or Import a GPX. The bottom bar\'s Route button is now Plan. Uploads waiting for review sit on top of Trips with Review and Complete All.',
+    'Trips: new Sort → My order (Planned by date, then your Potential trips in your own order: drag on a computer, ↑ ↓ on a phone). Tetons Hikes Only moved into the Filter popover.',
+    'Hike pages: Day by Day card for multi-day hikes (miles, gain, loss, time, moving time and start/finish from GPS clock times, high point), like AllTrails. Tap a day to zoom to it. Days come from your camps or, for a GPS recording, from the date changes. The elevation chart shows day bands only for real days.',
+    'When a watch stopped early (GPS under 80% of the completed trail line), distance and climbing come from the completed trail line, so the days and totals add up.',
+    'Share a trail: Share on any hike or route page makes a link with the trail inside it. The person who opens it sees only that trail (map, miles, days, elevation, places), read only, no PIN, nothing to download, with Start in Google Maps and Share This Trail.',
+    'Share My Atlas (menu): a read-only link to your whole atlas without photos, kept in a secret GitHub Gist that updates when you sync. Stop Sharing turns the link off. The GitHub token needs Gists: Read and write.',
+    'Loading trails is now a small pill with a thin progress bar (hidden on a phone while the panel is open).',
+    'Menu → Sync Between Devices, Set Up Sync and the sync Fix banner open Settings → Sync with Connection details open and in view.',
+  ] },
   { v: 'V22', notes: [
     'Click a point while drawing for a menu: Route From Here (your next clicks go right after that point, until Done), Make Campsite Here / Remove Campsite, and Delete Point.',
     'Point | Campsite switch in the bottom bar. In Campsite mode a click puts the campsite on the closest spot of your route (that day splits in two; the route itself does not change). Past the end of the route, the end becomes the campsite; then just click on to start the next day.',
@@ -1101,7 +1115,7 @@ const VERSIONS = [
   { v: 'V21.2', notes: [
     'Missing trails fixed at the cause: when the public trail server was overloaded it answered "OK" with few or no trails (and a note that it ran out of time). The app took that as the whole answer, so an area could end up marked as loaded with trails missing, and a trail update check could even remove trails. Those answers are now treated as failures and tried again, an update check never removes a large share of a region\'s trails at once, and areas loaded before this fix load again once, so missing trails come back.',
     'Trails you load anywhere load everywhere: the list of areas with loaded trails syncs, and another device loads them first thing when it opens (and whenever a sync brings more).',
-    'Loading shows an accurate percentage of the whole job, with a bar and a count (e.g. 42% ▰▰▰▰▱▱▱▱▱▱ (5 of 12)).',
+    'Loading shows an accurate percentage of the whole job.',
   ] },
   { v: 'V21.1', notes: [
     'While you build or edit something (a route, a hike, an area, the outline, Trim or Add), your completed trails and hike lines turn into a faint see-through blue and every trail shows in its own trail look underneath, so you can see the trail you are drawing on. The hike you are editing stays solid. Everything returns to normal when you finish or cancel.',
@@ -1243,7 +1257,7 @@ const VERSIONS = [
     'Markers shelf (new button beside Layers): filter by kind, original or mine, status, peak height and name; choose Clean or Classic marker looks and size.',
     'Nicer markers. Pins can be a pin, circle or square, in three sizes, any color, with the name shown on the map. Original markers and your pins are labeled as such.'] },
   { name: 'Teton Atlas V15', date: '2026-11-16', notes: [
-    'Activity tab has an Import GPX button (and you can drop .gpx files onto the page). Bad or waypoint-only files give a clear message.',
+    'Trips tab: ＋ New Trip → Import a GPX (and you can drop .gpx files onto the page). Bad or waypoint-only files give a clear message.',
     'Every hike detail is editable: name, date, type, start and end time, rating, trip, people, conditions, notes.',
     'Trim or add to a hike: cut off the start, the end or a middle part (kept aside in gray, restorable), or keep only a stretch. Undo and Back to original included.',
     'Add to a hike: draw a section before the start, after the end, or between two markers. You must draw it, and a preview shows exactly which trails, peaks and lakes it will count.',
@@ -1906,10 +1920,11 @@ async function fetchRegions(list, opts) {
   const tiles = list.flatMap(r => regionTiles(r).map(t => ({ r, t }))), byId = new Map(), byReg = new Map(list.map(r => [r.id, new Set()]));
   for (let k = 0; k < tiles.length; k++) {
     const { r, t } = tiles[k];
-    toast(`${opts.check ? 'Checking' : 'Downloading'} trail data… ${k + 1} of ${tiles.length}${list.length > 1 ? ` (${r.name})` : ''}`, 0);
-    const json = await overpass(overpassQuery(t[0], t[1], t[2], t[3]));
+    if (!opts.quiet) loadPill(`${opts.check ? 'Checking' : 'Downloading'} ${list.length > 1 ? r.name : 'trails'}`, { done: k, total: tiles.length });
+    let json; try { json = await overpass(overpassQuery(t[0], t[1], t[2], t[3])); } catch (e) { if (!opts.quiet) loadPillDone(); throw e; }
     for (const el of json.elements) { const id = el.type + '/' + el.id; byId.set(id, el); byReg.get(r.id).add(id); }
   }
+  if (!opts.quiet) loadPillDone();
   const fresh = buildFeatures([...byId.values()]), freshIds = new Set(fresh.map(f => f.id));
   const old = new Map(((data.osm && data.osm.features) || []).map(f => [f.id, f]));
   const rep = { at: Date.now(), regions: [...new Set(list.map(r => r.name))], byRegion: {}, added: [], changed: 0, gone: 0, goneKept: 0, first: !!opts.first };
@@ -4048,7 +4063,7 @@ async function fillElevation(pts) {
 
 // ================= Elevation chart (AllTrails style) =================
 let chartSeq = 0;
-function chartHTML(prof, breaks, colors) {
+function chartHTML(prof, breaks, opts) {
   if (!prof || prof.length < 2) return `<div class="empty small">No elevation data${navigator.onLine ? '' : ' (offline)'}.</div>`;
   const id = 'ch' + (++chartSeq), W = 1000, H = 160, total = prof[prof.length - 1].d || 1;
   let min = Infinity, max = -Infinity; for (const p of prof) { if (p.e < min) min = p.e; if (p.e > max) max = p.e; }
@@ -4060,10 +4075,10 @@ function chartHTML(prof, breaks, colors) {
   const area = path + `L${W} ${H}L0 ${H}Z`;
   const grid = [0, H / 2, H].map(y => `<line x1="0" x2="${W}" y1="${y}" y2="${y}" stroke="#e3e3df" vector-effect="non-scaling-stroke" ${y === H / 2 ? 'stroke-dasharray="6 6"' : ''}/>`).join('');
   // V22: multi-day: each day is a band in its map colour, labelled Day 1, Day 2…, with a ⛺ line where the day ends
-  const bs = (breaks || []).filter(b => b > 0 && b < total).sort((a, b) => a - b), edges = [0, ...bs, total];
-  const bands = bs.length ? edges.slice(0, -1).map((a, k) => `<rect x="${X(a).toFixed(1)}" y="0" width="${(X(edges[k + 1]) - X(a)).toFixed(1)}" height="${H}" fill="${DAY_COLORS[k % DAY_COLORS.length]}" fill-opacity="0.16"/>`).join('') : '';
-  const brk = bs.map(b => `<line x1="${X(b)}" x2="${X(b)}" y1="0" y2="${H}" stroke="#e65100" stroke-width="1.6" vector-effect="non-scaling-stroke"/>`).join('');
-  const dayLbl = bs.length ? `<div class="chdays">${edges.slice(0, -1).map((a, k) => `<span style="left:${(X(a) / W * 100).toFixed(2)}%;width:${((X(edges[k + 1]) - X(a)) / W * 100).toFixed(2)}%"><b style="background:${DAY_COLORS[k % DAY_COLORS.length]}">Day ${k + 1}</b></span>`).join('')}${bs.map(b => `<i style="left:${(X(b) / W * 100).toFixed(2)}%">⛺</i>`).join('')}</div>` : '';
+  const bs = (breaks || []).filter(b => b > 0 && b < total).sort((a, b) => a - b), edges = [0, ...bs, total], isDays = !!(opts && opts.days);   // V23: day bands only where the breaks are days
+  const bands = isDays && bs.length ? edges.slice(0, -1).map((a, k) => `<rect x="${X(a).toFixed(1)}" y="0" width="${(X(edges[k + 1]) - X(a)).toFixed(1)}" height="${H}" fill="${DAY_COLORS[k % DAY_COLORS.length]}" fill-opacity="0.16"/>`).join('') : '';
+  const brk = bs.map(b => `<line x1="${X(b)}" x2="${X(b)}" y1="0" y2="${H}" stroke="${isDays ? '#e65100' : '#9a9a94'}" stroke-width="${isDays ? 1.6 : 1.2}" ${isDays ? '' : 'stroke-dasharray="4 4"'} vector-effect="non-scaling-stroke"/>`).join('');
+  const dayLbl = isDays && bs.length ? `<div class="chdays">${edges.slice(0, -1).map((a, k) => `<span style="left:${(X(a) / W * 100).toFixed(2)}%;width:${((X(edges[k + 1]) - X(a)) / W * 100).toFixed(2)}%"><b style="background:${DAY_COLORS[k % DAY_COLORS.length]}">Day ${k + 1}</b></span>`).join('')}${bs.map(b => `<i style="left:${(X(b) / W * 100).toFixed(2)}%">⛺</i>`).join('')}</div>` : '';
   const ticks = [0, 0.25, 0.5, 0.75, 1].map(t => `<span>${(total * t / M_PER_MI).toFixed(1)} mi</span>`).join('');
   setTimeout(() => wireChart(id, pts, total, W), 0);
   return `<div class="chart" id="${id}">
@@ -4104,6 +4119,182 @@ function segHTML(name, color, s) {
   if (!s) return `<div class="seg"><i style="background:${color}"></i><div><div class="n">${esc(name)}</div></div></div>`;   // no elevation data yet
   return `<div class="seg"><i style="background:${color}"></i><div><div class="n">${esc(name)}</div><div class="m">
     <span>${ICON.dist} ${fmtMi(s.len)} mi</span><span>${ICON.up} ${fmtFt(s.gain)} ft</span><span>${ICON.down} ${fmtFt(s.loss)} ft</span><span>${ICON.clock} ${s.time} hr</span></div></div></div>`;
+}
+
+// V23: per-day breakdown for a hike, like AllTrails: miles, gain, loss, time on the trail, moving time, start/finish and high point per day.
+// Days end at the camps you marked (dayCuts); otherwise, for a GPS recording, wherever the calendar date changes (in the hike's time zone).
+function cutsToBreaks(line, cuts) {
+  const cum = [0]; for (let i = 1; i < line.length; i++) cum[i] = cum[i - 1] + dist(line[i - 1][1], line[i - 1][0], line[i][1], line[i][0]);
+  return cuts.map(c => { let bi = 0, bd = Infinity; line.forEach((q, i) => { const dd = dist(c[1], c[0], q[1], q[0]); if (dd < bd) { bd = dd; bi = i; } }); return cum[bi]; }).sort((a, b) => a - b);
+}
+function timeDayBreaks(line) {
+  if (line.length < 2 || line.filter(q => q[3] != null).length < line.length * 0.6) return [];
+  const out = []; let d = 0, day = null;
+  for (let i = 0; i < line.length; i++) {
+    if (i) d += dist(line[i - 1][1], line[i - 1][0], line[i][1], line[i][0]);
+    if (line[i][3] == null) continue;
+    const k = localDate(line[i][3] * 1000);
+    if (day && k !== day) out.push(d);
+    day = k;
+  }
+  return out;
+}
+function hikeDays(t, line, prof, breaks, timed) {
+  if (line.length < 2) return null;
+  const total = lineLen(line), edges = [0, ...breaks.filter(b => b > 0 && b < total), total];
+  if (edges.length < 3) return null;
+  const cum = [0]; for (let i = 1; i < line.length; i++) cum[i] = cum[i - 1] + dist(line[i - 1][1], line[i - 1][0], line[i][1], line[i][0]);
+  const days = [];
+  for (let k = 0; k < edges.length - 1; k++) {
+    const a = edges[k], b = edges[k + 1], c = prof.length > 1 ? climb(prof, a, b) : { gain: 0, loss: 0 };
+    let hi = -Infinity; for (const p of prof) if (p.d >= a && p.d <= b && p.e > hi) hi = p.e;
+    let t0 = null, t1 = null, mov = 0, prev = null;
+    for (let i = 0; i < line.length; i++) {
+      if (cum[i] < a - 1 || cum[i] > b + 1) continue;
+      const q = line[i]; if (!timed || q[3] == null) continue;
+      if (t0 == null) t0 = q[3]; t1 = q[3];
+      if (prev) { const dt = q[3] - prev.t, dd = cum[i] - prev.d; if (dt > 0 && dt < 600 && dd / dt > 0.25) mov += dt; }   // moving: faster than ~0.6 mph and no long gap
+      prev = { t: q[3], d: cum[i] };
+    }
+    const hasT = t0 != null && t1 > t0;
+    days.push({ len: b - a, gain: c.gain, loss: c.loss, hi: isFinite(hi) ? hi : null, est: estTime(b - a, c.gain),
+      start: hasT ? t0 * 1000 : null, end: hasT ? t1 * 1000 : null, mov: hasT && mov > 60 ? mov * 1000 : null,
+      date: hasT ? localDate(t0 * 1000) : (t.date ? localDate(Date.parse(t.date + 'T12:00:00Z') + k * 864e5) : '') });
+  }
+  return { breaks: edges.slice(1, -1), days };
+}
+function daysCardHTML(t, info) {
+  const n = info.days.length, tot = info.days.reduce((a, x) => { a.len += x.len; a.gain += x.gain; return a; }, { len: 0, gain: 0 });
+  const cell = (v, u, l) => `<div>${v}${u ? `<small>${u}</small>` : ''}<span>${l}</span></div>`;
+  let h = `<div class="days" id="daysCard"><div class="days-h"><span>Day by Day</span><small>${n} days · ${n - 1} night${n > 2 ? 's' : ''} · avg ${fmtMi(tot.len / n)} mi / day</small></div>${info.onTrail ? '<div class="small muted" style="padding:6px 12px 0">Measured on the completed trail line (your GPS recording stops before the last camp).</div>' : ''}`;
+  info.days.forEach((x, i) => {
+    const col = DAY_COLORS[i % DAY_COLORS.length], name = (t.dayNames || [])[i] || 'Day ' + (i + 1);
+    const when = x.date ? fmtDate(x.date) : '';
+    const time = x.start ? fmtDur(x.end - x.start) : '~' + x.est + 'h';
+    const extra = [x.start ? `${fmtClock(x.start)} → ${fmtClock(x.end)}` : '', x.mov ? `${fmtDur(x.mov)} moving` : '', x.hi != null ? `high point ${fmtFt(x.hi)} ft` : ''].filter(Boolean).join(' · ');
+    h += `<div class="day" data-act="dayFocus" data-i="${i}"><i style="background:${col}"></i><div><div class="dn"><span>${esc(name)}</span><small>${esc(when)}</small></div>
+      <div class="dg">${cell(fmtMi(x.len), 'mi', 'Distance')}${cell(fmtFt(x.gain), 'ft', 'Gain')}${cell(fmtFt(x.loss), 'ft', 'Loss')}${cell(time, '', x.start ? 'Time' : 'Est. time')}</div>
+      ${extra ? `<div class="dx">${esc(extra)}</div>` : ''}</div></div>`;
+    if (i < n - 1) { const camp = findPin((t.camps || [])[i]); h += `<div class="day camp">⛺ Night ${i + 1}${camp && !/^night \d+$/i.test(pinName(camp)) ? ` · <a href="#" data-open='${esc(JSON.stringify({ type: 'pin', id: camp.id }))}'>${esc(pinName(camp))}</a>` : ''}</div>`; }
+  });
+  return h + '</div>';
+}
+
+// ================= V23: share one trail as a link =================
+// The trail itself travels inside the link (after #, so it never reaches a server): simplified line with elevations, days and camps,
+// and the names of the places on it. The person who opens it sees that trail only, read only, with nothing to download, and can pass it on.
+function dpSimplify(pts, tolM) {
+  if (pts.length < 3) return pts.slice();
+  const kx = Math.cos(pts[0][1] * Math.PI / 180) * 111320, ky = 110540, keep = new Uint8Array(pts.length); keep[0] = keep[pts.length - 1] = 1;
+  const st = [[0, pts.length - 1]];
+  while (st.length) {
+    const [a, b] = st.pop(); let md = 0, mi = -1;
+    const ax = pts[a][0] * kx, ay = pts[a][1] * ky, bx = pts[b][0] * kx, by = pts[b][1] * ky, dx = bx - ax, dy = by - ay, L = dx * dx + dy * dy || 1;
+    for (let i = a + 1; i < b; i++) { const px = pts[i][0] * kx, py = pts[i][1] * ky; let u = ((px - ax) * dx + (py - ay) * dy) / L; u = Math.max(0, Math.min(1, u)); const d = Math.hypot(px - ax - u * dx, py - ay - u * dy); if (d > md) { md = d; mi = i; } }
+    if (md > tolM && mi > 0) { keep[mi] = 1; st.push([a, mi], [mi, b]); }
+  }
+  return pts.filter((_, i) => keep[i]);
+}
+const encPts = pts => { const o = []; let x = 0, y = 0, e = 0; for (const q of pts) { const X = Math.round(q[0] * 1e5), Y = Math.round(q[1] * 1e5), E = q[2] == null ? 0 : Math.round(q[2]); o.push(X - x, Y - y, E - e); x = X; y = Y; e = E; } return o; };
+const decPts = a => { const o = []; let x = 0, y = 0, e = 0; for (let i = 0; i + 2 < a.length; i += 3) { x += a[i]; y += a[i + 1]; e += a[i + 2]; o.push([x / 1e5, y / 1e5, e]); } return o; };
+const b64u = bytes => { let s = ''; for (let i = 0; i < bytes.length; i += 0x8000) s += String.fromCharCode.apply(null, bytes.subarray(i, i + 0x8000)); return btoa(s).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''); };
+const unb64u = str => { const s = atob(str.replace(/-/g, '+').replace(/_/g, '/')); const b = new Uint8Array(s.length); for (let i = 0; i < s.length; i++) b[i] = s.charCodeAt(i); return b; };
+async function packTrail(obj) {
+  const raw = new TextEncoder().encode(JSON.stringify(obj));
+  if (typeof CompressionStream === 'undefined') return 'j' + b64u(raw);
+  const buf = await new Response(new Blob([raw]).stream().pipeThrough(new CompressionStream('deflate-raw'))).arrayBuffer();
+  return 'z' + b64u(new Uint8Array(buf));
+}
+async function unpackTrail(str) {
+  const bytes = unb64u(str.slice(1));
+  if (str[0] === 'j') return JSON.parse(new TextDecoder().decode(bytes));
+  const buf = await new Response(new Blob([bytes]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).arrayBuffer();
+  return JSON.parse(new TextDecoder().decode(buf));
+}
+// What goes in the link for a hike or a route
+function trailShareObj(kind, id) {
+  const o = { v: 1 };
+  if (kind === 'route') {
+    const r = findRoute(id); if (!r) return null;
+    const line = routeLine(r); o.n = r.name || 'Route'; o.ty = 'potential'; o.s = [encPts(dpSimplify(line, 4))];
+    o.dc = (r.wps || []).filter((w, i) => w.brk && i > 0 && i < r.wps.length - 1).map(w => [+w.c[0].toFixed(5), +w.c[1].toFixed(5)]);
+    o.dn = r.dayNames || undefined;
+  } else {
+    const t = findTrack(id); if (!t) return null;
+    const ty = hikeType(t), segs = t.segments.filter(s => s.src !== 'ignored' && s.pts.length > 1);
+    o.n = t.name || 'Hike'; o.d = t.date || ''; o.ty = ty === 'uploaded' ? 'completed' : ty; o.ni = t.nights || 0; o.dn = t.dayNames || undefined;
+    o.s = segs.map(sg => encPts(dpSimplify(sg.pts, 4)));
+    if (t.dayCuts && t.dayCuts.length) o.dc = t.dayCuts.map(c => [+c[0].toFixed(5), +c[1].toFixed(5)]);
+    o.cp = (t.camps || []).map(findPin).filter(Boolean).map(p => [+p.lon.toFixed(5), +p.lat.toFixed(5), pinName(p)]);
+    const ids = t.planned ? (() => { const smp = trackSamples(t); return smp.length > 1 ? [...new Set(matchHits(smp).map(h => WAY2GROUP[h.id] || h.id))] : []; })()
+      : [...new Set(Object.entries(data.visits).filter(([, l]) => l.some(v => v.trackId === t.id)).map(([fid]) => WAY2GROUP[fid] || fid))];
+    o.pl = ids.map(pid => { const g = GROUPS[pid], f = FEAT[pid]; if (!g && !f) return null; const k = g ? 'trail' : f.kind, nm = g ? g.name : nameOf(f); if (!nm) return null;
+      const c = g ? g.ways[0].coords[Math.floor(g.ways[0].coords.length / 2)] : (f.coord || (f.coords && f.coords[Math.floor(f.coords.length / 2)]) || (f.polys && f.polys[0][0]));
+      return c ? [nm, k, +c[0].toFixed(5), +c[1].toFixed(5), f && f.ele ? Math.round(f.ele) : 0] : null; }).filter(Boolean).slice(0, 60);
+  }
+  return o;
+}
+async function trailShareURL(kind, id) {
+  const o = trailShareObj(kind, id); if (!o) return null;
+  return location.origin + location.pathname + '#trail=' + await packTrail(o);
+}
+async function shareLink(url, title, text) {
+  if (navigator.share && matchMedia('(hover:none)').matches) { try { await navigator.share({ title, text, url }); return; } catch (e) { if (e && e.name === 'AbortError') return; } }
+  let copied = false; try { await navigator.clipboard.writeText(url); copied = true; } catch (e) { /* not allowed: show the link to copy by hand */ }
+  const d = $('dlg'); d.hidden = false;
+  d.innerHTML = `<div class="dlg-card" role="dialog" aria-modal="true"><div class="dlg-t">${esc(title)}</div><div class="dlg-b">${copied ? 'Link copied. Paste it in a text or email.' : 'Copy this link and send it.'} ${esc(text || '')}</div>
+    <div class="linkbox"><input id="shareUrl" readonly value="${esc(url)}"><button class="btn" id="shareCopy">Copy</button></div>
+    <div class="dlg-a"><button class="btn primary" id="shareOk">Done</button></div></div>`;
+  const inp = $('shareUrl'); setTimeout(() => { inp.focus(); inp.select(); }, 30);
+  $('shareCopy').onclick = async () => { try { await navigator.clipboard.writeText(url); toast('Link copied.', 1800); } catch (e) { inp.select(); document.execCommand && document.execCommand('copy'); toast('Link copied.', 1800); } };
+  $('shareOk').onclick = () => { d.hidden = true; d.innerHTML = ''; };
+  d.onclick = e => { if (e.target === d) { d.hidden = true; d.innerHTML = ''; } };
+}
+async function shareTrail(kind, id) {
+  const url = await trailShareURL(kind, id); if (!url) return;
+  const nm = (kind === 'route' ? (findRoute(id) || {}).name : (findTrack(id) || {}).name) || 'Trail';
+  shareLink(url, 'Share ' + nm, 'They see this trail only (map, miles, days and elevation), and can pass it on. Nothing else in your atlas is in the link.');
+}
+// The person who opens the link: one track, nothing downloaded, nothing saved
+let SHARED_TRAIL = null;
+async function sharedTrailLoad() {
+  let o = null;
+  try { o = await unpackTrail(decodeURIComponent(location.hash.slice(7))); } catch (e) { console.warn('share', e); }
+  data = normalize({});
+  data.settings.autoTrails = false; data.settings.collapsed = false;
+  if (!o || !o.s || !o.s.length) { SHARED_TRAIL = { bad: true }; return; }
+  const planned = o.ty === 'planned' || o.ty === 'potential';
+  const t = { id: 'shared', name: o.n || 'Trail', date: o.d || '', planned, approved: true, nights: o.ni || Math.max(0, (o.dc || []).length), dayNames: o.dn || [], camps: [], segments: [] };
+  const segs = o.s.map(decPts).filter(p => p.length > 1);
+  if (planned && o.dc && o.dc.length && segs.length === 1) {   // a route: split into days at the camps so each day gets its colour
+    const line = segs[0], cuts = o.dc.map(c => { let bi = 0, bd = Infinity; line.forEach((q, i) => { const d = dist(c[1], c[0], q[1], q[0]); if (d < bd) { bd = d; bi = i; } }); return bi; }).sort((a, b) => a - b);
+    let a = 0; for (const c of cuts) { if (c > a) { t.segments.push({ src: 'manual', pts: line.slice(a, c + 1) }); a = c; } } t.segments.push({ src: 'manual', pts: line.slice(a) });
+  } else t.segments = segs.map(p => ({ src: planned ? 'manual' : 'approved', pts: p }));
+  if (!planned && o.dc && o.dc.length) t.dayCuts = o.dc;
+  for (const c of o.cp || []) { const p = { id: 'cp' + t.camps.length, type: 'camp', name: c[2] || 'Camp', lon: c[0], lat: c[1], status: planned ? 'planned' : 'been', icon: '⛺' }; data.pins.push(p); t.camps.push(p.id); }
+  data.tracks.push(t);
+  SHARED_TRAIL = { t, places: o.pl || [], ty: o.ty };
+}
+function pageShared() {
+  const S = SHARED_TRAIL;
+  if (!S || S.bad) return `<div class="empty" style="margin-top:30px">This trail link is incomplete or damaged. Ask for the link again (it has to be copied whole).</div>`;
+  const t = S.t, segs = t.segments, line = joinLegs(segs.map(s => ({ pts: s.pts }))), prof = line.length > 1 ? profileSync(line) : [];
+  const len = lineLen(line), c = prof.length > 1 ? climb(prof) : { gain: 0, loss: 0, max: 0 };
+  let breaks = []; if (t.planned) { let acc = 0; segs.forEach((sg, i) => { acc += lineLen(sg.pts); if (i < segs.length - 1) breaks.push(acc); }); } else if (t.dayCuts) breaks = cutsToBreaks(line, t.dayCuts);
+  const info = hikeDays(t, line, prof, breaks, false); if (info) info.prof = prof;
+  view.dayLine = info ? { tid: t.id, line, breaks: info.breaks } : null;
+  const HT = HIKE_TYPES[S.ty] || HIKE_TYPES.completed, start = line[0];
+  const what = t.planned ? (t.date ? 'Planned trip' : 'Trip idea') : 'Completed hike';
+  const nDays = info ? info.days.length : 1;
+  return `<div class="shv">
+    <div class="shv-k" style="color:${HT.color}">${what}${t.date ? ' · ' + esc(fmtDate(t.date)) : ''}${nDays > 1 ? ` · ${nDays} days` : ''}</div>
+    <h2 style="margin:2px 0 12px;font-size:22px;line-height:1.2">${esc(t.name)}</h2>
+    <div class="stats">${statHTML(fmtMi(len), 'mi', 'Length')}${statHTML(fmtFt(c.gain), 'ft', 'Elev. gain')}${statHTML(c.max ? fmtFt(c.max) : '—', 'ft', 'High point')}</div>
+    <div class="shv-btns"><a class="btn primary" href="https://www.google.com/maps/search/?api=1&query=${start[1].toFixed(5)},${start[0].toFixed(5)}" target="_blank" rel="noopener">📍 Start in Google Maps</a><button class="btn" data-act="shareAgain">↗ Share This Trail</button></div>
+    ${info ? daysCardHTML(t, info) : ''}
+    ${prof.length > 1 ? chartHTML(prof, info ? info.breaks : [], { days: !!info }) : ''}
+    ${S.places.length ? `<h2 class="sec">On This Trail <span class="small muted">${S.places.length}</span></h2><div class="shv-pl">${S.places.map((p, i) => `<button data-act="shPlace" data-i="${i}"><span>${kindInfo(p[1]).icon}</span><span>${esc(p[0])}</span><small>${p[4] ? fmtFt(p[4]) + ' ft' : kindInfo(p[1]).label}</small></button>`).join('')}</div>` : ''}
+    <div class="shv-foot">Shared from Teton Atlas · read only</div></div>`;
 }
 
 // ================= Route / hike editor =================
@@ -4173,8 +4364,129 @@ let SNAPBOX = null, SNAP_BUSY = null, TILE_FAIL = {};
 const TILE_LOADING = new Set();
 // V21.2: "Loading trails here… 42% ▰▰▰▰▱▱▱▱▱▱ (5 of 12)": the share of the whole job's areas that are done
 function loadMsg(msg, job) {
-  const pct = job.total ? Math.round(job.done / job.total * 100) : 0, bars = Math.round(pct / 10);
-  return `${msg} ${pct}% ${'▰'.repeat(bars)}${'▱'.repeat(10 - bars)}${job.total > 1 ? ` (${Math.min(job.done + 1, job.total)} of ${job.total})` : ''}`;
+  const pct = job.total ? Math.round(job.done / job.total * 100) : 0;
+  return `${msg} ${pct}%`;
+}
+// V23: loading is a small pill with a thin progress bar (was a big toast with a text bar and a count)
+function loadPill(msg, job) {
+  let el = $('loadpill');
+  if (!el) { el = document.createElement('div'); el.id = 'loadpill'; el.setAttribute('role', 'status'); el.innerHTML = '<span class="lp-t"></span><b class="lp-p"></b><i><u></u></i>'; document.body.appendChild(el); }
+  clearTimeout(loadPill.tm);
+  const pct = job && job.total ? Math.round(job.done / job.total * 100) : 0;
+  el.hidden = false; el.classList.remove('ok');
+  el.querySelector('.lp-t').textContent = msg; el.querySelector('.lp-p').textContent = pct + '%'; el.querySelector('u').style.width = Math.max(4, pct) + '%';
+}
+// ================= V23: share the whole atlas, read only =================
+// A secret GitHub Gist (only people with the link can find it) holds a copy of the atlas without photos. The link opens the app
+// straight into guest view with that copy; the visitor's own data (if they use the app) is never read, changed or synced.
+// Every sync from a device that can write gists refreshes the copy (at most every 2 minutes). Stop Sharing deletes the gist.
+const SHARE_FILE = 'teton-atlas-share.json';
+function shareSnapshot() {
+  const d = JSON.parse(JSON.stringify(syncPayload().data));
+  for (const t of d.tracks || []) delete t.orig;
+  delete d.trash; delete d.rangePrev; delete d.savedMaps;
+  for (const p of d.pins || []) { delete p.photos; delete p.photo; }
+  for (const t of d.tracks || []) { delete t.photos; }
+  if (d.settings) delete d.settings.shareGist;
+  return { app: 'teton-atlas', kind: 'share', at: Date.now(), data: d };
+}
+const shareURL = id => location.origin + location.pathname + '?share=' + id;
+function gistErr(status) {
+  if (status === 403 || status === 404) return 'Your GitHub token can\'t make gists yet. On GitHub: Settings → Developer settings → Fine-grained tokens → your Teton Atlas token → Edit → Account permissions → Gists: Read and write → Update. The token itself stays the same.';
+  if (status === 401) return 'GitHub rejected the token. Paste a working token in Settings → Sync first.';
+  return 'GitHub answered ' + status + '. Try again in a minute.';
+}
+async function sharePublish() {
+  const body = JSON.stringify({ files: { [SHARE_FILE]: { content: JSON.stringify(shareSnapshot()) } } });
+  const g = data.settings.shareGist;
+  let res = g ? await gh('gists/' + g.id, { api: true, method: 'PATCH', body, headers: { 'Content-Type': 'application/json' } }).catch(e => ({ status: e.auth ? 401 : 403 })) : null;
+  if (!g || res.status === 404) {
+    res = await gh('gists', { api: true, method: 'POST', body: JSON.stringify(Object.assign(JSON.parse(body), { public: false, description: 'Teton Atlas, shared read-only view' })), headers: { 'Content-Type': 'application/json' } }).catch(e => ({ status: e.auth ? 401 : 403 }));
+    if (res.ok) { const j = await res.json(); data.settings.shareGist = { id: j.id, at: Date.now() }; touch({ noRender: true }); }
+  } else if (res.ok) { data.settings.shareGist = Object.assign({}, g, { at: Date.now() }); touch({ noRender: true }); }
+  if (!res.ok) throw new Error(gistErr(res.status));
+  shareAutoUpdate.at = Date.now();
+  return data.settings.shareGist.id;
+}
+function shareAutoUpdate() {
+  if (GUEST || !data.settings.shareGist || !syncOn()) return;
+  clearTimeout(shareAutoUpdate.tm);
+  const wait = Math.max(5000, 120e3 - (Date.now() - (shareAutoUpdate.at || 0)));
+  shareAutoUpdate.tm = setTimeout(() => { if (data.settings.shareGist && navigator.onLine) sharePublish().catch(e => console.warn('share update', e.message)); }, wait);
+}
+async function shareAtlasDlg() {
+  if (!syncOn()) return dialog({ title: 'Share My Atlas', body: 'Sharing uses your GitHub sync connection. Connect sync first (Menu → Sync Between Devices), then come back here.', ok: 'Open Sync', cancel: 'Not Now' }).then(ok => { if (ok) onAction('openSyncSet'); });
+  const g = data.settings.shareGist;
+  const d = $('dlg'); d.hidden = false;
+  const draw = (msg, busy) => {
+    const cur = data.settings.shareGist;
+    d.innerHTML = `<div class="dlg-card" role="dialog" aria-modal="true"><div class="dlg-t">Share My Atlas</div>
+      <div class="dlg-b">${cur ? 'Anyone with this link can look around your atlas: trips, hikes, places and notes, but no photos. They can\'t change anything, and nothing of theirs is touched. It updates by itself when you sync.' : 'Make a link a friend can open to look around your atlas, read only: trips, hikes, places and notes, but no photos. No PIN needed. You can stop sharing at any time.'}</div>
+      ${cur ? `<div class="linkbox"><input id="shareUrl" readonly value="${esc(shareURL(cur.id))}"><button class="btn" data-sh="copy">Copy</button></div><div class="small muted" style="margin-top:6px">Last updated ${cur.at ? new Date(cur.at).toLocaleString() : '—'}</div>` : ''}
+      ${msg ? `<div class="small" style="margin-top:10px;color:${/can't|rejected|answered|failed/.test(msg) ? '#c62828' : 'inherit'}">${esc(msg)}</div>` : ''}
+      <div class="dlg-a" style="flex-wrap:wrap">${cur ? `<button class="btn" data-sh="stop" style="margin-right:auto;color:#c62828">Stop Sharing</button><button class="btn" data-sh="update" ${busy ? 'disabled' : ''}>Update Now</button><button class="btn primary" data-sh="send">Send Link</button>` : `<button class="btn" data-sh="close">Cancel</button><button class="btn primary" data-sh="make" ${busy ? 'disabled' : ''}>${busy ? 'Making the link…' : 'Make the Link'}</button>`}</div></div>`;
+  };
+  draw('');
+  d.onclick = async e => {
+    if (e.target === d) { d.hidden = true; d.innerHTML = ''; return; }
+    const b = e.target.closest('[data-sh]'); if (!b) return; const k = b.dataset.sh;
+    if (k === 'close') { d.hidden = true; d.innerHTML = ''; return; }
+    if (k === 'copy') { const inp = $('shareUrl'); try { await navigator.clipboard.writeText(inp.value); toast('Link copied.', 1800); } catch (err) { inp.select(); } return; }
+    if (k === 'send') { const id = data.settings.shareGist.id; d.hidden = true; d.innerHTML = ''; shareLink(shareURL(id), 'Share My Atlas', 'They can look around, read only, without photos.'); return; }
+    if (k === 'make' || k === 'update') { draw('', true); try { await sharePublish(); draw(k === 'make' ? 'Link ready. Send it to anyone you like.' : 'Updated.'); } catch (err) { draw(err.message); } return; }
+    if (k === 'stop') {
+      const id = data.settings.shareGist.id;
+      try { const r = await gh('gists/' + id, { api: true, method: 'DELETE' }); if (!r.ok && r.status !== 404) throw new Error(gistErr(r.status)); }
+      catch (err) { draw(err.message); return; }
+      delete data.settings.shareGist; touch({ noRender: true }); clearTimeout(shareAutoUpdate.tm);
+      d.hidden = true; d.innerHTML = ''; toast('Sharing stopped. The old link no longer works.', 3500);
+    }
+  };
+}
+// The visitor: fetch the shared copy
+async function sharedAtlasLoad() {
+  data = normalize({});
+  try {
+    const r = await fetch('https://api.github.com/gists/' + encodeURIComponent(SHARE_ID), { headers: { Accept: 'application/vnd.github+json' }, cache: 'no-store' });
+    if (!r.ok) throw new Error(r.status === 404 ? 'gone' : 'HTTP ' + r.status);
+    const g = await r.json(), f = g.files && g.files[SHARE_FILE]; if (!f) throw new Error('gone');
+    const txt = f.truncated || !f.content ? await (await fetch(f.raw_url, { cache: 'no-store' })).text() : f.content;
+    const snap = JSON.parse(txt);
+    data = normalize(Object.assign({}, snap.data));
+    data.settings.collapsed = matchMedia('(max-width:800px)').matches;
+    document.getElementById('guestBar').firstChild.textContent = 'Shared atlas · read only ';
+  } catch (e) {
+    setTimeout(() => toast(e.message === 'gone' ? 'This shared atlas link was turned off by its owner.' : 'Could not load the shared atlas (' + e.message + '). Check your connection and reload.', 0), 600);
+  }
+  GUEST_SNAP = JSON.stringify(syncPayload().data);
+}
+async function sharedRegionsFetch() {
+  try {
+    const here = await regionsHere(), list = regions().filter(r => !r.auto && !here.has(r.id));
+    if (!list.length) { syncLoadedTiles(); return; }
+    guestRevert.quiet = true;
+    for (const r of list) { try { await fetchRegions([r], { first: true }); } catch (e) { console.warn('shared region', r.id, e.message); } }
+  } finally { guestRevert.quiet = false; }
+  renderSide(); syncLoadedTiles();
+}
+// V23: Menu → Sync Between Devices, Set Up Sync and the sync error banners all land on the connection details, open and in view
+function openSyncDetails() {
+  view.setOpen = Object.assign(view.setOpen || {}, { sync: true }); view.syncDetails = true;
+  openDetail({ type: 'settings' }); if (data.settings.collapsed) setCollapsed(false);
+  setTimeout(() => { const el = $('syncDetails'); if (el) { el.open = true; el.scrollIntoView({ block: 'start', behavior: 'smooth' }); } view.syncDetails = false; }, 60);
+}
+function sharedTrailShow() {
+  const t = SHARED_TRAIL && SHARED_TRAIL.t; if (!t || !map) return;
+  const go = () => { const c = t.segments.flatMap(s => s.pts), b = bboxOf(c), ph = matchMedia('(max-width:800px)').matches; map.resize(); map.fitBounds([[b[0], b[1]], [b[2], b[3]]], { padding: ph ? 28 : { top: 60, bottom: 60, left: 40, right: 40 }, maxZoom: 15, duration: 0 }); };
+  if (map.loaded()) go(); else map.once('load', go);
+  setTimeout(go, 600);
+  document.title = t.name + ' · Teton Atlas';
+}
+const pillSweep = () => setTimeout(() => { const el = $('loadpill'); if (el && !el.hidden && !el.classList.contains('ok') && !TILE_LOADING.size) loadPillDone(); }, 0);
+function loadPillDone(text) {
+  const el = $('loadpill'); if (!el || el.hidden) { if (text) { loadPill(text, null); loadPillDone(text); } return; }
+  if (text) { el.classList.add('ok'); el.querySelector('.lp-t').textContent = text; el.querySelector('.lp-p').textContent = ''; }
+  clearTimeout(loadPill.tm); loadPill.tm = setTimeout(() => { el.hidden = true; }, text ? 1800 : 250);
 }   // V21: tiles being fetched right now (a second request for them waits instead of fetching twice)
 const TILE = 0.1, tKey = p => Math.floor(p[1] / TILE + 1e-9) + ',' + Math.floor(p[0] / TILE + 1e-9);
 const tBox = k => { const [a, b] = k.split(',').map(Number); return { k, s: +(a * TILE).toFixed(4), n: +((a + 1) * TILE).toFixed(4), w: +(b * TILE).toFixed(4), e: +((b + 1) * TILE).toFixed(4) }; };
@@ -4203,7 +4515,7 @@ async function loadTiles(keys, opts) {
   try {
     for (const k of keys) {
       const b = tBox(k);
-      if (!opts.quiet) toast(loadMsg(opts.msg || 'Loading trails and roads here…', job), 0);
+      if (!opts.quiet) loadPill(opts.msg || 'Loading trails', job);
       if (done + failed) await new Promise(r => setTimeout(r, 250));   // V21.2: a short pause between requests (kinder to a busy server)
       let json;
       try { json = await overpass(overpassQuery(b.s, b.w, b.n, b.e)); job.done++; }
@@ -4211,7 +4523,7 @@ async function loadTiles(keys, opts) {
       const fs = buildFeatures(json.elements); got.push(...fs);
       boxes.push({ k, s: b.s, w: b.w, n: b.n, e: b.e, at: Date.now(), v: 212, n: fs.length }); done++;
     }
-  } finally { keys.forEach(k => TILE_LOADING.delete(k)); }
+  } finally { keys.forEach(k => TILE_LOADING.delete(k)); if (!opts.quiet && job.done >= job.total && !opts.keepPill) loadPillDone(); }
   if (failed) {
     toast(`Could not load trails and roads for ${failed} area${failed === 1 ? '' : 's'} here (${lastErr ? lastErr.message : 'no answer'}). Trying again in 2 minutes; snapping fills in then.`, 7000);
     clearTimeout(loadTiles.retry); loadTiles.retry = setTimeout(() => { autoLoadView(); if (editor) editor.legs.forEach((l, k) => { if (l && l.off && editor.wps[k + 1] && editor.wps[k + 1].snap) snapFetchLeg(k); }); }, 2 * 60e3 + 1000);
@@ -4243,7 +4555,7 @@ async function ensureSnapData(pts) {
   const need = [...keys].filter(k => !tileLoaded(k));
   if (!need.length) return false;
   if (need.length > 8) return false;   // a very long straight leg: download the region instead
-  const r = await loadTiles(need, { msg: 'Getting trails and roads here for snapping…', throwErr: true });
+  const r = await loadTiles(need, { msg: 'Loading trails for snapping', throwErr: true });
   if (r.tiles) toast(r.trails || r.roads ? `Added ${r.roads} road${r.roads === 1 ? '' : 's'} and ${r.trails} trail${r.trails === 1 ? '' : 's'} here. Snapping again…` : 'No new trails or roads here.', 3000);
   return r.tiles > 0;
 }
@@ -4265,13 +4577,13 @@ function autoLoadView() {
     let trails = 0, tiles = 0; const job = { done: 0, total: need.length };
     try {
       for (let i = 0; i < need.length; i += 4) {          // a few at a time, so trails appear as they arrive
-        const r = await loadTiles(need.slice(i, i + 4), { msg: 'Loading trails here…', job });
+        const r = await loadTiles(need.slice(i, i + 4), { msg: 'Loading trails', job, keepPill: true });
         trails += r.trails; tiles += r.tiles;
         if (editor) { editor.legs.forEach((l, k) => { if (l && l.off && editor.wps[k + 1] && editor.wps[k + 1].snap) computeLeg(k, true); }); redrawEditor(); }
       }
-      if (tiles) toast(trails ? `Loaded ${trails} trail${trails === 1 ? '' : 's'} in this area.` : 'Loaded this area (no new trails).', 2500);
+      if (tiles) loadPillDone(trails ? `✓ ${trails} trail${trails === 1 ? '' : 's'} loaded` : '✓ Trails loaded'); else loadPillDone();
     } finally {
-      AUTO_BUSY = false;
+      AUTO_BUSY = false; pillSweep();
       if (map.getBounds().toArray().join() !== view0) autoLoadView();   // you moved while it loaded: catch up
     }
   }, 900);
@@ -4341,6 +4653,9 @@ function applyCoverage() {
   if (!map || !map.getStyle()) return;
   const cls = (...c) => ['match', ['get', 'class'], c, true, false];
   const set = (id, f) => { if (map.getLayer(id)) try { map.setFilter(id, f); } catch (e) { console.warn('cover', id, e); } };
+  if (TRAILVIEW) {   // V23: a shared trail: the base map's own trail lines give context, so nothing has to be downloaded
+    set('o-path-case', cls('path')); set('o-path', cls('path')); set('o-road-track', cls('track')); return;
+  }
   set('o-path-case', NO_BASE_TRAILS); set('o-path', NO_BASE_TRAILS); set('o-road-track', NO_BASE_TRAILS);
   set('o-road-name', ['!', cls('path', 'track')]);
 }
@@ -4351,7 +4666,7 @@ async function snapExpand(a, b) {
   const y0 = Math.floor(Math.min(a[1], b[1]) / TILE) - 1, y1 = Math.floor(Math.max(a[1], b[1]) / TILE) + 1, x0 = Math.floor(Math.min(a[0], b[0]) / TILE) - 1, x1 = Math.floor(Math.max(a[0], b[0]) / TILE) + 1;
   const need = []; for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) { const k = y + ',' + x; if (!tileLoaded(k) && !(TILE_FAIL[k] > Date.now())) need.push(k); }
   if (!need.length || need.length > 16) return false;
-  const r = await loadTiles(need, { msg: 'Looking a little further for a trail or road that connects these points…' });
+  const r = await loadTiles(need, { msg: 'Looking for a connecting trail' });
   return r.tiles > 0;
 }
 function snapFetchLeg(i) {
@@ -4542,7 +4857,7 @@ function editorStatsHTML() {
   const breaks = routeBreaks(fake);   // V22: days on hikes too, not only routes
   const c = prof ? climb(prof) : { gain: 0 };
   return `<div class="stats">${statHTML(fmtMi(len), 'mi', 'Length')}${statHTML(prof ? fmtFt(c.gain) : '…', 'ft', 'Elev. gain')}${statHTML(prof ? fmtFt(c.loss) : '…', 'ft', 'Elev. loss')}${statHTML(estTime(len, c.gain), 'hr', 'Est. time')}</div>
-    ${line.length > 1 ? (prof ? chartHTML(prof, breaks) : '<div class="empty small">Loading elevation…</div>') : ''}
+    ${line.length > 1 ? (prof ? chartHTML(prof, breaks, { days: true }) : '<div class="empty small">Loading elevation…</div>') : ''}
 `;
 }
 // AllTrails-style Segments: one colored card per day, with a stepper that splits the route into N days
@@ -4729,17 +5044,26 @@ function hasGap(t) {
 // (the snapped, approved line), that line decides which places are credited, but the hike is still measured on the
 // GPS line, which follows the small wiggles the snapped line misses.
 const isMeasured = t => t.segments.some(s => s.src === 'approved') && t.segments.some(s => s.meas && s.pts.length > 1);
+// V23: the GPS line only measures the hike's distance and climbing if it covers the hike. When the watch stopped early (GPS under 80%
+// of the completed trail line), totals come from the completed trail line, so the days and the totals add up. Editing is unchanged.
+const MEAS_C = new WeakMap();
+const measuredStats = t => {
+  if (!isMeasured(t)) return false;
+  const key = t.segments.map(s => s.src + (s.meas ? 'm' : '') + s.pts.length).join(), c = MEAS_C.get(t); if (c && c.key === key) return c.v;
+  const L = f => t.segments.filter(f).reduce((a, s) => a + lineLen(s.pts), 0), v = L(s => s.meas && s.pts.length > 1) >= 0.8 * L(s => s.src === 'approved' && s.pts.length > 1);
+  MEAS_C.set(t, { key, v }); return v;
+};
 // Once the trail is marked (blue), Trim or Add works on the GPS line (the one that measures the hike), not on the blue line.
 // A GPS point is then "ig + ms"; cutting it clears ms (set aside, no longer measures), restoring sets ms again.
 const hedSel = t => isMeasured(t) ? (f => f.ig && f.ms) : (f => !f.ig);
 const isCutF = (f, meas) => f.ig && !(meas && f.ms);
-function statSegs(t) { return isMeasured(t) ? t.segments.filter(s => s.meas && s.pts.length > 1) : t.segments.filter(s => s.src !== 'ignored' && s.pts.length > 1); }
+function statSegs(t) { return measuredStats(t) ? t.segments.filter(s => s.meas && s.pts.length > 1) : t.segments.filter(s => s.src !== 'ignored' && s.pts.length > 1); }
 function trackStats(t) {
   const o = { len: 0, gain: 0, loss: 0 };
   for (const s of statSegs(t)) { const x = lineStats(s.pts); o.len += x.len; o.gain += x.gain; o.loss += x.loss; }
   return o;
 }
-const trackStatsSafe = t => hasGap(t) || isMeasured(t) ? trackStats(t) : lineStats(trackLine(t));
+const trackStatsSafe = t => hasGap(t) || measuredStats(t) ? trackStats(t) : lineStats(trackLine(t));
 function ensureOrig(t) { if (!t.orig) t.orig = JSON.parse(JSON.stringify(t.segments)); }
 const hedUndoStacks = {};
 const hedStack = tid => hedUndoStacks[tid] = hedUndoStacks[tid] || [];
@@ -5886,7 +6210,7 @@ function reportBodyHTML(t, photos) {
   return `<h1>${esc(t.name)}</h1><div class="rsub">${t.date ? esc(fmtDate(t.date)) : 'No date'} · ${esc(tripLabel(t))}${t.trip ? ' · ' + esc(t.trip) : ''}</div>
     ${miniMapSVG(t)}
     <div class="stats">${statHTML(fmtMi(len), 'mi', 'Length')}${statHTML(fmtFt(c.gain), 'ft', 'Climbing')}${dur ? statHTML(dur, '', 'Time') : statHTML(estTime(len, c.gain), 'hr', 'Est. time')}${statHTML(t.nights || 0, '', 'Nights out')}</div>
-    ${prof.length > 1 ? `<h2>Elevation <span style="font-weight:400;color:#6b6f6b">· ${fmtFt(c.min)} to ${fmtFt(c.max)} ft</span></h2>${chartHTML(prof, breaks)}` : ''}
+    ${prof.length > 1 ? `<h2>Elevation <span style="font-weight:400;color:#6b6f6b">· ${fmtFt(c.min)} to ${fmtFt(c.max)} ft</span></h2>${chartHTML(prof, breaks, { days: !!t.planned })}` : ''}
     ${items.length ? `<h2>Places on this ${t.planned ? 'trip' : 'hike'}</h2><ul>${items.map(i => `<li>${esc(i.n)} <span style="color:#6b6f6b">${label[i.k]}${i.e ? ' · ' + fmtFt(i.e) + ' ft' : ''}</span></li>`).join('')}</ul>` : ''}
     ${camps.length ? `<h2>Camps</h2><ul>${camps.map(p => `<li>${esc(p.name || 'Camp')}</li>`).join('')}</ul>` : ''}
     ${t.notes ? `<h2>Notes</h2><div class="notes">${esc(t.notes)}</div>` : ''}
@@ -5964,15 +6288,16 @@ function renderBrand() {
   const dot = $('pendDot'); if (dot) dot.hidden = !up;
 }
 function renderSideInner() {
+  if (TRAILVIEW) { body().innerHTML = pageShared(); return; }
   const d = view.detail;
   if (d) {
     if (d.type === 'track') { const tt = findTrack(d.id); if (tt && hikeType(tt) === 'uploaded') { body().innerHTML = pageReview(Object.assign({}, d, { step: d.step || 'path' })); return; } }
-    const fn = { review: pageReview, print: pagePrint, feature: pageFeature, verify: pageVerify, route: pageRoute, track: pageTrack, pin: pagePin, editor: pageEditor, history: pageHistory, settings: pageSettings, help: pageHelp, ideas: pageIdeas, offline: pageOffline, report: pageReport, area: pageArea, areaEditor: pageAreaEditor, list: pageList, trash: pageTrash, regions: pageRegions, trailReport: pageTrailReport, hikeEdit: pageHikeEdit, changes: pageChanges }[d.type];
+    const fn = { review: pageReview, print: pagePrint, feature: pageFeature, verify: pageVerify, route: pageRoute, track: pageTrack, pin: pagePin, editor: pageEditor, history: pageHistory, settings: pageSettings, help: pageHelp, ideas: pageIdeas, offline: pageOffline, shared: pageShared, report: pageReport, area: pageArea, areaEditor: pageAreaEditor, list: pageList, trash: pageTrash, regions: pageRegions, trailReport: pageTrailReport, hikeEdit: pageHikeEdit, changes: pageChanges }[d.type];
     if (fn) { body().innerHTML = fn(d); updatePrintFrame(); return; }
   }
   updatePrintFrame();
   const q = $('q').value.trim().toLowerCase();
-  body().innerHTML = q ? pageSearch(q) : ({ explore: pageExplore, routes: pageRoutes, activity: pageActivity, stats: pageStats }[view.tab] || pageExplore)();
+  body().innerHTML = q ? pageSearch(q) : ({ explore: pageExplore, routes: pageRoutes, activity: pageProgress, stats: pageStats }[view.tab] || pageExplore)();
 }
 const backBtn = () => `<button class="back" data-act="back">‹ Back</button>`;
 // V20.29: Back on the left and Save on the right, pinned to the top while you scroll
@@ -6179,7 +6504,7 @@ function rtItems() {
   return out;
 }
 const RT_DIST = [['any', 'Any distance'], ['0-5', 'Under 5 mi'], ['5-10', '5–10 mi'], ['10-20', '10–20 mi'], ['20-999', '20+ mi']];
-const RT_SORTS = [['date', 'Date'], ['name', 'Name'], ['len', 'Distance'], ['gain', 'Elevation gain'], ['days', 'Days'], ['status', 'Status']];
+const RT_SORTS = [['date', 'Date'], ['order', 'My order'], ['name', 'Name'], ['len', 'Distance'], ['gain', 'Elevation gain'], ['days', 'Days'], ['status', 'Status']];
 function rtFiltered() {
   const v = rtState(), q = v.q.trim().toLowerCase(), all = rtItems();
   const [d0, d1] = v.dist === 'any' ? [0, Infinity] : v.dist.split('-').map(Number);
@@ -6189,10 +6514,26 @@ function rtFiltered() {
   const cmp = {
     date: (a, b) => (!a.date !== !b.date ? (a.date ? -1 : 1) * (dir === -1 ? 1 : -1) : a.date.localeCompare(b.date)),
     name: (a, b) => a.name.localeCompare(b.name, undefined, { sensitivity: 'base', numeric: true }),
-    len: (a, b) => a.len - b.len, gain: (a, b) => a.gain - b.gain, days: (a, b) => a.days - b.days, status: (a, b) => so[a.status] - so[b.status]
+    len: (a, b) => a.len - b.len, gain: (a, b) => a.gain - b.gain, days: (a, b) => a.days - b.days, status: (a, b) => so[a.status] - so[b.status],
+    // V23: My order: Planned (soonest first), then Potential in the order you dragged them, then Uploaded, then Completed (newest first)
+    order: (a, b) => { const g = { planned: 0, potential: 1, uploaded: 2, completed: 3 }; return (g[a.status] - g[b.status]) || (a.status === 'planned' ? a.date.localeCompare(b.date) : a.status === 'potential' ? (rtOrd(a) - rtOrd(b)) : b.date.localeCompare(a.date)); }
   }[v.sort];
-  list.sort((a, b) => dir * cmp(a, b) || a.name.localeCompare(b.name));
+  list.sort((a, b) => (v.sort === 'order' ? cmp(a, b) : dir * cmp(a, b)) || a.name.localeCompare(b.name));
   return { list, all };
+}
+const rtObj = i => i.kind === 'route' ? findRoute(i.id) : findTrack(i.id);
+const rtOrd = i => { const o = rtObj(i); return o && o.order != null ? o.order : 1e9; };
+// Potential trips in your own order: drag (desktop) or the ↑ ↓ buttons (touch screens)
+function rtMove(key, delta, beforeKey) {
+  const pot = rtItems().filter(i => i.status === 'potential').sort((a, b) => rtOrd(a) - rtOrd(b) || a.name.localeCompare(b.name)).map(i => i.key);
+  const from = pot.indexOf(key); if (from < 0) return;
+  const tgt = beforeKey != null ? pot.indexOf(beforeKey) : -1;
+  pot.splice(from, 1);
+  let to = from + delta;
+  if (beforeKey != null) { if (tgt < 0) return; to = pot.indexOf(beforeKey) + (from < tgt ? 1 : 0); }   // moving down lands after the target, up lands before it
+  pot.splice(Math.max(0, Math.min(pot.length, to)), 0, key);
+  pot.forEach((k, n) => { const o = k[0] === 'r' ? findRoute(k.slice(1)) : findTrack(k.slice(1)); if (o) o.order = n; });
+  touch();
 }
 function rtRowHTML(i) {
   const HT = HIKE_TYPES[i.status], c = HT.color;
@@ -6202,8 +6543,8 @@ function rtRowHTML(i) {
   const row = `<div class="rt-row" data-open='${esc(JSON.stringify(i.open))}' data-hl="${esc(i.id)}" title="${esc(i.name)}">
     <i class="rt-dot" style="background:${c};color:${c}"></i>
     <div style="min-width:0"><div class="rt-name">${esc(i.name)}</div><div class="rt-sub">${gps}<span style="color:${c};font-weight:650">${HT.label}</span>${dateTxt ? ' · ' + esc(dateTxt) : ''}${days}${i.sub ? ' · ' + esc(i.sub) : ''}</div></div>
-    <div class="rt-num">${fmtMi(i.len)}<small>mi</small></div><div class="rt-num">${fmtFt(i.gain)}<small>ft</small></div></div>`;
-  return row;
+    <div class="rt-num">${fmtMi(i.len)}<small>mi</small></div><div class="rt-num">${fmtFt(i.gain)}<small>ft</small></div>${i.drag ? `<div class="rt-mv"><button data-act="rtMove" data-k="${i.key}" data-d="-1" aria-label="Move up">↑</button><button data-act="rtMove" data-k="${i.key}" data-d="1" aria-label="Move down">↓</button></div>` : ''}</div>`;
+  return i.drag ? `<div class="rt-drag" draggable="${GUEST ? 'false' : 'true'}" data-rtdrag="${i.key}">${row}</div>` : row;
 }
 function rtGroupHTML(label, items) {
   const t = items.reduce((a, x) => { a.len += x.len; a.gain += x.gain; return a; }, { len: 0, gain: 0 });
@@ -6215,26 +6556,30 @@ function rtListHTML() {
   const head = `<div class="rt-head"><span></span><button data-act="rtSort" data-k="name" class="${v.sort === 'name' ? 'on' : ''}">Name${arrow('name')}</button>
     <button data-act="rtSort" data-k="len" class="num ${v.sort === 'len' ? 'on' : ''}">Distance${arrow('len')}</button><button data-act="rtSort" data-k="gain" class="num ${v.sort === 'gain' ? 'on' : ''}">Gain${arrow('gain')}</button></div>`;
   let rows = '';
-  if (v.sort === 'date') {   // grouped by year; trips with no date yet are "Future"
+  if (v.sort === 'order') {   // V23: grouped by status, Potential in your own order
+    const groups = []; for (const i of list) { const g = groups[groups.length - 1]; if (g && g.y === i.status) g.items.push(i); else groups.push({ y: i.status, items: [i] }); }
+    rows = groups.map(g => rtGroupHTML(HIKE_TYPES[g.y].label + (g.y === 'potential' && g.items.length > 1 ? (matchMedia('(hover:none)').matches ? ' · tap ↑ ↓ to reorder' : ' · drag to reorder') : ''), g.y === 'potential' ? g.items.map(i => Object.assign({}, i, { drag: true })) : g.items)).join('');
+  } else if (v.sort === 'date') {   // grouped by year; trips with no date yet are "Future"
     const groups = []; for (const i of list) { const y = i.date ? i.date.slice(0, 4) : 'Future'; const g = groups[groups.length - 1]; if (g && g.y === y) g.items.push(i); else groups.push({ y, items: [i] }); }
     rows = groups.map(g => rtGroupHTML(g.y, g.items)).join('');
   } else rows = list.map(rtRowHTML).join('');
   return `${head}${rows || `<div class="rt-empty">${all.length ? 'Nothing matches these filters. <button class="btn sm" data-act="rtClear" style="margin-top:8px">Clear filters</button>' : 'No routes or hikes yet. Build a route, plan a trip, draw a hike or import a GPX.'}</div>`}`;
 }
-const rtFilterCount = v => v.st.length + (v.year !== 'all' ? 1 : 0) + (v.dist !== 'any' ? 1 : 0);
+const rtFilterCount = v => v.st.length + (v.year !== 'all' ? 1 : 0) + (v.dist !== 'any' ? 1 : 0);   // Tetons Hikes Only is a setting for the whole app, not a list filter
 function rtBarHTML() {
   const v = rtState(), { list, all } = rtFiltered(), n = k => all.filter(i => i.status === k).length, fc = rtFilterCount(v);
   const tot = list.reduce((a, i) => { a.len += i.len; a.gain += i.gain; return a; }, { len: 0, gain: 0 });
   const years = [...new Set(all.map(i => i.date.slice(0, 4)).filter(Boolean))].sort().reverse();
   const sortName = (RT_SORTS.find(x => x[0] === v.sort) || [0, 'Date'])[1];
-  const dirTxt = d => v.sort === 'name' ? (d === 1 ? 'A → Z' : 'Z → A') : v.sort === 'date' ? (d === -1 ? 'Newest first' : 'Oldest first') : (d === -1 ? 'Highest first' : 'Lowest first');
+  const dirTxt = d => v.sort === 'order' ? (d === -1 ? 'Planned first' : 'Planned first') : v.sort === 'name' ? (d === 1 ? 'A → Z' : 'Z → A') : v.sort === 'date' ? (d === -1 ? 'Newest first' : 'Oldest first') : (d === -1 ? 'Highest first' : 'Lowest first');
   let pop = '';
   if (v.menu === 'sort') pop = `<div class="rt-pop" role="menu"><h4>Sort by</h4>${RT_SORTS.map(([k, l]) => `<button class="rt-opt ${v.sort === k ? 'on' : ''}" data-act="rtSortPick" data-k="${k}">${l}</button>`).join('')}
-    <div class="rt-seg"><button class="${v.dir === -1 ? 'on' : ''}" data-act="rtDirPick" data-d="-1">${dirTxt(-1)}</button><button class="${v.dir === 1 ? 'on' : ''}" data-act="rtDirPick" data-d="1">${dirTxt(1)}</button></div></div>`;
+    ${v.sort === 'order' ? '<div class="small muted" style="padding:6px 8px">Planned trips by date, then your Potential trips in the order you set, then uploads and completed hikes.</div>' : `<div class="rt-seg"><button class="${v.dir === -1 ? 'on' : ''}" data-act="rtDirPick" data-d="-1">${dirTxt(-1)}</button><button class="${v.dir === 1 ? 'on' : ''}" data-act="rtDirPick" data-d="1">${dirTxt(1)}</button></div>`}</div>`;
   if (v.menu === 'filter') pop = `<div class="rt-pop" role="menu">
     <h4>Status</h4><div class="rt-pills">${RT_ST.map(k => `<button data-act="rtSt" data-k="${k}" class="${v.st.includes(k) ? 'on' : ''}"><i style="background:${HIKE_TYPES[k].color}"></i>${HIKE_TYPES[k].label}<b>${n(k)}</b></button>`).join('')}</div>
     <h4>Year</h4><div class="rt-pills">${[['all', 'All'], ...years.map(y => [y, y]), ['none', 'Future']].map(([k, l]) => `<button data-act="rtYearPick" data-k="${k}" class="${v.year === k ? 'on' : ''}">${l}</button>`).join('')}</div>
     <h4>Distance</h4><div class="rt-pills">${RT_DIST.map(([k, l]) => `<button data-act="rtDistPick" data-k="${k}" class="${v.dist === k ? 'on' : ''}">${k === 'any' ? 'Any' : l}</button>`).join('')}</div>
+    ${data.tracks.some(t => hikeOutside(t)) ? `<label class="rt-sw"><span>Tetons Hikes Only <span class="small muted" style="font-weight:500">· hides hikes outside the range everywhere</span></span>${swHTML('id="tetonsOnlyCk"', tetonsOnly())}</label>` : ''}
     <div class="rt-pfoot"><button class="btn sm" data-act="rtClear" ${fc ? '' : 'disabled'}>Clear</button><button class="btn sm primary" data-act="rtDone">Done</button></div></div>`;
   const search = v.searchOpen || v.q ? `<div class="rt-search"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><input id="rtQ" placeholder="Search routes and hikes" value="${esc(v.q)}" autocomplete="off"></div>` : '';
   return `<div class="rt-bar"><div class="rt-count" id="rtCount">${list.length}${list.length !== all.length ? ' of ' + all.length : ''} · ${fmtMi(tot.len)} mi · ${fmtFt(tot.gain)} ft</div>
@@ -6242,9 +6587,53 @@ function rtBarHTML() {
     <button class="rt-ib ${v.menu === 'sort' ? 'on' : ''}" data-act="rtMenu" data-k="sort" title="Sort: ${sortName}, ${dirTxt(v.dir)}"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M7 4v16M3 16l4 4 4-4M17 20V4M13 8l4-4 4 4"/></svg>Sort</button>
     <button class="rt-ib ${v.menu === 'filter' || fc ? 'on' : ''}" data-act="rtMenu" data-k="filter" title="Filter"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round"><path d="M3 5h18l-7 8.5V19l-4 2v-7.5z"/></svg>Filter${fc ? `<span class="bd">${fc}</span>` : ''}</button>${pop}</div>${search}`;
 }
+// V23: Trips = every route and hike (was Routes). One ＋ New Trip button; uploads waiting for review are pinned on top.
 function pageRoutes() {
-  return `<div class="rt-new"><button class="btn primary" data-act="newRoute">＋ New Route</button><button class="btn" data-act="planTrip">🗓️ Plan a Trip</button></div>
+  const up = TRACKS().filter(t => hikeType(t) === 'uploaded');
+  return `<div class="rt-new"><button class="btn primary" data-act="newTrip">＋ New Trip</button></div>
+    ${up.length ? `<div class="rt-up"><span><b>⬆️ ${up.length} upload${up.length === 1 ? '' : 's'}</b> waiting for review. Nothing counts until you complete ${up.length === 1 ? 'it' : 'them'}.</span><button class="btn sm" data-act="approveAll" title="Complete every upload with the places on its line, without reviewing">Complete All</button><button class="btn sm primary" data-act="reviewAll">Review →</button></div>` : ''}
     ${rtBarHTML()}<div id="rtList">${rtListHTML()}</div>`;
+}
+// V23: one way to start anything new
+function chooseDlg(title, body, opts) {
+  return new Promise(res => {
+    const d = $('dlg'); d.hidden = false;
+    d.innerHTML = `<div class="dlg-card" role="dialog" aria-modal="true"><div class="dlg-t">${esc(title)}</div>${body ? `<div class="dlg-b">${body}</div>` : ''}
+      <div class="choose">${opts.map(o => `<button data-ch="${o.k}"><span class="ci">${o.icon}</span><span><b>${esc(o.label)}</b><small>${esc(o.sub)}</small></span></button>`).join('')}</div>
+      <div class="dlg-a"><button class="btn" data-ch="">Cancel</button></div></div>`;
+    const done = v => { d.hidden = true; d.innerHTML = ''; document.removeEventListener('keydown', key, true); res(v); };
+    const key = e => { if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); done(null); } };
+    document.addEventListener('keydown', key, true);
+    setTimeout(() => { const f = d.querySelector('[data-ch]'); if (f) f.focus(); }, 30);
+    d.onclick = e => { const b = e.target.closest('[data-ch]'); if (b) done(b.dataset.ch || null); else if (e.target === d) done(null); };
+  });
+}
+async function newTrip() {
+  const k = await chooseDlg('New Trip', 'What are you adding?', [
+    { k: 'plan', icon: '🗺️', label: 'Plan a Trip', sub: 'Draw a route you want to do. Save it as Potential, or give it a date to make it Planned.' },
+    { k: 'draw', icon: '✏️', label: 'Log a Hike You Did', sub: 'Draw a hike you already did on the map. It counts as Completed.' },
+    { k: 'gpx', icon: '⬆️', label: 'Import a GPX', sub: 'From your watch or phone. It waits in Uploaded until you review it.' }]);
+  if (k === 'plan') onAction('planTrip');
+  else if (k === 'draw') onAction('drawHike');
+  else if (k === 'gpx') onAction('gpx');
+}
+// V23: Progress (was Activity): how you are doing. This year, the Tetons by type, recent hikes, places seen but not done, then all the stats.
+function pageProgress() {
+  const y = String(new Date().getFullYear()), done = TRACKS().filter(t => hikeType(t) === 'completed');
+  const yr = done.filter(t => (t.date || '').startsWith(y));
+  let mi = 0, ft = 0, days = 0; for (const t of yr) { const st = trackStatsSafe(t); mi += st.len; ft += st.gain; days += Math.max(1, (t.nights || 0) + 1); }
+  const tile = (v, l) => `<div class="tile"><b>${v}</b><span>${l}</span></div>`;
+  const comp = FEATS.length ? completion().filter(c => c.k !== 'area' && c.den > 0) : [], ov = overallPct();
+  const recent = done.slice().sort((a, b) => (b.date || '').localeCompare(a.date || '')).slice(0, 5);
+  const ri = rtItems(), rows = recent.map(t => ri.find(i => i.key === 't' + t.id)).filter(Boolean);
+  const seen = FEATS.length ? featureItems().filter(i => i.st === 'seen').sort((a, b) => (b.ele || 0) - (a.ele || 0)) : [];
+  return `<div class="pg-h"><h2 class="sec">${y} So Far</h2></div>
+    <div class="grid">${tile((mi / M_PER_MI).toFixed(1), 'miles hiked')}${tile(fmtFt(ft), 'feet climbed')}${tile(yr.length, yr.length === 1 ? 'hike' : 'hikes')}${tile(days, days === 1 ? 'day on trail' : 'days on trail')}</div>
+    ${comp.length ? `<div class="pg-h"><h2 class="sec">The Tetons${ov ? ` <span class="small muted">· ${ov.pct.toFixed(ov.pct < 10 ? 1 : 0)}% overall</span>` : ''}</h2><button class="btn sm" data-act="openStats">Details</button></div>${comp.map(compRowHTML).join('')}` : ''}
+    ${rows.length ? `<div class="pg-h"><h2 class="sec">Recent Hikes</h2><button class="btn sm" data-act="tab" data-k="routes">All Trips ›</button></div><div>${rows.map(rtRowHTML).join('')}</div>` : ''}
+    ${seen.length ? `<h2 class="sec">Seen, Not Done Yet <span class="small muted">${seen.length}</span></h2><div class="small muted" style="margin-bottom:4px">Places you saw from a hike but haven't reached.</div>${seen.slice(0, 8).map(cardHTML).join('')}${seen.length > 8 ? `<div class="small muted" style="margin:6px 2px">and ${seen.length - 8} more in Explore (Status: Seen).</div>` : ''}` : ''}
+    <h2 class="sec" style="margin-top:22px">All Stats</h2>
+    ${pageStats()}`;
 }
 // Activity: your hikes by type. Uploaded (waiting for review) first, then Planned (with a date), Potential (no date) and Completed.
 function hikeCard(t, extraSub) {
@@ -6293,14 +6682,17 @@ function movePlanned(id, to) {
   touch();
 }
 // Drag and drop for planned trips (desktop browsers; iPhone uses the Up and Down buttons)
-let dragId = null;
+let dragId = null, rtDragKey = null;
 $('side').addEventListener('dragstart', e => {
+  const rd = e.target.closest && e.target.closest('[data-rtdrag]');
+  if (rd) { rtDragKey = rd.dataset.rtdrag; e.dataTransfer.effectAllowed = 'move'; try { e.dataTransfer.setData('text/plain', rtDragKey); } catch (err) {} rd.classList.add('dragging'); return; }
   const el = e.target.closest && e.target.closest('[data-drag]'); if (!el) return;
   dragId = el.dataset.drag; e.dataTransfer.effectAllowed = 'move';
   try { e.dataTransfer.setData('text/plain', dragId); } catch (err) { /* some browsers need data set */ }
   el.classList.add('dragging');
 });
 $('side').addEventListener('dragover', e => {
+  if (rtDragKey) { const el = e.target.closest && e.target.closest('[data-rtdrag]'); if (!el) return; e.preventDefault(); document.querySelectorAll('.rt-drag.dragover').forEach(x => { if (x !== el) x.classList.remove('dragover'); }); el.classList.add('dragover'); return; }
   if (!dragId) return;
   const el = e.target.closest && e.target.closest('[data-drag]'); if (!el) return;
   e.preventDefault(); e.dataTransfer.dropEffect = 'move';
@@ -6308,6 +6700,7 @@ $('side').addEventListener('dragover', e => {
   el.classList.add('dragover');
 });
 $('side').addEventListener('drop', e => {
+  if (rtDragKey) { const el = e.target.closest && e.target.closest('[data-rtdrag]'), from = rtDragKey; rtDragKey = null; e.preventDefault(); if (el && el.dataset.rtdrag !== from) rtMove(from, 0, el.dataset.rtdrag); else renderSide(); return; }
   if (!dragId) return;
   const el = e.target.closest && e.target.closest('[data-drag]');
   e.preventDefault();
@@ -6321,7 +6714,7 @@ $('side').addEventListener('drop', e => {
   ids.forEach((x, i) => { const t = findTrack(x); if (t) t.order = i; });
   touch();
 });
-$('side').addEventListener('dragend', () => { dragId = null; document.querySelectorAll('.dragrow.dragging,.dragrow.dragover').forEach(x => x.classList.remove('dragging', 'dragover')); });
+$('side').addEventListener('dragend', () => { dragId = null; rtDragKey = null; document.querySelectorAll('.dragrow.dragging,.dragrow.dragover,.rt-drag.dragging,.rt-drag.dragover').forEach(x => x.classList.remove('dragging', 'dragover')); });
 function pageActivityList(extra) {
   const list = data.tracks.filter(t => inFilter(t.date) && t.approved !== false && !t.planned).sort((a, b) => (b.date || '').localeCompare(a.date || ''));
   let html = `<div class="row" style="margin:16px 0 4px"><button class="btn primary" style="flex:1;padding:12px" data-act="gpx">⬆ Import GPX</button><button class="btn" style="flex:1;padding:12px" data-act="drawHike">✏️ Draw a hike</button></div><div class="small muted" style="margin-bottom:6px">You can also drop .gpx files anywhere on the page.</div>${extra || ''}`;
@@ -7050,10 +7443,10 @@ function pageRoute(d) {
     ${titleInputHTML(r.name, 'Route name')}
     <div class="d-sub">Route · created ${fmtDate(r.created)}</div>
     <div class="stats">${statHTML(fmtMi(len), 'mi', 'Length')}${statHTML(fmtFt(c.gain), 'ft', 'Elev. gain')}${statHTML(estTime(len, c.gain), 'hr', 'Est. time')}${statHTML(segs.length, '', segs.length > 1 ? 'Segments' : 'Segment')}</div>
-    ${chartHTML(prof, breaks)}
+    ${chartHTML(prof, breaks, { days: true })}
     ${(() => { const pl = routeHike(r); if (pl) { const ty = hikeType(pl); return `<div class="stcard"><div class="row" style="margin:0;align-items:center"><span class="si" style="width:10px;height:10px;border-radius:50%;background:${HIKE_TYPES[ty].color};flex:none"></span><div style="flex:1"><b>${HIKE_TYPES[ty].label}</b><div class="small muted">${pl.date ? fmtDate(pl.date) : 'No date yet'}. ${ty === 'completed' ? 'You hiked this route.' : 'This route already has a plan.'}</div></div><button class="btn primary sm" data-act="openPlan" data-id="${pl.id}">${ty === 'completed' ? 'Open Hike' : 'Open Plan'}</button></div></div>`; } return `<div class="stcard"><div class="seg2 stseg">${['potential', 'planned', 'completed'].map(k => `<button data-act="${k === 'completed' ? 'hikedRoute' : 'planRoute'}" data-k="${k}" class="${k === 'potential' ? 'on' : ''}" style="--c:${HIKE_TYPES[k].color}"><span class="si" style="background:${HIKE_TYPES[k].color}"></span>${HIKE_TYPES[k].label}</button>`).join('')}</div>
       <div class="small muted" style="margin-top:6px">A route is a Potential idea until you pick a status: Planned asks for a date, Completed logs it as a hike.</div></div>`; })()}
-    <div class="acts"><button class="act" data-act="editRoute"><span>✏️</span>Edit Route</button><button class="act" data-act="preview"><span>▶</span>Preview in 3D</button><button class="act" data-act="gpxRoute"><span>⬇</span>GPX for Watch</button></div>
+    <div class="acts"><button class="act" data-act="editRoute"><span>✏️</span>Edit Route</button><button class="act" data-act="preview"><span>▶</span>Preview in 3D</button><button class="act" data-act="gpxRoute"><span>⬇</span>GPX for Watch</button><button class="act" data-act="shareTrail"><span>↗</span>Share</button></div>
     ${sect('rseg', 'Segments', segs.length, `${segs.map((s, i) => { const camp = segs.length > 1 && i < segs.length - 1 ? (r.wps.filter(w => w.brk)[i] || {}).camp : null; return segHTML(segs.length > 1 ? ((r.dayNames || [])[i] || 'Day ' + (i + 1)) : 'Full route', DAY_COLORS[i % DAY_COLORS.length], s) + (segs.length > 1 ? `<div class="row" style="margin:-2px 0 6px 17px"><button class="btn sm" data-act="gpxDay" data-i="${i}">GPX for Day ${i + 1}</button></div>` : '') + (segs.length > 1 && i < segs.length - 1 ? `<div class="camprow"><span>⛺</span><b>Night ${i + 1}</b><span class="small muted">${esc(camp || 'Camp (name it in Edit Route)')}</span></div>` : ''); }).join('')}
       <div class="small muted">Lowest ${fmtFt(c.min)} ft · highest ${fmtFt(c.max)} ft · loss ${fmtFt(c.loss)} ft. Time assumes ${data.settings.pace} mph plus 1 hour per 2,000 ft of climbing (change in Settings).</div>`, segs.length > 1)}
     ${sect('rnotes', 'Notes', r.notes ? '✓' : '', `<textarea id="rNotes" rows="3" placeholder="Permits, water, camps…">${esc(r.notes || '')}</textarea><div class="row"><button class="btn primary" data-act="saveRoute">Save Notes</button></div>`, false)}
@@ -7244,16 +7637,27 @@ const stripH2 = h => String(h).replace(/^\s*<h2 class="sec">[\s\S]*?<\/h2>/, '')
 function pageTrack(d) {
   const t = findTrack(d.id); if (!t) return backBtn() + '<div class="empty">Hike not found.</div>';
   const type = hikeType(t), HT = HIKE_TYPES[type];
-  const segs = statSegs(t), measured = isMeasured(t);
+  const segs = statSegs(t), measured = measuredStats(t), hasGps = isMeasured(t);
   const line = joinLegs(segs.map(s => ({ pts: s.pts }))), prof = line.length > 1 ? profileSync(line) : [];
   let len = lineLen(line), c = prof.length > 1 ? climb(prof) : { gain: 0 };
   if (hasGap(t) || measured) { const x = trackStats(t); len = x.len; c = { gain: x.gain }; }   // never count the jump across a gap; measured on the GPS line
   let breaks = []; let acc = 0; segs.forEach((s, i) => { acc += lineLen(s.pts); if (i < segs.length - 1) breaks.push(acc); });
   // Multi-day: days end where you marked the camps
   const byDays = !t.planned && t.dayCuts && t.dayCuts.length && line.length > 1;
-  if (byDays) { const cum = [0]; for (let i = 1; i < line.length; i++) cum[i] = cum[i - 1] + dist(line[i - 1][1], line[i - 1][0], line[i][1], line[i][0]);
-    breaks = t.dayCuts.map(c => { let bi = 0, bd = Infinity; line.forEach((q, i) => { const dd = dist(c[1], c[0], q[1], q[0]); if (dd < bd) { bd = dd; bi = i; } }); return cum[bi]; }).sort((a, b) => a - b); }
+  if (byDays) breaks = cutsToBreaks(line, t.dayCuts);
   const sstats = prof.length > 1 ? segmentStats(prof, lineLen(line), breaks) : [];
+  // V23: per-day card (camps, or calendar days in the GPS times)
+  // If the GPS recording stops before the camps (watch died), the days are measured on the completed trail line instead.
+  // Clock times are only trusted on recorded GPS points, never on drawn or snapped lines.
+  let dLine = line, dProf = prof, dBreaks = byDays ? breaks : null;
+  if (byDays && measured && t.dayCuts.some(cc => { let bd = Infinity; for (const q of line) { const dd = dist(cc[1], cc[0], q[1], q[0]); if (dd < bd) bd = dd; } return bd > 300; })) {
+    const ap = t.segments.filter(s => s.src === 'approved' && s.pts.length > 1);
+    if (ap.length) { dLine = joinLegs(ap.map(s => ({ pts: s.pts }))); dProf = profileSync(dLine); dBreaks = cutsToBreaks(dLine, t.dayCuts); }
+  }
+  const timed = dLine === line && segs.every(s => s.src === 'garmin' || s.meas);
+  const dayInfo = t.planned ? null : hikeDays(t, dLine, dProf, dBreaks || timeDayBreaks(line), timed);
+  if (dayInfo) { dayInfo.prof = dProf; dayInfo.onTrail = dLine !== line; }
+  view.dayLine = dayInfo ? { tid: t.id, line: dLine, breaks: dayInfo.breaks } : null;
   const places = [...new Set(Object.entries(data.visits).filter(([, l]) => l.some(v => v.trackId === t.id)).map(([id]) => WAY2GROUP[id] || id))];
   const hasSplit = !t.planned && (!!t.orig || (t.segments.some(s => s.src === 'ignored' || s.src === 'manual') && t.segments.some(s => s.src === 'garmin' || s.src === 'ignored')));
   const dur = t.start && t.end && t.end > t.start && (t.timesSet || (!t.edited && !t.segments.some(s => s.src === 'manual'))) ? fmtDur(t.end - t.start) : null;
@@ -7281,22 +7685,24 @@ function pageTrack(d) {
     : segs.length > 1 ? `<h2 class="sec">Segments</h2>${segs.map((s, i) => segHTML(t.planned ? 'Day ' + (i + 1) : (s.meas ? s.was : s.src) === 'garmin' ? 'Recorded' : s.src === 'approved' ? 'Trail I took' : 'Drawn by me', t.planned ? DAY_COLORS[i % DAY_COLORS.length] : (s.meas ? s.was : s.src) === 'garmin' ? '#1d4ed8' : s.src === 'approved' ? '#1e6fe0' : '#7e22ce', sstats[i])).join('')}` : '';
   const placesHTML = t.planned ? (() => { const smp = trackSamples(t), ids = smp.length > 1 ? [...new Set(matchHits(smp).map(h => WAY2GROUP[h.id] || h.id))] : []; return ids.map(id => { const g = GROUPS[id], f = FEAT[id]; if (!g && !f) return ''; const k = g ? 'trail' : f.kind; return cardHTML({ title: g ? g.name : (nameOf(f) || unnamedLabel(f)), icon: kindInfo(k).icon, sub: kindInfo(k).label + (f && f.ele ? ' · ' + fmtFt(f.ele) + ' ft' : ''), st: placeStatus(id), open: { type: 'feature', id } }); }).join('') || '<div class="empty small">No mapped places on this line yet.</div>'; })()
       : places.map(id => { const g = GROUPS[id], f = FEAT[id], a = !g && !f ? findArea(id) : null; if (!g && !f && !a) return ''; const k = g ? 'trail' : a ? 'area' : f.kind; const swam = (data.visits[id] || []).some(v => v.trackId === t.id && v.swim); return cardHTML({ title: g ? g.name : a ? a.name : (nameOf(f) || unnamedLabel(f)), icon: a ? '🟩' : kindInfo(k).icon, sub: (a ? 'Area' : kindInfo(k).label) + (f && f.ele ? ' · ' + fmtFt(f.ele) + ' ft' : '') + (swam ? ' · 🏊 jumped in' : ''), st: 'done', open: a ? { type: 'area', id } : { type: 'feature', id } }); }).join('') || '<div class="empty small">No mapped places credited.' + (FEATS.length ? '' : ' Download map data first.') + '</div>';
-  const daysBody = (byDays || segs.length > 1) ? stripH2(daysHTML0) : '';
+  const daysBody = byDays && dayInfo ? '' : (byDays || segs.length > 1) ? stripH2(daysHTML0) : '';
   return `${saveBar('saveTrack')}${justDone ? `<div class="donebar"><span>✅</span><div style="flex:1"><b>Completed!</b><div class="small">${justDone.n} place${justDone.n === 1 ? '' : 's'} credited. Everything below can still be changed.</div></div><button class="btn primary" data-act="doneClose">Done</button></div>` : ''}
     ${titleInputHTML(t.name, 'Hike name')}
     <div class="d-sub">${meta}</div>
     ${statusCard}
     <div class="stats">${statHTML(fmtMi(len), 'mi', 'Length')}${statHTML(fmtFt(c.gain), 'ft', 'Elev. gain')}${dur ? statHTML(dur, '', 'Time') : statHTML(estTime(len, c.gain), 'hr', 'Est. time')}${statHTML(placeCount, '', 'Places')}</div>
-    ${measured ? '<div class="small muted" style="margin:-14px 0 14px">ⓘ Distance and climbing are measured on your GPS line; the blue trail line decides which places are credited.</div>' : ''}
-    ${prof.length > 1 ? chartHTML(prof, breaks) : '<div class="empty small">This hike has no active path right now. Open Trim or Add and restore the cut-away parts.</div>'}
+    ${measured ? '<div class="small muted" style="margin:-14px 0 14px">ⓘ Distance and climbing are measured on your GPS line; the blue trail line decides which places are credited.</div>' : hasGps && !t.planned ? '<div class="small muted" style="margin:-14px 0 14px">ⓘ Your GPS recording stops early, so distance and climbing are measured on the completed trail line.</div>' : ''}
+    ${prof.length > 1 ? chartHTML(dayInfo ? dayInfo.prof : prof, dayInfo ? dayInfo.breaks : breaks, { days: !!dayInfo || !!t.planned }) : '<div class="empty small">This hike has no active path right now. Open Trim or Add and restore the cut-away parts.</div>'}
+    ${dayInfo ? daysCardHTML(t, dayInfo) : ''}
     <div class="acts">
       ${t.planned ? '' : '<button class="act" data-act="editHike"><span>✂️</span>Trim or Add</button>'}
       <button class="act" data-act="openReport"><span>📄</span>${t.planned ? 'Trip Plan' : 'Trip Report'}</button>
       <button class="act" data-act="gpxTrack"><span>⬇</span>Export GPX</button>
-      ${measured && !t.planned ? (lineMode(t) === 'actual' ? '<button class="act on" data-act="lineMode" title="The map shows your recorded GPS line. Tap to show the completed trail line."><span>📡</span>Actual GPS</button>' : '<button class="act" data-act="lineMode" title="The map shows the completed trail line. Tap to show your recorded GPS line."><span>🥾</span>Completed Line</button>') : ''}
+      <button class="act" data-act="shareTrail"><span>↗</span>Share</button>
+      ${hasGps && !t.planned ? (lineMode(t) === 'actual' ? '<button class="act on" data-act="lineMode" title="The map shows your recorded GPS line. Tap to show the completed trail line."><span>📡</span>Actual GPS</button>' : '<button class="act" data-act="lineMode" title="The map shows the completed trail line. Tap to show your recorded GPS line."><span>🥾</span>Completed Line</button>') : ''}
     </div>
     ${canAttach(t) ? (() => { const ups = data.tracks.filter(u => u.approved === false && !u.planned && u.id !== t.id);
-      return `<div class="row attachrow" style="margin:-4px 0 12px;gap:8px;flex-wrap:wrap"><button class="btn sm" data-act="attachGpx">📡 ${measured ? 'Replace the GPS Recording' : 'Attach a GPX Recording'}</button>${ups.length ? `<select id="attachPick" style="flex:1;min-width:150px"><option value="">or use an uploaded GPX…</option>${ups.map(u => `<option value="${u.id}">${esc(u.name)} · ${fmtDate(u.date)}</option>`).join('')}</select>` : ''}</div>`; })() : ''}
+      return `<div class="row attachrow" style="margin:-4px 0 12px;gap:8px;flex-wrap:wrap"><button class="btn sm" data-act="attachGpx">📡 ${hasGps ? 'Replace the GPS Recording' : 'Attach a GPX Recording'}</button>${ups.length ? `<select id="attachPick" style="flex:1;min-width:150px"><option value="">or use an uploaded GPX…</option>${ups.map(u => `<option value="${u.id}">${esc(u.name)} · ${fmtDate(u.date)}</option>`).join('')}</select>` : ''}</div>`; })() : ''}
     ${planCardHTML(t)}
     ${sect('tplaces', t.planned ? 'Places on This Trip' : 'Places Credited', placeCount, placesHTML, true)}
     ${daysBody ? sect('tdays', byDays ? 'Days' : 'Segments', byDays ? `${breaks.length + 1} days` : segs.length, daysBody, false) : ''}
@@ -7551,7 +7957,7 @@ function pageSettings() {
     <details class="set" data-k="sync" ${setOpen('sync', !on)}><summary>Sync between devices<span class="sv" id="syncLine">${esc(sync.msg || syncIdle())}</span></summary>
       <p class="muted small">Keeps trips, pins, ideas, notes and photos the same on every device through a private GitHub repo.</p>
       ${on ? `<div class="row"><button class="btn primary" data-act="syncNow">Sync now</button><button class="btn" data-act="syncOff">Disconnect</button></div>` : ''}
-      <details class="sub2" ${on ? '' : 'open'}><summary>${on ? 'Connection details' : 'Connect this device'}</summary>
+      <details class="sub2" id="syncDetails" ${on && !view.syncDetails ? '' : 'open'}><summary>${on ? 'Connection details' : 'Connect this device'}</summary>
         ${fld('syOwner', 'GitHub username', (sync.cfg && sync.cfg.owner) || 'mackayoakey')}
         ${fld('syRepo', 'Private data repository', (sync.cfg && sync.cfg.repo) || 'teton-atlas-data')}
         ${fld('syDir', 'Folder', (sync.cfg && sync.cfg.dir) || 'data')}
@@ -7688,7 +8094,7 @@ $('toolbar').addEventListener('click', e => {
     closeDash();
     if (m === 'upload') { $('gpxFile').click(); return; }
     if (b.classList.contains('on')) { endCreate(); return; }          // pressing the lit button again cancels it
-    if (m === 'route') startEditor('route'); else if (m === 'track') startEditor('track');
+    if (m === 'route') onAction('planTrip'); else if (m === 'track') startEditor('track');
     else if (m === 'area') startAreaEditor(null, 'area');
     else { if (editor) { stopEditor(true); view.detail = null; renderSide(); } if (areaEd) { stopAreaEditor(true); view.detail = null; renderSide(); } setMode(m); }
     return;
@@ -8063,7 +8469,7 @@ function onAction(act, el) {
     case 'lpCopy': { const l = allLists().find(x => x.id === d.id); if (!l) break; const nl = { id: uid(), name: l.name + ' (mine)', ids: l.ids.slice() }; data.peakLists.push(nl); touch({ noRender: true }); openDetail({ type: 'list', id: nl.id }, true); toast('Copied. You can add and remove peaks now.'); break; }
     case 'yrMetric': view.yrMetric = el.dataset.k; renderSide(); break;
     case 'yrPick': view.yr = el.dataset.k; renderSide(); break;
-    case 'bannerFix': { view.setOpen = Object.assign(view.setOpen || {}, { sync: true }); if (editor) stopEditor(); if (areaEd) stopAreaEditor(); openDetail({ type: 'settings' }); break; }
+    case 'bannerFix': { if (editor) stopEditor(); if (areaEd) stopAreaEditor(); openSyncDetails(); break; }
     case 'drawHike': startEditor('track'); break;
     case 'prTab': view.detail = Object.assign({}, d, { tab: el.dataset.k }); renderSide(); updatePrintFrame(); break;
     case 'prMake': readPrintForm(); printMake(); break;
@@ -8080,11 +8486,20 @@ function onAction(act, el) {
     case 'goalDel': data.settings.goals = (data.settings.goals || []).filter(x => x.id !== el.dataset.id); touch({ noRender: true }); break;
     case 'syncNowA': syncNow(true); break;
     case 'noSyncSnooze': try { localStorage.setItem('teton-nosync-snooze', Date.now() + 7 * 864e5); } catch (e) { /* optional */ } updateSyncBanner(); break;
-    case 'openSyncSet': closeDash(); view.setOpen = Object.assign(view.setOpen || {}, { sync: true }); openDetail({ type: 'settings' }); break;
+    case 'openSyncSet': closeDash(); openSyncDetails(); break;
     case 'ckAll': view.ckAll = !view.ckAll; break;
     case 'dashPrint': document.body.classList.add('printdash'); setTimeout(() => { window.print(); setTimeout(() => document.body.classList.remove('printdash'), 500); }, 200); break;
     case 'dashHikes': closeDash(); view.actF = el.dataset.k; setTab('activity'); break;
     case 'openHistory': closeDash(); openDetail({ type: 'history' }); break;
+    case 'dayFocus': { const dl = view.dayLine; if (!dl) break; const i = +el.dataset.i, ed = [0, ...dl.breaks, Infinity]; let d = 0; const part = [];
+      dl.line.forEach((q, k) => { if (k) d += dist(dl.line[k - 1][1], dl.line[k - 1][0], q[1], q[0]); if (d >= ed[i] - 1 && d <= ed[i + 1] + 1) part.push(q); });
+      if (part.length > 1) { if (TRAILVIEW) { const b = bboxOf(part); map.fitBounds([[b[0], b[1]], [b[2], b[3]]], { padding: 28, maxZoom: 15, duration: 800 }); } else { fitTo(part); if (window.matchMedia('(max-width:800px)').matches) setCollapsed(true); } } break; }
+    case 'newTrip': newTrip(); break;
+    case 'shareTrail': if (t) shareTrail('track', t.id); else if (r) shareTrail('route', r.id); break;
+    case 'shareAgain': shareLink(location.href, 'Share ' + (SHARED_TRAIL && SHARED_TRAIL.t ? SHARED_TRAIL.t.name : 'this trail'), 'Anyone with the link sees this trail.'); break;
+    case 'shPlace': { const p = SHARED_TRAIL && SHARED_TRAIL.places[+el.dataset.i]; if (p) map.flyTo({ center: [p[2], p[3]], zoom: Math.max(map.getZoom(), 14), duration: 900 }); break; }
+    case 'tab': setTab(el.dataset.k); break;
+    case 'rtMove': rtMove(el.dataset.k, +el.dataset.d); break;
     case 'actF': view.actF = el.dataset.k; renderSide(); break;
     case 'planTrip': startEditor('route', { plan: true }); toast('Click along your trip on the map. When you save, it becomes a Potential trip; give it a date to make it Planned.', 7000); break;
     case 'revStep': { const tt = findTrack(d.id); if (!tt) break;
@@ -8532,6 +8947,7 @@ function popButtons() {
   const bp = $('brandPct'); if (bp) bp.classList.toggle('on', !$('dash').hidden);
 }
 const MI = {   // menu icons (line style, follow the text color)
+  share: '<circle cx="18" cy="5" r="2.5"/><circle cx="6" cy="12" r="2.5"/><circle cx="18" cy="19" r="2.5"/><path d="M8.2 10.8l7.6-4.5M8.2 13.2l7.6 4.5"/>',
   upload: '<path d="M12 16V4M7 9l5-5 5 5"/><path d="M4 15v4a1 1 0 001 1h14a1 1 0 001-1v-4"/>',
   review: '<path d="M9 11l3 3 8-8"/><path d="M20 12v7a1 1 0 01-1 1H5a1 1 0 01-1-1V5a1 1 0 011-1h11"/>',
   print: '<path d="M6 9V3h12v6"/><rect x="3" y="9" width="18" height="8" rx="2"/><path d="M6 14h12v7H6z"/>',
@@ -8570,6 +8986,7 @@ function renderMenu() {
     ${item('offline', 'offline', 'Offline Maps & Terrain')}
     ${item('regions', 'data', 'Trail Data: Regions & Updates', FEATS.length ? `${regions().length} region${regions().length === 1 ? '' : 's'} · add more, check for new trails` : 'Not downloaded yet')}
     <div class="mh">Your Data</div>
+    ${GUEST ? '' : item('shareAtlas', 'share', 'Share My Atlas', data.settings.shareGist ? 'Shared · anyone with the link can look' : 'Send a friend a read-only link')}
     ${item('sync', 'sync', 'Sync Between Devices', syncOn() ? 'Connected · tap to sync now' : 'Not connected')}
     ${item('exportJson', 'backup', 'Export a Backup', 'Everything, photos included (JSON)')}
     ${item('importJson', 'restore', 'Restore a Backup')}
@@ -8596,9 +9013,10 @@ $('menu').addEventListener('click', e => {
   const m = b.dataset.menu;
   if (m === 'logout') { logOut(); return; }
   if (GUEST && !GUEST_MENU.has(m)) { guestNo(); return; }
+  if (m === 'shareAtlas') { shareAtlasDlg(); return; }
   const leave = () => { if (editor) stopEditor(); if (areaEd) stopAreaEditor(); closeDash(); };
   if (m === 'save') saveFile();
-  if (m === 'sync') { if (syncOn()) syncNow(true); else { leave(); view.setOpen = Object.assign(view.setOpen || {}, { sync: true }); openDetail({ type: 'settings' }); } }
+  if (m === 'sync') { leave(); if (syncOn()) syncNow(true); openSyncDetails(); }
   if (m === 'cleanup') { leave(); startAreaEditor(null, 'cut'); }
   if (m === 'rangeEdit') { leave(); startAreaEditor(null, 'range'); }
   if (m === 'importOld') $('oldFile').click();
@@ -8977,8 +9395,8 @@ const SHORTCUTS = [
   { g: 'Anywhere', k: '/', t: 'Search', ctx: 'any,route,feature', run: () => { setCollapsed(false); $('q').focus(); $('q').select(); } },
   { g: 'Anywhere', k: '[', t: 'Hide or show the side panel', ctx: 'any,route,feature,draw', run: () => setCollapsed(!document.body.classList.contains('collapsed')) },
   { g: 'Anywhere', k: '1', t: 'Explore tab', ctx: 'any,route,feature', run: () => setTab('explore') },
-  { g: 'Anywhere', k: '2', t: 'Routes tab', ctx: 'any,route,feature', run: () => setTab('routes') },
-  { g: 'Anywhere', k: '3', t: 'Activity tab', ctx: 'any,route,feature', run: () => setTab('activity') },
+  { g: 'Anywhere', k: '2', t: 'Trips tab', ctx: 'any,route,feature', run: () => setTab('routes') },
+  { g: 'Anywhere', k: '3', t: 'Progress tab', ctx: 'any,route,feature', run: () => setTab('activity') },
   { g: 'Anywhere', k: 'T', t: 'Stats (open or close)', ctx: 'any,route,feature', run: () => { if ($('dash').hidden) openDash(); else closeDash(); } },
   { g: 'Anywhere', k: 'M', t: 'Menu', ctx: 'any,route,feature,draw', run: () => togglePop('menu') },
   { g: 'Anywhere', k: 'L', t: 'Map layers', ctx: 'any,route,feature', run: () => togglePop('layers') },
@@ -9245,14 +9663,14 @@ document.addEventListener('keydown', e => {
 function authCheck() { if (htmlCls.contains('authed') && !authValid()) lockNow(); }
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') authCheck(); });
 setInterval(authCheck, 60000);
-function logOut() { try { localStorage.removeItem(AUTH_KEY); sessionStorage.removeItem(GUEST_KEY); } catch (e) { /* private mode */ } location.reload(); }
-$('guestExit').addEventListener('click', () => { try { sessionStorage.removeItem(GUEST_KEY); } catch (e) { /* private mode */ } location.reload(); });
+function logOut() { if (SHARED) { location.href = location.pathname; return; } try { localStorage.removeItem(AUTH_KEY); sessionStorage.removeItem(GUEST_KEY); } catch (e) { /* private mode */ } location.reload(); }
+$('guestExit').addEventListener('click', () => { if (SHARED) { location.href = location.pathname; return; } try { sessionStorage.removeItem(GUEST_KEY); } catch (e) { /* private mode */ } location.reload(); });
 
 // ---- Guest view: nothing can be changed, saved or synced; photos are not shown ----
 const GUEST_ACTS = new Set(['back', 'actF', 'chipNext', 'close', 'dashClose', 'dashHikes', 'dashPrint', 'exClearAll', 'exMore', 'exReset', 'exSortMenu', 'exSortPick', 'exStatus',
   'gapZoom', 'hxMore', 'lpShow', 'more', 'openHistory', 'openReport', 'openStats', 'preview', 'repShow', 'repShowAll', 'reportPrint', 'showKeys', 'sumTog', 'trailReport',
-  'yrMetric', 'yrPick', 'zoom', 'zoomHike', 'ideaTab', 'loadForecast', 'rtSt', 'rtSort', 'rtClear', 'lineMode', 'rtSearch', 'rtMenu', 'rtSortPick', 'rtDirPick', 'rtYearPick', 'rtDistPick', 'rtDone', 'noSyncSnooze']);
-const GUEST_MENU = new Set(['stats', 'help', 'history', 'changes', 'logout']);
+  'yrMetric', 'yrPick', 'zoom', 'zoomHike', 'ideaTab', 'loadForecast', 'rtSt', 'rtSort', 'rtClear', 'lineMode', 'rtSearch', 'rtMenu', 'rtSortPick', 'rtDirPick', 'rtYearPick', 'rtDistPick', 'rtDone', 'noSyncSnooze', 'dayFocus', 'tab', 'shareAgain', 'shPlace']);
+const GUEST_MENU = new Set(SHARED ? ['stats', 'help', 'logout'] : ['stats', 'help', 'history', 'changes', 'logout']);
 let guestToastAt = 0;
 function guestNo() {
   if (!GUEST) return false;
@@ -9267,7 +9685,7 @@ function guestTidy() {
 }
 let GUEST_SNAP = null;   // the data as it was when guest view opened; any change is put back at once
 function guestRevert() {
-  guestNo();
+  if (!guestRevert.quiet) guestNo();
   if (!GUEST_SNAP) return;
   const keep = { osm: data.osm, photos: data.photos, parkOutline: data.parkOutline, parkSrc: data.parkSrc };
   data = Object.assign(normalize(JSON.parse(GUEST_SNAP)), keep);
@@ -9308,7 +9726,7 @@ function applyAllSynced(before) {
 // V21.2: areas with trails loaded on any device (data.tiles) load here too, first thing on open and whenever a sync brings more
 let tilesSyncBusy = false;
 async function syncLoadedTiles() {
-  if (GUEST || tilesSyncBusy || !navigator.onLine || !mapReady) return;
+  if ((GUEST && !SHARED) || TRAILVIEW || tilesSyncBusy || !navigator.onLine || !mapReady) return;
   if (!SNAPBOX) SNAPBOX = (await idbGet('snapBoxes')) || [];
   await regionsHere();
   const mine = SNAPBOX.map(b => b.k).filter(k => !(data.tiles || []).includes(k));   // areas loaded here before V21.2: add to the shared list
@@ -9318,9 +9736,9 @@ async function syncLoadedTiles() {
   if (!need.length) return;
   tilesSyncBusy = true; const job = { done: 0, total: need.length }; let trails = 0;
   try {
-    for (let i = 0; i < need.length; i += 4) { const r = await loadTiles(need.slice(i, i + 4), { msg: 'Loading the trails from your other devices…', job }); trails += r.trails; }
-    toast(`Trails from your other devices are loaded here too${trails ? ` (${trails.toLocaleString()} trails)` : ''}.`, 3500);
-  } finally { tilesSyncBusy = false; }
+    for (let i = 0; i < need.length; i += 4) { const r = await loadTiles(need.slice(i, i + 4), { msg: 'Syncing trails', job, keepPill: true }); trails += r.trails; }
+    loadPillDone(`✓ Trails synced${trails ? ` (${trails.toLocaleString()})` : ''}`);
+  } finally { tilesSyncBusy = false; pillSweep(); }
 }
 // Trail data regions added on any device download here too (once per session per region; not while you are editing)
 const REG_AUTO_TRIED = new Set(); let regAutoBusy = false;
@@ -9566,7 +9984,7 @@ async function syncNow(manual) {
     let done = false;
     for (let i = 0; i < 3 && !done; i++) done = await syncOnce();
     if (!done) throw new Error('GitHub was busy. Try again.');
-    sync.st.last = Date.now(); sync.st.authBad = false; sync.st.fails = 0; sync.st.err = ''; syncSaveState(); syncStatus(syncIdle());
+    sync.st.last = Date.now(); sync.st.authBad = false; sync.st.fails = 0; sync.st.err = ''; syncSaveState(); syncStatus(syncIdle()); shareAutoUpdate();
     if (manual) toast('Synced.');
   } catch (e) {
     sync.st.err = e.message || String(e); if (e.auth) sync.st.authBad = true; else sync.st.fails = (sync.st.fails || 0) + 1;
@@ -10042,31 +10460,35 @@ setTimeout(() => checkAppUpdate(), 4000);
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') checkAppUpdate(); });
 window.addEventListener('focus', () => checkAppUpdate());
 (async function start() {
-  try {
+  if (TRAILVIEW) await sharedTrailLoad();
+  else if (SHARED) await sharedAtlasLoad();
+  else try {
     const local = JSON.parse(localStorage.getItem(LS_KEY) || 'null');
     if (local && local.data && (local.savedAt || 0) > (data.editedAt || 0)) {
       const osm = data.osm, photos = data.photos; data = normalize(Object.assign({}, local.data, { osm, photos: local.refs || photos })); dirty = true;
       setTimeout(() => toast(window.matchMedia('(max-width:800px)').matches ? 'Restored your latest changes on this device.' : 'Restored your latest changes from this browser. Save the file to keep them in it.', 7000), 800);
     }
   } catch (e) { /* ignore */ }
-  if (!(data.osm && data.osm.features && data.osm.features.length)) { const cached = await idbGet('osm'); if (cached && cached.features) data.osm = cached; }
-  indexFeatures(); migrateV17();
+  if (!TRAILVIEW && !(data.osm && data.osm.features && data.osm.features.length)) { const cached = await idbGet('osm'); if (cached && cached.features) data.osm = cached; }
+  indexFeatures(); if (!SHARED) migrateV17();
   if (GUEST) GUEST_SNAP = JSON.stringify(syncPayload().data);   // V20.28
-  await hxLoad(); hxRebase();                                   // V20: changes from here on are recorded
+  if (!SHARED) { await hxLoad(); hxRebase(); }                  // V20: changes from here on are recorded
   await pmLoad();
   applyTheme();
   if (window.maplibregl) initMap(); else toast('The map engine could not load. Connect to the internet and reload.', 0);
-  if ((!data.parkOutline || data.parkSrc !== 'nps') && navigator.onLine) fetchParkOutline(true).catch(() => { /* unreachable: keeps what it has, retried next start */ });   // also replaces older outlines that were not from the official source
+  if (!TRAILVIEW && (!data.parkOutline || data.parkSrc !== 'nps') && navigator.onLine) fetchParkOutline(true).catch(() => { /* unreachable: keeps what it has, retried next start */ });   // also replaces older outlines that were not from the official source
   if (data.settings.collapsed === undefined && window.matchMedia('(max-width:800px)').matches) data.settings.collapsed = true;
   if (data.settings.collapsed) setCollapsed(true);
   updateSaveState(); renderSide(); tcObserve(); applyTitleCase($('side'));
   if (map) { map.on('move', () => { if (view.detail && view.detail.type === 'print') updatePrintFrame(); }); window.addEventListener('resize', updatePrintFrame); }
   if (syncOn()) { syncStatus(syncIdle()); syncNow(); } else updateSyncBanner();
-  if (!FEATS.length) setTimeout(() => { if (!FEATS.length) toast('No trail data on this device yet.', 0, { label: 'Download now', run: () => onAction('fetchAll') }); }, 1500);
+  if (TRAILVIEW) sharedTrailShow();
+  else if (SHARED) sharedRegionsFetch();
+  else if (!FEATS.length) setTimeout(() => { if (!FEATS.length) toast('No trail data on this device yet.', 0, { label: 'Download now', run: () => onAction('fetchAll') }); }, 1500);
   // Find unnamed peaks in the terrain once (quietly); Layers → Show on Map → Scan Again redoes it
-  if (FEATS.length && !data.identified && navigator.onLine) setTimeout(() => { if (!data.identified) identifyPeaks({ quiet: true, render: true }).catch(() => { /* offline: try next time */ }); }, 8000);
+  if (!SHARED && FEATS.length && !data.identified && navigator.onLine) setTimeout(() => { if (!data.identified) identifyPeaks({ quiet: true, render: true }).catch(() => { /* offline: try next time */ }); }, 8000);
   try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist(); } catch (e) { /* optional */ }
-  if (!DEVICE.name && !DEVICE.asked) setTimeout(() => { if ($('dlg').hidden) askDeviceName(true); }, 2500);   // V20: name each device once
+  if (!SHARED && !DEVICE.name && !DEVICE.asked) setTimeout(() => { if ($('dlg').hidden) askDeviceName(true); }, 2500);   // V20: name each device once
 })();
 </script>
 </body>
