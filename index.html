@@ -15,7 +15,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Teton Atlas">
 <script>/* V20.28: log in. Owner PIN keeps this browser logged in for 7 days; guest PIN = read-only, no photos, until the tab/app is closed.
- V23: a shared link (#trail=… one trail, ?share=… the whole atlas) opens read only without a PIN and never touches this browser's own data */try{var _cl=document.documentElement.classList,_tv=/^#trail=/.test(location.hash),_sh=/[?&]share=[\w-]+/.test(location.search);if(_tv||_sh){_cl.add('guest','shared');if(_tv)_cl.add('trailview')}else{var _a=JSON.parse(localStorage.getItem('teton-auth-v1')||'null'),_g=sessionStorage.getItem('teton-guest-v1');_cl.add(_a&&_a.until>Date.now()?'authed':_g?'guest':'locked')}}catch(e){document.documentElement.classList.add('locked')}</script>
+ V23: a shared link (#trail=… one trail, ?share=… the whole atlas) opens read only without a PIN and never touches this browser's own data */try{var _cl=document.documentElement.classList,_tv=/^#trail=/.test(location.hash)||/[?&]t=[\w-]+/.test(location.search),_sh=/[?&]share=[\w-]+/.test(location.search);if(_tv||_sh){_cl.add('guest','shared');if(_tv)_cl.add('trailview')}else{var _a=JSON.parse(localStorage.getItem('teton-auth-v1')||'null'),_g=sessionStorage.getItem('teton-guest-v1');_cl.add(_a&&_a.until>Date.now()?'authed':_g?'guest':'locked')}}catch(e){document.documentElement.classList.add('locked')}</script>
 <script>try{var _th=localStorage.getItem('teton-theme')||'auto';document.documentElement.setAttribute('data-theme',_th==='auto'?(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'):_th)}catch(e){}</script>
 <link rel="stylesheet" href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css">
 <script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
@@ -967,7 +967,7 @@ a.srow[data-open]:hover{background:var(--hover)}
 <script>
 'use strict';
 // ================= Config =================
-const APP_VERSION = 'V23.1';
+const APP_VERSION = 'V23.2';
 // Rough outline of the Teton Range (Teton Pass to Conant Pass, Jackson Hole side and Teton Valley side). Editable from the Layers panel.
 // Borders you can restyle (Layers -> Borders). Add an entry here to make another outline styleable.
 const BORDERS = [
@@ -1024,7 +1024,7 @@ const OFF_TILE_KB = 25; // rough average for one terrain tile, shown as an estim
 const OFF_MAX_TILES = 4000;
 const GUEST = document.documentElement.classList.contains('guest');   // V20.28: guest view (read only, no photos)
 const SHARED = document.documentElement.classList.contains('shared'), TRAILVIEW = document.documentElement.classList.contains('trailview');   // V23: opened from a share link
-const SHARE_ID = (/[?&]share=([\w-]+)/.exec(location.search) || [])[1] || '';
+const SHARE_ID = (/[?&]share=([\w-]+)/.exec(location.search) || [])[1] || '', TRAIL_ID = (/[?&]t=([\w-]+)/.exec(location.search) || [])[1] || '';
 const LS_KEY = 'teton-atlas-v1'; // shared with V1/V2 so unsaved data carries forward
 const IDB_NAME = 'teton-atlas';
 const FONT = ['Noto Sans Bold'];
@@ -1091,6 +1091,13 @@ const BASES = {
 };
 const isVectorBase = k => !!(BASES[k] && BASES[k].vector);
 const VERSIONS = [
+  { v: 'V23.2', notes: [
+    'Share is simpler: a small sheet with the link, Copy Link (copies only the link) and Send… (your phone\'s share sheet with one line: the trail\'s name, miles and days).',
+    'Short links: with sync connected and the token allowed to make gists, a shared trail link is short (…/teton-atlas/?t=…). Sharing the same trail again reuses it. Without that permission the long link still works.',
+    'Opening the app no longer re-checks or reloads trails from your other devices every time: this device remembers when everything is loaded and only looks again when the list changes. Areas that fail wait longer each time (10 min → 1 h → 6 h → a day). It runs quietly, with no progress pill.',
+    'Fixed a bug where saved trail areas stored a trail count in place of their north edge.',
+    'Elevation chart: the readout shows only while you press or drag, stays where you let go, and goes away when you tap elsewhere or drag off the chart. The distance axis now matches the hike\'s length, and day bands and per-day climbing line up with the days.',
+  ] },
   { v: 'V23.1', notes: [
     'Hike and route pages are cleaner, especially on a phone: no search or tabs at the top, and on a phone no bottom toolbar or map buttons while the page is open.',
     'Share (↗) and a ⋯ menu sit at the top right next to Save. The ⋯ menu has Trim or Add, Trip Report, Export GPX, Show the Actual GPS / Completed Line, Attach a GPX, Start in Google Maps and Delete (routes: Edit, Preview in 3D, GPX for Watch, I Hiked This, Hide, Delete). The row of buttons under the chart is gone.',
@@ -4089,8 +4096,9 @@ function chartHTML(prof, breaks, opts) {
   const bands = isDays && bs.length ? edges.slice(0, -1).map((a, k) => `<rect x="${X(a).toFixed(1)}" y="0" width="${(X(edges[k + 1]) - X(a)).toFixed(1)}" height="${H}" fill="${DAY_COLORS[k % DAY_COLORS.length]}" fill-opacity="0.16"/>`).join('') : '';
   const brk = bs.map(b => `<line x1="${X(b)}" x2="${X(b)}" y1="0" y2="${H}" stroke="${isDays ? '#e65100' : '#9a9a94'}" stroke-width="${isDays ? 1.6 : 1.2}" ${isDays ? '' : 'stroke-dasharray="4 4"'} vector-effect="non-scaling-stroke"/>`).join('');
   const dayLbl = '' && isDays && bs.length ? `<div class="chdays">${edges.slice(0, -1).map((a, k) => `<span style="left:${(X(a) / W * 100).toFixed(2)}%;width:${((X(edges[k + 1]) - X(a)) / W * 100).toFixed(2)}%"><b style="background:${DAY_COLORS[k % DAY_COLORS.length]}">Day ${k + 1}</b></span>`).join('')}${bs.map(b => `<i style="left:${(X(b) / W * 100).toFixed(2)}%">⛺</i>`).join('')}</div>` : '';
-  const ticks = [0, 0.25, 0.5, 0.75, 1].map(t => `<span>${(total * t / M_PER_MI).toFixed(1)} mi</span>`).join('');
-  setTimeout(() => wireChart(id, pts, total, W), 0);
+  const sc = opts && opts.len ? opts.len / total : 1;   // V23.2: label distances on the real line, not the resampled one
+  const ticks = [0, 0.25, 0.5, 0.75, 1].map(t => `<span>${(total * sc * t / M_PER_MI).toFixed(1)} mi</span>`).join('');
+  setTimeout(() => wireChart(id, pts, total, W, sc), 0);
   return `<div class="chart" id="${id}">
     <div style="position:relative">
       <svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" style="height:${H}px">${bands}${grid}${brk}<path d="${area}" fill="#f2f2ee"/><path d="${path}" fill="none" stroke="#1b1b1b" stroke-width="2.2" vector-effect="non-scaling-stroke"/><line class="cur" y1="0" y2="${H}" stroke="#1b1b1b" vector-effect="non-scaling-stroke" visibility="hidden"/></svg>
@@ -4100,7 +4108,8 @@ function chartHTML(prof, breaks, opts) {
     <div class="small muted" style="display:flex;justify-content:space-between;margin-top:6px">${ticks}</div>
   </div>`;
 }
-function wireChart(id, pts, total, W) {
+function wireChart(id, pts, total, W, sc) {
+  sc = sc || 1;
   const el = $(id); if (!el) return;
   const svg = el.querySelector('svg'), tip = el.querySelector('.tip'), cur = el.querySelector('.cur');
   // Pointer events so a finger can scrub the chart on iPhone (vertical swipes still scroll the panel)
@@ -4111,13 +4120,25 @@ function wireChart(id, pts, total, W) {
     const grade = b.d > a.d ? (b.e - a.e) / (b.d - a.d) * 100 : 0;
     cur.setAttribute('x1', best.d / total * W); cur.setAttribute('x2', best.d / total * W); cur.setAttribute('visibility', 'visible');
     tip.hidden = false;
-    tip.textContent = `${(best.d / M_PER_MI).toFixed(2)} mi · ${fmtFt(best.e)} ft · ${grade < 0 ? '−' : '+'}${Math.abs(grade).toFixed(0)}%`;
+    tip.textContent = `${(best.d * sc / M_PER_MI).toFixed(2)} mi · ${fmtFt(best.e)} ft · ${grade < 0 ? '−' : '+'}${Math.abs(grade).toFixed(0)}%`;
     { const cw = el.clientWidth, tw = tip.offsetWidth, x = best.d / total * cw; tip.style.left = Math.max(tw / 2, Math.min(cw - tw / 2, x)) + 'px'; }   // V23.1: stay inside the chart
     setHover(best.c);
   };
-  svg.addEventListener('pointerdown', e => { if (e.pointerType !== 'mouse') show(e.clientX); });
-  svg.addEventListener('pointermove', e => show(e.clientX));
-  svg.addEventListener('pointerleave', e => { if (e.pointerType === 'mouse') { tip.hidden = true; cur.setAttribute('visibility', 'hidden'); setHover(null); } });
+  // V23.2: the readout only shows while you press or drag on the chart, and stays where you let go.
+  // It goes away when you drag off the chart, or press anywhere else. Just hovering shows nothing.
+  const hide = () => { tip.hidden = true; cur.setAttribute('visibility', 'hidden'); setHover(null); };
+  let down = false;
+  svg.addEventListener('pointerdown', e => { down = true; try { svg.setPointerCapture(e.pointerId); } catch (err) {} show(e.clientX); });
+  svg.addEventListener('pointermove', e => {
+    if (!down) return;
+    const r = svg.getBoundingClientRect();
+    if (e.clientX < r.left - 8 || e.clientX > r.right + 8 || e.clientY < r.top - 30 || e.clientY > r.bottom + 30) { down = false; hide(); return; }
+    show(e.clientX);
+  });
+  svg.addEventListener('pointerup', () => { down = false; });
+  svg.addEventListener('pointercancel', () => { down = false; hide(); });   // the page started scrolling instead
+  const outside = e => { if (!document.body.contains(el)) { document.removeEventListener('pointerdown', outside, true); return; } if (!tip.hidden && !el.contains(e.target)) hide(); };
+  document.addEventListener('pointerdown', outside, true);
 }
 const statHTML = (val, unit, label) => `<div class="stat"><b>${val}${unit ? `<small>${unit}</small>` : ''}</b><div>${label}</div></div>`;
 const ICON = {
@@ -4153,11 +4174,12 @@ function hikeDays(t, line, prof, breaks, timed) {
   if (line.length < 2) return null;
   const total = lineLen(line), edges = [0, ...breaks.filter(b => b > 0 && b < total), total];
   if (edges.length < 3) return null;
+  const pk = prof.length > 1 ? prof[prof.length - 1].d / total : 1;   // V23.2: the profile is resampled (smoother, a bit shorter): map day edges onto it
   const cum = [0]; for (let i = 1; i < line.length; i++) cum[i] = cum[i - 1] + dist(line[i - 1][1], line[i - 1][0], line[i][1], line[i][0]);
   const days = [];
   for (let k = 0; k < edges.length - 1; k++) {
-    const a = edges[k], b = edges[k + 1], c = prof.length > 1 ? climb(prof, a, b) : { gain: 0, loss: 0 };
-    let hi = -Infinity; for (const p of prof) if (p.d >= a && p.d <= b && p.e > hi) hi = p.e;
+    const a = edges[k], b = edges[k + 1], c = prof.length > 1 ? climb(prof, a * pk, b * pk) : { gain: 0, loss: 0 };
+    let hi = -Infinity; for (const p of prof) if (p.d >= a * pk && p.d <= b * pk && p.e > hi) hi = p.e;
     let t0 = null, t1 = null, mov = 0, prev = null;
     for (let i = 0; i < line.length; i++) {
       if (cum[i] < a - 1 || cum[i] > b + 1) continue;
@@ -4171,7 +4193,7 @@ function hikeDays(t, line, prof, breaks, timed) {
       start: hasT ? t0 * 1000 : null, end: hasT ? t1 * 1000 : null, mov: hasT && mov > 60 ? mov * 1000 : null,
       date: hasT ? localDate(t0 * 1000) : (t.date ? localDate(Date.parse(t.date + 'T12:00:00Z') + k * 864e5) : '') });
   }
-  return { breaks: edges.slice(1, -1), days };
+  return { breaks: edges.slice(1, -1), pbreaks: edges.slice(1, -1).map(x => x * pk), days };
 }
 function daysCardHTML(t, info) {
   const n = info.days.length, tot = info.days.reduce((a, x) => { a.len += x.len; a.gain += x.gain; return a; }, { len: 0, gain: 0 });
@@ -4248,28 +4270,56 @@ async function trailShareURL(kind, id) {
   const o = trailShareObj(kind, id); if (!o) return null;
   return location.origin + location.pathname + '#trail=' + await packTrail(o);
 }
-async function shareLink(url, title, text) {
-  if (navigator.share && matchMedia('(hover:none)').matches) { try { await navigator.share({ title, text, url }); return; } catch (e) { if (e && e.name === 'AbortError') return; } }
-  let copied = false; try { await navigator.clipboard.writeText(url); copied = true; } catch (e) { /* not allowed: show the link to copy by hand */ }
+// V23.2: one small sheet: Copy Link copies only the link; Send… opens the phone's share sheet with a one-line message (the trail's name and size)
+function shareLink(url, title, text) {
   const d = $('dlg'); d.hidden = false;
-  d.innerHTML = `<div class="dlg-card" role="dialog" aria-modal="true"><div class="dlg-t">${esc(title)}</div><div class="dlg-b">${copied ? 'Link copied. Paste it in a text or email.' : 'Copy this link and send it.'} ${esc(text || '')}</div>
-    <div class="linkbox"><input id="shareUrl" readonly value="${esc(url)}"><button class="btn" id="shareCopy">Copy</button></div>
-    <div class="dlg-a"><button class="btn primary" id="shareOk">Done</button></div></div>`;
-  const inp = $('shareUrl'); setTimeout(() => { inp.focus(); inp.select(); }, 30);
-  $('shareCopy').onclick = async () => { try { await navigator.clipboard.writeText(url); toast('Link copied.', 1800); } catch (e) { inp.select(); document.execCommand && document.execCommand('copy'); toast('Link copied.', 1800); } };
-  $('shareOk').onclick = () => { d.hidden = true; d.innerHTML = ''; };
-  d.onclick = e => { if (e.target === d) { d.hidden = true; d.innerHTML = ''; } };
+  d.innerHTML = `<div class="dlg-card" role="dialog" aria-modal="true"><div class="dlg-t">${esc(title)}</div>
+    <div class="linkbox"><input id="shareUrl" readonly value="${esc(url)}"></div>
+    <div class="dlg-a"><button class="btn" id="shareClose">Close</button><button class="btn${navigator.share ? '' : ' primary'}" id="shareCopy">Copy Link</button>${navigator.share ? '<button class="btn primary" id="shareSend">Send…</button>' : ''}</div></div>`;
+  const close = () => { d.hidden = true; d.innerHTML = ''; };
+  $('shareCopy').onclick = async () => {
+    let ok = false; try { await navigator.clipboard.writeText(url); ok = true; } catch (e) { const inp = $('shareUrl'); inp.focus(); inp.select(); try { ok = document.execCommand('copy'); } catch (e2) {} }
+    toast(ok ? 'Link copied.' : 'Select the link and copy it.', 1800); if (ok) close();
+  };
+  if ($('shareSend')) $('shareSend').onclick = async () => { try { await navigator.share(text ? { title, text, url } : { title, url }); close(); } catch (e) { /* cancelled */ } };
+  $('shareClose').onclick = close;
+  d.onclick = e => { if (e.target === d) close(); };
+}
+// V23.2: short links. With sync connected (and the token allowed to make gists), the trail goes in a small secret gist and the link is
+// …/teton-atlas/?t=<gist id>. Without that, the trail stays inside a long link (#trail=…), which works the same.
+async function trailShortURL(kind, id) {
+  const o = trailShareObj(kind, id); if (!o) return null;
+  const packed = await packTrail(o), long = location.origin + location.pathname + '#trail=' + packed;
+  if (GUEST || !syncOn() || !navigator.onLine) return long;
+  const key = kind + ':' + id, sig = tilesSig([packed]), cache = data.settings.trailGists || {}, hit = cache[key];
+  if (hit && hit.sig === sig) return location.origin + location.pathname + '?t=' + hit.id;
+  const body = { description: 'Teton Atlas trail: ' + (o.n || 'Trail'), files: { 'trail.txt': { content: packed } } };
+  try {
+    let res = hit ? await gh('gists/' + hit.id, { api: true, method: 'PATCH', body: JSON.stringify(body), headers: { 'Content-Type': 'application/json' } }) : null;
+    if (!res || res.status === 404) res = await gh('gists', { api: true, method: 'POST', body: JSON.stringify(Object.assign(body, { public: false })), headers: { 'Content-Type': 'application/json' } });
+    if (!res.ok) return long;
+    const gid = hit && res.status !== 201 ? hit.id : (await res.json()).id;
+    data.settings.trailGists = Object.assign({}, cache, { [key]: { id: gid, sig } }); touch({ noRender: true });
+    return location.origin + location.pathname + '?t=' + gid;
+  } catch (e) { return long; }
 }
 async function shareTrail(kind, id) {
-  const url = await trailShareURL(kind, id); if (!url) return;
-  const nm = (kind === 'route' ? (findRoute(id) || {}).name : (findTrack(id) || {}).name) || 'Trail';
-  shareLink(url, 'Share ' + nm, 'They see this trail only (map, miles, days and elevation), and can pass it on. Nothing else in your atlas is in the link.');
+  const o = kind === 'route' ? findRoute(id) : findTrack(id); if (!o) return;
+  toast('Making the link…', 0);
+  const url = await trailShortURL(kind, id); $('toast').hidden = true; if (!url) return;
+  const nm = o.name || 'Trail', st = kind === 'route' ? { len: lineLen(routeLine(o)) } : trackStatsSafe(o), n = kind === 'route' ? routeBreaks(o).length + 1 : (o.nights || 0) + 1;
+  shareLink(url, nm, `${nm} · ${fmtMi(st.len)} mi${n > 1 ? ` · ${n} days` : ''}`);
 }
 // The person who opens the link: one track, nothing downloaded, nothing saved
 let SHARED_TRAIL = null;
 async function sharedTrailLoad() {
   let o = null;
-  try { o = await unpackTrail(decodeURIComponent(location.hash.slice(7))); } catch (e) { console.warn('share', e); }
+  try {
+    if (TRAIL_ID) {   // short link: the trail is in a small gist
+      const r = await fetch('https://api.github.com/gists/' + encodeURIComponent(TRAIL_ID), { headers: { Accept: 'application/vnd.github+json' } });
+      if (r.ok) { const g = await r.json(), f = g.files && g.files['trail.txt']; const txt = f && (f.truncated ? await (await fetch(f.raw_url)).text() : f.content); if (txt) o = await unpackTrail(txt.trim()); }
+    } else o = await unpackTrail(decodeURIComponent(location.hash.slice(7)));
+  } catch (e) { console.warn('share', e); }
   data = normalize({});
   data.settings.autoTrails = false; data.settings.collapsed = false;
   if (!o || !o.s || !o.s.length) { SHARED_TRAIL = { bad: true }; return; }
@@ -4302,7 +4352,7 @@ function pageShared() {
     <div class="stats">${statHTML(fmtMi(len), 'mi', 'Length')}${statHTML(fmtFt(c.gain), 'ft', 'Elev. gain')}${statHTML(c.max ? fmtFt(c.max) : '—', 'ft', 'High point')}</div>
     <div class="shv-btns"><a class="btn primary" href="https://www.google.com/maps/search/?api=1&query=${start[1].toFixed(5)},${start[0].toFixed(5)}" target="_blank" rel="noopener">📍 Start in Google Maps</a><button class="btn" data-act="shareAgain">↗ Share This Trail</button></div>
     ${info ? daysCardHTML(t, info) : ''}
-    ${prof.length > 1 ? chartHTML(prof, info ? info.breaks : [], { days: !!info }) : ''}
+    ${prof.length > 1 ? chartHTML(prof, info ? info.pbreaks : [], { days: !!info, len }) : ''}
     ${S.places.length ? `<h2 class="sec">On This Trail <span class="small muted">${S.places.length}</span></h2><div class="shv-pl">${S.places.map((p, i) => `<button data-act="shPlace" data-i="${i}"><span>${kindInfo(p[1]).icon}</span><span>${esc(p[0])}</span><small>${p[4] ? fmtFt(p[4]) + ' ft' : kindInfo(p[1]).label}</small></button>`).join('')}</div>` : ''}
     <div class="shv-foot">Shared from Teton Atlas · read only</div></div>`;
 }
@@ -4397,7 +4447,7 @@ function shareSnapshot() {
   delete d.trash; delete d.rangePrev; delete d.savedMaps;
   for (const p of d.pins || []) { delete p.photos; delete p.photo; }
   for (const t of d.tracks || []) { delete t.photos; }
-  if (d.settings) delete d.settings.shareGist;
+  if (d.settings) { delete d.settings.shareGist; delete d.settings.trailGists; }
   return { app: 'teton-atlas', kind: 'share', at: Date.now(), data: d };
 }
 const shareURL = id => location.origin + location.pathname + '?share=' + id;
@@ -4442,7 +4492,7 @@ async function shareAtlasDlg() {
     const b = e.target.closest('[data-sh]'); if (!b) return; const k = b.dataset.sh;
     if (k === 'close') { d.hidden = true; d.innerHTML = ''; return; }
     if (k === 'copy') { const inp = $('shareUrl'); try { await navigator.clipboard.writeText(inp.value); toast('Link copied.', 1800); } catch (err) { inp.select(); } return; }
-    if (k === 'send') { const id = data.settings.shareGist.id; d.hidden = true; d.innerHTML = ''; shareLink(shareURL(id), 'Share My Atlas', 'They can look around, read only, without photos.'); return; }
+    if (k === 'send') { const id = data.settings.shareGist.id; d.hidden = true; d.innerHTML = ''; shareLink(shareURL(id), 'Teton Atlas', 'My Teton Atlas (read only)'); return; }
     if (k === 'make' || k === 'update') { draw('', true); try { await sharePublish(); draw(k === 'make' ? 'Link ready. Send it to anyone you like.' : 'Updated.'); } catch (err) { draw(err.message); } return; }
     if (k === 'stop') {
       const id = data.settings.shareGist.id;
@@ -4531,10 +4581,10 @@ async function loadTiles(keys, opts) {
       try { json = await overpass(overpassQuery(b.s, b.w, b.n, b.e)); job.done++; }
       catch (e) { job.done++; TILE_FAIL[k] = Date.now() + 2 * 60e3; failed++; lastErr = e; if (opts.throwErr && !done) throw e; continue; }   // V21: 2 minutes (was 10)
       const fs = buildFeatures(json.elements); got.push(...fs);
-      boxes.push({ k, s: b.s, w: b.w, n: b.n, e: b.e, at: Date.now(), v: 212, n: fs.length }); done++;
+      boxes.push({ k, s: b.s, w: b.w, n: b.n, e: b.e, at: Date.now(), v: 212, cnt: fs.length }); done++;   // V23.2: the count used to overwrite n (the north edge)
     }
   } finally { keys.forEach(k => TILE_LOADING.delete(k)); if (!opts.quiet && job.done >= job.total && !opts.keepPill) loadPillDone(); }
-  if (failed) {
+  if (failed && !opts.noFailToast) {
     toast(`Could not load trails and roads for ${failed} area${failed === 1 ? '' : 's'} here (${lastErr ? lastErr.message : 'no answer'}). Trying again in 2 minutes; snapping fills in then.`, 7000);
     clearTimeout(loadTiles.retry); loadTiles.retry = setTimeout(() => { autoLoadView(); if (editor) editor.legs.forEach((l, k) => { if (l && l.off && editor.wps[k + 1] && editor.wps[k + 1].snap) snapFetchLeg(k); }); }, 2 * 60e3 + 1000);
   }
@@ -4548,7 +4598,7 @@ async function loadTiles(keys, opts) {
   // V21.2: the list of areas with trails loaded syncs (data.tiles), so every device loads the same areas
   if (!GUEST) { const known = new Set(data.tiles || []); const add = boxes.map(x => x.k).filter(k => !known.has(k)); if (add.length) { data.tiles = (data.tiles || []).concat(add); touch({ noRender: true }); } }
   data.osm = { fetchedAt: (data.osm && data.osm.fetchedAt) || Date.now(), features: [...have.values()] };
-  await idbPut('snapBoxes', SNAPBOX); await idbPut('osm', data.osm);
+  await idbPut('osm', data.osm); await idbPut('snapBoxes', SNAPBOX);   // V23.2: trails first, so an area is never marked loaded without its trails
   indexFeatures(); updateSources(); applyCoverage();
   for (const t of data.tracks) if (!t.planned && t.approved !== false) matchTrack(t);
   // every snapped leg that had to be drawn straight is worked out again with the new trails and roads
@@ -7478,7 +7528,7 @@ function pageRoute(d) {
     ${titleInputHTML(r.name, 'Route name')}
     <div class="d-sub">Route · created ${fmtDate(r.created)}</div>
     <div class="stats">${statHTML(fmtMi(len), 'mi', 'Length')}${statHTML(fmtFt(c.gain), 'ft', 'Elev. gain')}${statHTML(estTime(len, c.gain), 'hr', 'Est. time')}${statHTML(segs.length, '', segs.length > 1 ? 'Segments' : 'Segment')}</div>
-    ${chartHTML(prof, breaks, { days: true })}
+    ${chartHTML(prof, breaks.map(x => x * (prof.length > 1 ? prof[prof.length - 1].d / (len || 1) : 1)), { days: true, len })}
     ${(() => { const pl = routeHike(r); if (pl) { const ty = hikeType(pl); return `<div class="stcard"><div class="row" style="margin:0;align-items:center"><span class="si" style="width:10px;height:10px;border-radius:50%;background:${HIKE_TYPES[ty].color};flex:none"></span><div style="flex:1"><b>${HIKE_TYPES[ty].label}</b><div class="small muted">${pl.date ? fmtDate(pl.date) : 'No date yet'}. ${ty === 'completed' ? 'You hiked this route.' : 'This route already has a plan.'}</div></div><button class="btn primary sm" data-act="openPlan" data-id="${pl.id}">${ty === 'completed' ? 'Open Hike' : 'Open Plan'}</button></div></div>`; } return `<div class="stcard"><div class="seg2 stseg">${['potential', 'planned', 'completed'].map(k => `<button data-act="${k === 'completed' ? 'hikedRoute' : 'planRoute'}" data-k="${k}" class="${k === 'potential' ? 'on' : ''}" style="--c:${HIKE_TYPES[k].color}"><span class="si" style="background:${HIKE_TYPES[k].color}"></span>${HIKE_TYPES[k].label}</button>`).join('')}</div>
       <div class="small muted" style="margin-top:6px">A route is a Potential idea until you pick a status: Planned asks for a date, Completed logs it as a hike.</div></div>`; })()}
     ${sect('rseg', 'Segments', segs.length, `${segs.map((s, i) => { const camp = segs.length > 1 && i < segs.length - 1 ? (r.wps.filter(w => w.brk)[i] || {}).camp : null; return segHTML(segs.length > 1 ? ((r.dayNames || [])[i] || 'Day ' + (i + 1)) : 'Full route', DAY_COLORS[i % DAY_COLORS.length], s) + (segs.length > 1 ? `<div class="row" style="margin:-2px 0 6px 17px"><button class="btn sm" data-act="gpxDay" data-i="${i}">GPX for Day ${i + 1}</button></div>` : '') + (segs.length > 1 && i < segs.length - 1 ? `<div class="camprow"><span>⛺</span><b>Night ${i + 1}</b><span class="small muted">${esc(camp || 'Camp (name it in Edit Route)')}</span></div>` : ''); }).join('')}
@@ -7726,7 +7776,7 @@ function pageTrack(d) {
     ${statusCard}
     <div class="stats">${statHTML(fmtMi(len), 'mi', 'Length')}${statHTML(fmtFt(c.gain), 'ft', 'Elev. gain')}${dur ? statHTML(dur, '', 'Time') : statHTML(estTime(len, c.gain), 'hr', 'Est. time')}${statHTML(placeCount, '', 'Places')}</div>
     ${measured ? '<div class="small muted" style="margin:-14px 0 14px">ⓘ Distance and climbing are measured on your GPS line; the blue trail line decides which places are credited.</div>' : hasGps && !t.planned ? '<div class="small muted" style="margin:-14px 0 14px">ⓘ Your GPS recording stops early, so distance and climbing are measured on the completed trail line.</div>' : ''}
-    ${prof.length > 1 ? chartHTML(dayInfo ? dayInfo.prof : prof, dayInfo ? dayInfo.breaks : breaks, { days: !!dayInfo || !!t.planned }) : '<div class="empty small">This hike has no active path right now. Open Trim or Add and restore the cut-away parts.</div>'}
+    ${prof.length > 1 ? chartHTML(dayInfo ? dayInfo.prof : prof, dayInfo ? dayInfo.pbreaks : breaks.map(x => x * (prof.length > 1 ? prof[prof.length - 1].d / (lineLen(line) || 1) : 1)), { days: !!dayInfo || !!t.planned, len: lineLen(line) }) : '<div class="empty small">This hike has no active path right now. Open Trim or Add and restore the cut-away parts.</div>'}
     ${dayInfo ? daysCardHTML(t, dayInfo) : ''}
     ${canAttach(t) ? (() => { const ups = data.tracks.filter(u => u.approved === false && !u.planned && u.id !== t.id);
       return `<div class="row attachrow" style="margin:-4px 0 12px;gap:8px;flex-wrap:wrap"><button class="btn sm" data-act="attachGpx">📡 ${hasGps ? 'Replace the GPS Recording' : 'Attach a GPX Recording'}</button>${ups.length ? `<select id="attachPick" style="flex:1;min-width:150px"><option value="">or use an uploaded GPX…</option>${ups.map(u => `<option value="${u.id}">${esc(u.name)} · ${fmtDate(u.date)}</option>`).join('')}</select>` : ''}</div>`; })() : ''}
@@ -8526,7 +8576,7 @@ function onAction(act, el) {
     case 'moreMenu': view.more = !view.more; renderSide(); break;
     case 'startMaps': { const ln = t ? statSegs(t).flatMap(sg => sg.pts) : r ? routeLine(r) : []; if (ln.length) window.open(`https://www.google.com/maps/search/?api=1&query=${ln[0][1].toFixed(5)},${ln[0][0].toFixed(5)}`, '_blank', 'noopener'); break; }
     case 'shareTrail': if (t) shareTrail('track', t.id); else if (r) shareTrail('route', r.id); break;
-    case 'shareAgain': shareLink(location.href, 'Share ' + (SHARED_TRAIL && SHARED_TRAIL.t ? SHARED_TRAIL.t.name : 'this trail'), 'Anyone with the link sees this trail.'); break;
+    case 'shareAgain': { const st = SHARED_TRAIL && SHARED_TRAIL.t; shareLink(location.href, st ? st.name : 'Trail', st ? `${st.name} · ${fmtMi(lineLen(joinLegs(st.segments.map(x => ({ pts: x.pts })))))} mi` : ''); break; }
     case 'shPlace': { const p = SHARED_TRAIL && SHARED_TRAIL.places[+el.dataset.i]; if (p) map.flyTo({ center: [p[2], p[3]], zoom: Math.max(map.getZoom(), 14), duration: 900 }); break; }
     case 'tab': setTab(el.dataset.k); break;
     case 'rtMove': rtMove(el.dataset.k, +el.dataset.d); break;
@@ -9762,14 +9812,27 @@ async function syncLoadedTiles() {
   const mine = SNAPBOX.map(b => b.k).filter(k => !(data.tiles || []).includes(k));   // areas loaded here before V21.2: add to the shared list
   if (mine.length) { data.tiles = (data.tiles || []).concat(mine); touch({ noRender: true }); }
   const c = map.getCenter(), mid = k => { const [y, x] = k.split(',').map(Number); return Math.hypot((x + 0.5) * TILE - c.lng, (y + 0.5) * TILE - c.lat); };
-  const need = (data.tiles || []).filter(k => !tileLoaded(k) && !(TILE_FAIL[k] > Date.now()) && !TILE_LOADING.has(k)).sort((p, q) => mid(p) - mid(q));
-  if (!need.length) return;
-  tilesSyncBusy = true; const job = { done: 0, total: need.length }; let trails = 0;
-  try {
-    for (let i = 0; i < need.length; i += 4) { const r = await loadTiles(need.slice(i, i + 4), { msg: 'Syncing trails', job, keepPill: true }); trails += r.trails; }
-    loadPillDone(`✓ Trails synced${trails ? ` (${trails.toLocaleString()})` : ''}`);
-  } finally { tilesSyncBusy = false; pillSweep(); }
+  // V23.2: a flag on this device says "every area in the shared list is loaded here". If the list hasn't changed since, nothing is checked.
+  const sig = tilesSig(data.tiles) + '#' + SNAPBOX.length; if (sig === lsGet(TILES_OK_KEY)) return;   // (the box count catches trail storage being cleared)
+  const fails = lsJSON(TILES_FAIL_KEY), now = Date.now();
+  const need = (data.tiles || []).filter(k => !tileLoaded(k) && !(TILE_FAIL[k] > now) && !((fails[k] || {}).until > now) && !TILE_LOADING.has(k)).sort((p, q) => mid(p) - mid(q));
+  if (!need.length) { if (!(data.tiles || []).some(k => !tileLoaded(k))) lsSet(TILES_OK_KEY, sig); return; }
+  tilesSyncBusy = true; const job = { done: 0, total: need.length };
+  try {   // quietly, in the background: no progress pill for areas another device loaded
+    for (let i = 0; i < need.length; i += 4) await loadTiles(need.slice(i, i + 4), { quiet: true, job, noFailToast: true });
+  } finally {
+    tilesSyncBusy = false;
+    // areas that still failed wait longer each time (10 min, 1 h, 6 h, then a day) instead of retrying on every open
+    const f2 = lsJSON(TILES_FAIL_KEY); for (const k of need) { if (tileLoaded(k)) delete f2[k]; else { const n = ((f2[k] || {}).n || 0) + 1; f2[k] = { n, until: Date.now() + [10, 60, 360, 1440][Math.min(n, 4) - 1] * 60e3 }; } }
+    lsSet(TILES_FAIL_KEY, JSON.stringify(f2));
+    if (!(data.tiles || []).some(k => !tileLoaded(k))) lsSet(TILES_OK_KEY, tilesSig(data.tiles) + '#' + SNAPBOX.length);
+  }
 }
+const TILES_OK_KEY = 'teton-tiles-ok', TILES_FAIL_KEY = 'teton-tiles-fail';
+const tilesSig = list => { const a = [...new Set(list || [])].sort().join('|'); let h = 5381; for (let i = 0; i < a.length; i++) h = (h * 33 + a.charCodeAt(i)) | 0; return a.length + ':' + h; };
+const lsGet = k => { try { return localStorage.getItem(k); } catch (e) { return null; } };
+const lsSet = (k, v) => { try { localStorage.setItem(k, v); } catch (e) {} };
+const lsJSON = k => { try { return JSON.parse(localStorage.getItem(k) || '{}') || {}; } catch (e) { return {}; } };
 // Trail data regions added on any device download here too (once per session per region; not while you are editing)
 const REG_AUTO_TRIED = new Set(); let regAutoBusy = false;
 async function autoFetchRegions() {
@@ -10385,7 +10448,8 @@ function initMap() {
     setTimeout(() => { syncLoadedTiles().catch(e => console.warn('tiles', e)); }, 2500);   // V21.2: first thing after opening
     try { if (data.settings.terrain) set3D(true); } catch (e) { console.warn(e); }
     try { updateSources(); } catch (e) { console.error(e); }
-    (async () => { SNAPBOX = SNAPBOX || (await idbGet('snapBoxes')) || []; if (SNAPBOX.some(b => b.v !== 212)) { SNAPBOX = SNAPBOX.filter(b => b.v === 212); await idbPut('snapBoxes', SNAPBOX); } await regionsHere(); applyCoverage(); autoLoadView(); })().catch(e => console.warn('coverage', e));   // V20.13; V21.2: areas loaded before the timeout check (v !== 212) load again, so missing trails come back
+    (async () => { SNAPBOX = SNAPBOX || (await idbGet('snapBoxes')) || []; if (SNAPBOX.some(b => b.v !== 212)) { SNAPBOX = SNAPBOX.filter(b => b.v === 212); await idbPut('snapBoxes', SNAPBOX); }
+      { let fix = 0; for (const b of SNAPBOX) if (b.k && b.cnt == null) { const t = tBox(b.k); b.cnt = b.n; b.s = t.s; b.w = t.w; b.n = t.n; b.e = t.e; fix++; } if (fix) await idbPut('snapBoxes', SNAPBOX); }   /* V23.2: repair boxes whose north edge was a feature count */ await regionsHere(); applyCoverage(); autoLoadView(); })().catch(e => console.warn('coverage', e));   // V20.13; V21.2: areas loaded before the timeout check (v !== 212) load again, so missing trails come back
   };
   map.on('style.load', startOverlays);
   map.on('moveend', () => { if (mapReady) autoLoadView(); });

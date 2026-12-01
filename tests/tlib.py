@@ -21,7 +21,7 @@ def ways_in(s,w,n,e):
     # a far-away trail used for the "two loads at once" check
     if s<=45.05<=n and w<=-113.05<=e: out.append({'type':'way','id':9201,'tags':{'highway':'path','name':'Far Trail'},'geometry':[{'lat':45.05,'lon':-113.05},{'lat':45.06,'lon':-113.04}]})
     return out
-FAIL_NEXT=[0]; REMARK_NEXT=[0]; ONLY=[None]
+FAIL_NEXT=[0]; REMARK_NEXT=[0]; ONLY=[None]; KEEP_TILES=[False]
 OVQ=[]
 import re
 def overpass(route, req):
@@ -38,7 +38,10 @@ def dev(b, w=1300, h=900, cfg=None, name='d'):
     ctx.route('https://api.github.com/**', H.R.handle)
     for u in ['https://overpass-api.de/**','https://overpass.kumi.systems/**','https://maps.mail.ru/**']: ctx.route(u, overpass)
     for u,f,ct in LIBS: ctx.route(u, (lambda f,ct: (lambda r,q: r.fulfill(status=200, body=open(f,'rb').read(), headers={'content-type':ct})))(f,ct))
-    seed={'savedAt':atlas['savedAt'],'data':atlas['data'],'refs':None}
+    d0=dict(atlas['data'])
+    if not KEEP_TILES[0]: d0['tiles']=[]   # tests that count loads start with no synced areas
+    d0['settings']=dict(d0.get('settings',{}), tetonsOnly=True)   # the suites were written with Tetons Hikes Only on
+    seed={'savedAt':atlas['savedAt'],'data':d0,'refs':None}
     pre=f"localStorage.setItem('teton-atlas-v1', {json.dumps(json.dumps(seed))});localStorage.setItem('teton-auth-v1', JSON.stringify({{at:Date.now(),until:Date.now()+6048e5}}));localStorage.setItem('teton-device-v1', JSON.stringify({{id:'{name}',name:'{name}'}}));"+(f"localStorage.setItem('teton-sync-v1', {json.dumps(json.dumps(cfg))});" if cfg else "")+f"localStorage.setItem('teton-theme','dark');"
     ctx.add_init_script(f"if(!localStorage.getItem('__i')){{localStorage.clear();{pre}localStorage.setItem('__i','1');}}")
     pg.goto('http://127.0.0.1:8766/index.html')

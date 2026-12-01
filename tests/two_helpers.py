@@ -3,6 +3,8 @@ sys.path.insert(0,'.')
 from mock import Repo, serve
 from playwright.sync_api import sync_playwright
 atlas=json.load(open('/home/claude/teton-atlas-data/data/atlas.json'))
+# Keep the fixture stable as the user's real data changes: no synced trail areas, Tetons Hikes Only on (what the suites were written for)
+atlas['data']['tiles']=[]; atlas['data'].setdefault('settings',{})['tetonsOnly']=True
 history=open('/home/claude/teton-atlas-data/data/history.json').read()
 R=Repo(); R.put_file('data/atlas.json', json.dumps(atlas)); R.put_file('data/photos.json', json.dumps({'photos':{}})); R.put_file('data/history.json', history)
 results=[]

@@ -7,6 +7,7 @@ with sync_playwright() as p:
     A=dev(b, name='devA'); A.evaluate("data.settings.autoTrails=false; data.settings.tetonsOnly=false")
     chk('map style loads', ev(A,"!!map.getLayer('o-bg') && !!map.getLayer('trail-line')"))
     chk('tabs read Explore / Trips / Progress', ev(A,"[...document.querySelectorAll('[data-tab]')].map(x=>x.textContent.trim()).join('|')")=='Explore|Trips|Progress', ev(A,"[...document.querySelectorAll('[data-tab]')].map(x=>x.textContent.trim()).join('|')"))
+    A.evaluate("if(!data.tracks.some(t=>hikeType(t)==='uploaded')){const c=JSON.parse(JSON.stringify(data.tracks.find(t=>!t.planned&&t.approved!==false))); c.id='upl1'; c.name='Test Upload'; c.approved=false; data.tracks.push(c);} renderSide()")
     A.evaluate("setTab('routes')"); A.wait_for_timeout(300)
     chk('Trips has one New Trip button (no New Route / Plan a Trip)', ev(A,"document.querySelectorAll('#side [data-act=newTrip]').length===1 && !document.querySelector('#side [data-act=newRoute]') && !document.querySelector('#side .rt-new [data-act=planTrip]')"))
     chk('uploads waiting are pinned on top', ev(A,"!!document.querySelector('.rt-up') && document.querySelector('.rt-up').textContent.includes('1 upload')"), ev(A,"(document.querySelector('.rt-up')||{}).textContent"))
