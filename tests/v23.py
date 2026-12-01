@@ -13,7 +13,7 @@ with sync_playwright() as p:
     chk('uploads waiting are pinned on top', ev(A,"!!document.querySelector('.rt-up') && document.querySelector('.rt-up').textContent.includes('1 upload')"), ev(A,"(document.querySelector('.rt-up')||{}).textContent"))
     A.screenshot(path=S+'trips.png')
     A.evaluate("document.querySelector('[data-act=newTrip]').click()"); A.wait_for_timeout(200)
-    chk('New Trip opens a chooser with 3 choices', ev(A,"[...document.querySelectorAll('#dlg [data-ch]')].map(x=>x.dataset.ch).join(',')")=='plan,draw,gpx,', ev(A,"[...document.querySelectorAll('#dlg [data-ch]')].map(x=>x.dataset.ch).join(',')"))
+    chk('New Trip opens a chooser (plan, draw, gpx, AllTrails)', ev(A,"[...document.querySelectorAll('#dlg [data-ch]')].map(x=>x.dataset.ch).join(',')")=='plan,draw,gpx,at,', ev(A,"[...document.querySelectorAll('#dlg [data-ch]')].map(x=>x.dataset.ch).join(',')"))
     A.screenshot(path=S+'newtrip.png')
     A.evaluate("document.querySelector('#dlg [data-ch=plan]').click()"); A.wait_for_timeout(300)
     chk('Plan a Trip starts the editor in plan mode', ev(A,"!!(typeof editor!=='undefined' && editor && editor.plan)"), ev(A,"typeof editor!=='undefined' && editor && Object.keys(editor).slice(0,12)"))

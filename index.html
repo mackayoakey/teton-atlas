@@ -199,7 +199,7 @@ html.guest .menu-i:not([data-menu=stats]):not([data-menu=help]):not([data-menu=h
 html.guest #attachPick,html.guest .photos,html.guest .ph,html.guest .ph-add,html.guest img[data-ph]{display:none!important}
 html.guest #toolbar [data-mode],html.guest [data-act="newRoute"],html.guest [data-act="newTrip"],html.guest .rt-up .btn,html.guest .rt-mv,html.guest [data-act="planTrip"],html.guest [data-act="gpx"],html.guest [data-act="drawHike"],html.guest .acttop,html.guest #bottomImport{display:none!important}
 /* V20.28: Routes (all routes and hikes in one sortable, filterable list) */
-#loadpill{position:fixed;z-index:40;top:calc(env(safe-area-inset-top,0px) + 14px);left:50%;transform:translateX(-50%);display:grid;grid-template-columns:auto auto;align-items:center;gap:2px 10px;padding:7px 13px 8px;border-radius:999px;background:rgba(17,19,21,.86);color:#fff;font-size:12.5px;font-weight:650;box-shadow:0 4px 14px rgba(0,0,0,.25);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);pointer-events:none;white-space:nowrap;max-width:calc(100vw - 32px)}#loadpill[hidden]{display:none}#loadpill .lp-p{font-variant-numeric:tabular-nums;font-weight:750;opacity:.85}#loadpill i{grid-column:1/-1;height:3px;border-radius:3px;background:rgba(255,255,255,.18);overflow:hidden}#loadpill u{display:block;height:100%;background:#7cc4ff;border-radius:3px;transition:width .3s}#loadpill.ok i{display:none}#loadpill.ok{grid-template-columns:auto}@media (max-width:800px){#loadpill{top:auto;bottom:calc(var(--sab,0px) + 142px)}body:not(.collapsed) #loadpill{display:none}html.trailview #loadpill{display:none}html.trailview #topbar{display:none!important}html.trailview #map{top:0;bottom:auto;height:42vh;height:42dvh}html.trailview #side>*:not(#sideBody){display:none!important}html.trailview .mapbtn{top:calc(var(--sat) + 10px)}html.trailview #side{padding-top:0!important;top:calc(42vh - 14px);top:calc(42dvh - 14px);z-index:5;border-radius:16px 16px 0 0;box-shadow:0 -6px 20px rgba(0,0,0,.18)}html.trailview #sideBody{padding-top:14px}}html.trailview .tabs,html.trailview .search,html.trailview #toolbar,html.trailview #menuBtn,html.trailview #markersBtn,html.trailview #guestBar,html.trailview #brandPct,html.trailview #collapseBtn{display:none!important}html.shared #guestBar{font-size:12px}.shv .stats{margin-bottom:14px}.shv-k{font-size:12px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.04em;margin:2px 0 2px}.shv-btns{display:flex;gap:8px;margin:0 0 16px;flex-wrap:wrap}.shv-btns .btn{flex:1;min-width:130px;padding:11px 10px;display:flex;align-items:center;justify-content:center;gap:6px;text-decoration:none;white-space:nowrap;font-size:14px}.shv-pl{display:flex;flex-direction:column}.shv-pl button{display:flex;gap:10px;align-items:center;text-align:left;border:0;border-bottom:1px solid var(--line);background:none;color:var(--ink);padding:9px 2px;font:inherit;cursor:pointer}.shv-pl small{color:var(--muted);margin-left:auto;font-size:12px}.shv-foot{font-size:12px;color:var(--muted);margin:18px 0 6px;text-align:center}.linkbox{display:flex;gap:6px;margin-top:12px}.linkbox input{flex:1;min-width:0;font-size:12.5px}.acts{flex-wrap:wrap}.act{min-width:64px}@media (max-width:420px){.acts{gap:6px}.act{font-size:11.5px;padding:8px 2px}}.rt-new{display:flex;gap:8px;margin:14px 0 10px}.rt-new .btn{flex:1;padding:11px}.rt-up{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:0 0 10px;padding:9px 11px;border-radius:12px;background:#ea580c14;border:1px solid #ea580c40;font-size:13px}.rt-up b{color:#c2410c}.rt-up span{flex:1;min-width:150px}.rt-row .rt-mv{display:none}.rt-drag .rt-row{grid-template-columns:12px minmax(0,1fr) 72px 64px}@media (hover:none){.rt-drag .rt-row{grid-template-columns:12px minmax(0,1fr) 62px 56px 52px}.rt-row .rt-mv{display:flex;gap:2px}.rt-mv button{border:1px solid var(--line);background:var(--soft);border-radius:8px;width:24px;height:28px;font-size:12px;color:var(--ink);padding:0}}.rt-drag[draggable=true]{cursor:grab}.rt-drag.dragover{box-shadow:0 -2px 0 var(--accent,#1e6fe0)}.rt-drag.dragging{opacity:.4}.rt-sw{display:flex;align-items:center;gap:8px;margin:12px 2px 4px;font-size:13px;font-weight:600}.rt-sw span{flex:1}.choose{display:flex;flex-direction:column;gap:8px;margin-top:14px}.choose button{display:flex;gap:12px;align-items:center;text-align:left;padding:12px 14px;border:1px solid var(--line);border-radius:14px;background:var(--soft);color:var(--ink);cursor:pointer;font:inherit}.choose button:hover{border-color:var(--ink)}.choose .ci{font-size:24px;line-height:1}.choose b{display:block;font-size:14.5px}.choose small{display:block;color:var(--muted);font-size:12.5px;margin-top:2px}.pg-h{display:flex;align-items:baseline;justify-content:space-between;gap:8px}.pg-h .btn{flex:none}.days{border:1px solid var(--line);border-radius:14px;overflow:hidden;margin:0 0 16px}.days-h{display:flex;justify-content:space-between;align-items:baseline;padding:10px 12px;background:var(--soft);font-weight:800;font-size:14px}.days-h small{font-weight:600;color:var(--muted);font-size:12px}.day{display:grid;grid-template-columns:6px minmax(0,1fr);gap:10px;padding:10px 12px;border-top:1px solid var(--line);cursor:pointer}.day:hover{background:var(--soft)}.day>i{border-radius:4px}.day .dn{display:flex;justify-content:space-between;gap:8px;font-weight:750;font-size:14px}.day .dn small{font-weight:600;color:var(--muted);font-size:12px;white-space:nowrap}.day .dg{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px 8px;margin-top:6px}.day .dg div{font-size:15px;font-weight:750;font-variant-numeric:tabular-nums;white-space:nowrap}.day .dg small{font-size:11px;font-weight:600;color:var(--muted);margin-left:1px}.day .dg span{display:block;font-size:10.5px;font-weight:650;color:var(--muted);text-transform:uppercase;letter-spacing:.03em}.day .dx{font-size:12px;color:var(--muted);margin-top:5px}.day.camp{display:block;padding:6px 12px 6px 28px;cursor:default;font-size:12.5px;color:var(--muted);background:transparent}.day.camp a{color:inherit;font-weight:650}@media (max-width:420px){.day .dg{grid-template-columns:repeat(2,minmax(0,1fr))}}
+#loadpill{position:fixed;z-index:40;bottom:calc(env(safe-area-inset-bottom,0px) + 104px);left:50%;transform:translateX(-50%);display:grid;grid-template-columns:auto auto;align-items:center;gap:2px 10px;padding:7px 13px 8px;border-radius:999px;background:rgba(17,19,21,.86);color:#fff;font-size:12.5px;font-weight:650;box-shadow:0 4px 14px rgba(0,0,0,.25);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);pointer-events:none;white-space:nowrap;max-width:calc(100vw - 32px)}#loadpill[hidden]{display:none}#loadpill .lp-p{font-variant-numeric:tabular-nums;font-weight:750;opacity:.85}#loadpill i{grid-column:1/-1;height:3px;border-radius:3px;background:rgba(255,255,255,.18);overflow:hidden}#loadpill u{display:block;height:100%;background:#7cc4ff;border-radius:3px;transition:width .3s}#loadpill.ok i{display:none}#loadpill.ok{grid-template-columns:auto}#loadpill.ok .lp-x{display:none}#loadpill{grid-template-columns:auto auto auto}#loadpill .lp-x{pointer-events:auto;border:0;background:rgba(255,255,255,.14);color:#fff;width:20px;height:20px;border-radius:50%;padding:0;font-size:14px;line-height:20px;cursor:pointer;margin-right:-5px;font-weight:700}#loadpill .lp-x:hover{background:rgba(255,255,255,.28)}@media (hover:none){#loadpill .lp-x{width:26px;height:26px;line-height:26px;font-size:16px}}@media (max-width:800px){#loadpill{bottom:calc(var(--sab,0px) + 142px)}body:not(.collapsed) #loadpill{display:none}html.trailview #loadpill{display:none}html.trailview #topbar{display:none!important}html.trailview #map{top:0;bottom:auto;height:42vh;height:42dvh}html.trailview #side>*:not(#sideBody){display:none!important}html.trailview .mapbtn{top:calc(var(--sat) + 10px)}html.trailview #side{padding-top:0!important;top:calc(42vh - 14px);top:calc(42dvh - 14px);z-index:5;border-radius:16px 16px 0 0;box-shadow:0 -6px 20px rgba(0,0,0,.18)}html.trailview #sideBody{padding-top:14px}}html.trailview .tabs,html.trailview .search,html.trailview #toolbar,html.trailview #menuBtn,html.trailview #markersBtn,html.trailview #guestBar,html.trailview #brandPct,html.trailview #collapseBtn{display:none!important}html.shared #guestBar{font-size:12px}.shv .stats{margin-bottom:14px}.shv-k{font-size:12px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.04em;margin:2px 0 2px}.shv-btns{display:flex;gap:8px;margin:0 0 16px;flex-wrap:wrap}.shv-btns .btn{flex:1;min-width:130px;padding:11px 10px;display:flex;align-items:center;justify-content:center;gap:6px;text-decoration:none;white-space:nowrap;font-size:14px}.shv-pl{display:flex;flex-direction:column}.shv-pl button{display:flex;gap:10px;align-items:center;text-align:left;border:0;border-bottom:1px solid var(--line);background:none;color:var(--ink);padding:9px 2px;font:inherit;cursor:pointer}.shv-pl small{color:var(--muted);margin-left:auto;font-size:12px}.shv-foot{font-size:12px;color:var(--muted);margin:18px 0 6px;text-align:center}.linkbox{display:flex;gap:6px;margin-top:12px}.linkbox input{flex:1;min-width:0;font-size:12.5px}.acts{flex-wrap:wrap}.act{min-width:64px}@media (max-width:420px){.acts{gap:6px}.act{font-size:11.5px;padding:8px 2px}}.rt-new{display:flex;gap:8px;margin:14px 0 10px}.rt-new .btn{flex:1;padding:11px}.rt-up{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:0 0 10px;padding:9px 11px;border-radius:12px;background:#ea580c14;border:1px solid #ea580c40;font-size:13px}.rt-up b{color:#c2410c}.rt-up span{flex:1;min-width:150px}.rt-row .rt-mv{display:none}.rt-drag .rt-row{grid-template-columns:12px minmax(0,1fr) 72px 64px}@media (hover:none){.rt-drag .rt-row{grid-template-columns:12px minmax(0,1fr) 62px 56px 52px}.rt-row .rt-mv{display:flex;gap:2px}.rt-mv button{border:1px solid var(--line);background:var(--soft);border-radius:8px;width:24px;height:28px;font-size:12px;color:var(--ink);padding:0}}.rt-drag[draggable=true]{cursor:grab}.rt-drag.dragover{box-shadow:0 -2px 0 var(--accent,#1e6fe0)}.rt-drag.dragging{opacity:.4}.rt-sw{display:flex;align-items:center;gap:8px;margin:12px 2px 4px;font-size:13px;font-weight:600}.rt-sw span{flex:1}.choose{display:flex;flex-direction:column;gap:8px;margin-top:14px}.choose button{display:flex;gap:12px;align-items:center;text-align:left;padding:12px 14px;border:1px solid var(--line);border-radius:14px;background:var(--soft);color:var(--ink);cursor:pointer;font:inherit}.choose button:hover{border-color:var(--ink)}.choose .ci{font-size:24px;line-height:1}.choose b{display:block;font-size:14.5px}.choose small{display:block;color:var(--muted);font-size:12.5px;margin-top:2px}.pg-h{display:flex;align-items:baseline;justify-content:space-between;gap:8px}.pg-h .btn{flex:none}.days{border:1px solid var(--line);border-radius:14px;overflow:hidden;margin:0 0 16px}.days-h{display:flex;justify-content:space-between;align-items:baseline;padding:10px 12px;background:var(--soft);font-weight:800;font-size:14px}.days-h small{font-weight:600;color:var(--muted);font-size:12px}.day{display:grid;grid-template-columns:6px minmax(0,1fr);gap:10px;padding:10px 12px;border-top:1px solid var(--line);cursor:pointer}.day:hover{background:var(--soft)}.day>i{border-radius:4px}.day .dn{display:flex;justify-content:space-between;gap:8px;font-weight:750;font-size:14px}.day .dn small{font-weight:600;color:var(--muted);font-size:12px;white-space:nowrap}.day .dg{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px 8px;margin-top:6px}.day .dg div{font-size:15px;font-weight:750;font-variant-numeric:tabular-nums;white-space:nowrap}.day .dg small{font-size:11px;font-weight:600;color:var(--muted);margin-left:1px}.day .dg span{display:block;font-size:10.5px;font-weight:650;color:var(--muted);text-transform:uppercase;letter-spacing:.03em}.day .dx{font-size:12px;color:var(--muted);margin-top:5px}.day.camp{display:block;padding:6px 12px 6px 28px;cursor:default;font-size:12.5px;color:var(--muted);background:transparent}.day.camp a{color:inherit;font-weight:650}@media (max-width:420px){.day .dg{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .rt-bar{position:relative;display:flex;align-items:center;gap:6px;margin:2px 0 6px}
 .rt-count{flex:1;min-width:0;font-size:12px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .rt-ib{display:inline-flex;align-items:center;gap:5px;height:30px;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:999px;padding:0 11px;font-size:12.5px;font-weight:650;white-space:nowrap}
@@ -967,7 +967,7 @@ a.srow[data-open]:hover{background:var(--hover)}
 <script>
 'use strict';
 // ================= Config =================
-const APP_VERSION = 'V23.2';
+const APP_VERSION = 'V23.3';
 // Rough outline of the Teton Range (Teton Pass to Conant Pass, Jackson Hole side and Teton Valley side). Editable from the Layers panel.
 // Borders you can restyle (Layers -> Borders). Add an entry here to make another outline styleable.
 const BORDERS = [
@@ -1091,6 +1091,11 @@ const BASES = {
 };
 const isVectorBase = k => !!(BASES[k] && BASES[k].vector);
 const VERSIONS = [
+  { v: 'V23.3', notes: [
+    'The loading pill has an × to stop loading (after Are you sure). Trails that already arrived stay; loading picks up again the next time you move the map. A stopped region download changes nothing. The pill now sits just above the toolbar, clear of messages at the top.',
+    'Area pages: Load All Trails in This Area loads every trail piece that touches the area you drew (asks first for very big areas; stop it any time with the ×). The button shows ✓ once it\'s all loaded.',
+    'New Trip → From an AllTrails Link (or paste the link in the search box): reads the trail\'s name and state from the link, finds that trail and the place it goes to, loads the trails there and draws the route along them in the trip editor. Pick Potential or Planned (with a date) first; check the line against AllTrails, adjust, and Save. The link is kept in the trip\'s notes.',
+  ] },
   { v: 'V23.2', notes: [
     'Share is simpler: a small sheet with the link, Copy Link (copies only the link) and Send… (your phone\'s share sheet with one line: the trail\'s name, miles and days).',
     'Short links: with sync connected and the token allowed to make gists, a shared trail link is short (…/teton-atlas/?t=…). Sharing the same trail again reuses it. Without that permission the long link still works.',
@@ -1931,12 +1936,15 @@ function regionTiles(r) {
 async function fetchRegions(list, opts) {
   opts = opts || {};
   const tiles = list.flatMap(r => regionTiles(r).map(t => ({ r, t }))), byId = new Map(), byReg = new Map(list.map(r => [r.id, new Set()]));
+  const ep = LOAD_STOP;
   for (let k = 0; k < tiles.length; k++) {
+    if (LOAD_STOP !== ep) throw new Error('Stopped. Nothing was changed');   // V23.3: a half-downloaded region is never applied
     const { r, t } = tiles[k];
     if (!opts.quiet) loadPill(`${opts.check ? 'Checking' : 'Downloading'} ${list.length > 1 ? r.name : 'trails'}`, { done: k, total: tiles.length });
     let json; try { json = await overpass(overpassQuery(t[0], t[1], t[2], t[3])); } catch (e) { if (!opts.quiet) loadPillDone(); throw e; }
     for (const el of json.elements) { const id = el.type + '/' + el.id; byId.set(id, el); byReg.get(r.id).add(id); }
   }
+  if (LOAD_STOP !== ep) throw new Error('Stopped. Nothing was changed');
   if (!opts.quiet) loadPillDone();
   const fresh = buildFeatures([...byId.values()]), freshIds = new Set(fresh.map(f => f.id));
   const old = new Map(((data.osm && data.osm.features) || []).map(f => [f.id, f]));
@@ -4270,6 +4278,143 @@ async function trailShareURL(kind, id) {
   const o = trailShareObj(kind, id); if (!o) return null;
   return location.origin + location.pathname + '#trail=' + await packTrail(o);
 }
+// V23.3: every 0.1° trail area that touches a drawn area
+function areaTileKeys(ring) {
+  if (!ring || ring.length < 3) return [];
+  const rg = closeRing(ring), b = bboxOf(ring), out = [];
+  for (let y = Math.floor(b[1] / TILE + 1e-9); y <= Math.floor(b[3] / TILE + 1e-9); y++) for (let x = Math.floor(b[0] / TILE + 1e-9); x <= Math.floor(b[2] / TILE + 1e-9); x++) {
+    const t = tBox(y + ',' + x), pts = [[t.w, t.s], [t.e, t.s], [t.w, t.n], [t.e, t.n], [(t.w + t.e) / 2, (t.s + t.n) / 2]];
+    if (pts.some(p => pointInRing(p[0], p[1], rg)) || ring.some(p => p[0] >= t.w && p[0] <= t.e && p[1] >= t.s && p[1] <= t.n)) out.push(t.k);
+  }
+  return out;
+}
+async function loadAreaTrails(a) {
+  if (!navigator.onLine) return toast('You are offline. Try again when you have a connection.', 3500);
+  const all = areaTileKeys(a.ring);
+  for (const k of all) { delete TILE_FAIL[k]; }
+  const need = all.filter(k => !tileLoaded(k));
+  if (!need.length) return toast(`All trails in ${a.name || 'this area'} are already loaded.`, 3000);
+  if (need.length > 60 && !(await dialog({ title: 'Load trails for a big area?', body: `This area needs ${need.length} pieces (about ${Math.ceil(need.length * 1.5 / 60)} min). You can stop it any time with the × on the loading bar.`, ok: 'Load Them', cancel: 'Cancel' }))) return;
+  const job = { done: 0, total: need.length }, ep = LOAD_STOP; let trails = 0, tiles = 0, failed = 0;
+  const msg = 'Loading trails · ' + (a.name || 'area');
+  try {
+    for (let i = 0; i < need.length; i += 4) {
+      if (LOAD_STOP !== ep) break;
+      const r = await loadTiles(need.slice(i, i + 4), { msg, job, keepPill: true, noFailToast: true });
+      trails += r.trails || 0; tiles += r.tiles || 0; failed += r.failed || 0;
+    }
+  } finally { pillSweep(); }
+  if (LOAD_STOP !== ep) { renderSide(); return; }
+  loadPillDone(trails ? `✓ ${trails} trail${trails === 1 ? '' : 's'} loaded` : '✓ Trails loaded');
+  if (failed) toast(`${failed} piece${failed === 1 ? '' : 's'} of this area didn't load (the trail server is busy). Tap Load All Trails again in a few minutes to finish.`, 7000);
+  renderSide();
+}
+
+// ================= V23.3: a trip from an AllTrails link =================
+// AllTrails pages can't be read from another site (and its GPS line is only in its GPX download), so the app reads the trail's name
+// and state from the link, finds that trail (and the place it goes to) in the map data, loads the trails there, and draws the route
+// along them in the trip editor. You check it against AllTrails, adjust if needed, and save as Potential or Planned.
+const US_ST = { alabama: 1, alaska: 1, arizona: 1, arkansas: 1, california: 1, colorado: 1, connecticut: 1, delaware: 1, florida: 1, georgia: 1, hawaii: 1, idaho: 1, illinois: 1, indiana: 1, iowa: 1, kansas: 1, kentucky: 1, louisiana: 1, maine: 1, maryland: 1, massachusetts: 1, michigan: 1, minnesota: 1, mississippi: 1, missouri: 1, montana: 1, nebraska: 1, nevada: 1, 'new-hampshire': 1, 'new-jersey': 1, 'new-mexico': 1, 'new-york': 1, 'north-carolina': 1, 'north-dakota': 1, ohio: 1, oklahoma: 1, oregon: 1, pennsylvania: 1, 'rhode-island': 1, 'south-carolina': 1, 'south-dakota': 1, tennessee: 1, texas: 1, utah: 1, vermont: 1, virginia: 1, washington: 1, 'west-virginia': 1, wisconsin: 1, wyoming: 1 };
+const atTitle = s => s.replace(/\b([a-z])/g, (m, c) => c.toUpperCase()).replace(/\b(To|Via|And|Of|The|From|At|In|On)\b/g, w => w.toLowerCase()).replace(/^./, c => c.toUpperCase());
+function parseAllTrails(url) {
+  const m = /alltrails\.com\/(?:[a-z]{2}(?:-[a-z]{2})?\/)?(?:explore\/)?trail\/([a-z-]+)\/([a-z-]+)\/([a-z0-9-]+)/i.exec(url || '');
+  if (!m) return null;
+  const slug = m[3].toLowerCase().replace(/--?\d+$/, '').replace(/-+/g, ' ').trim();
+  return { country: m[1].toLowerCase(), region: m[2].toLowerCase(), state: atTitle(m[2].replace(/-/g, ' ')), name: atTitle(slug), url: url.trim() };
+}
+const normName = s => (s || '').toLowerCase().replace(/[^a-z0-9 ]+/g, ' ').replace(/\b(trail|trailhead|th|loop|out and back|the|via|national|park|wilderness)\b/g, ' ').replace(/\s+/g, ' ').trim();
+function nameScore(a, b) {   // share of the words in a that are in b (1 = all)
+  const A = normName(a).split(' ').filter(Boolean), B = new Set(normName(b).split(' ').filter(Boolean)); if (!A.length || !B.size) return 0;
+  return A.filter(w => B.has(w) || (w.length > 4 && [...B].some(x => x.startsWith(w.slice(0, -1))))).length / A.length;
+}
+async function photonFind(q) {
+  try { const r = await fetch(`https://photon.komoot.io/api/?q=${encodeURIComponent(q)}&limit=8&lang=en`); if (!r.ok) return []; const j = await r.json(); return (j.features || []).map(f => Object.assign({}, f.properties, { c: f.geometry && f.geometry.coordinates })).filter(p => p.c); }
+  catch (e) { return []; }
+}
+function localTrails() {   // named trails: groups, plus single named trail ways that are not in a group
+  const out = Object.values(GROUPS).filter(g => g.name).map(g => ({ name: g.name, lines: g.ways.map(w => w.coords) }));
+  for (const f of FEATS) if (f.kind === 'trail' && !WAY2GROUP[f.id] && nameOf(f) && f.coords) out.push({ name: nameOf(f), lines: [f.coords] });
+  return out;
+}
+const nearKm = (c, a) => dist(c[1], c[0], a[1], a[0]) / 1000;
+async function importAllTrails(url, status, date) {
+  const at = parseAllTrails(url);
+  if (!at) return toast('That link doesn\'t name a trail. In AllTrails, open the trail, tap Share → Copy Link (or copy the address from the browser; it has /trail/ in it), then paste it here.', 8000);
+  const parts = at.name.split(/\s+(?:to|via|and|from)\s+|\s+-\s+|\s*&\s*|\s*,\s*/i).map(x => x.trim()).filter(x => normName(x));
+  toast(`Finding ${at.name}…`, 0);
+  // 1. where is it? the app's own data first, then the map search (OpenStreetMap)
+  let anchor = null;
+  const best = (list, q, f) => list.map(x => ({ x, sc: nameScore(q, f(x)) })).filter(o => o.sc >= 0.75).sort((p, q2) => q2.sc - p.sc)[0];
+  const lt0 = best(localTrails(), parts[0], t => t.name);
+  if (lt0) anchor = lt0.x.lines[0][Math.floor(lt0.x.lines[0].length / 2)];
+  if (!anchor) {
+    const stName = at.country === 'us' && US_ST[at.region] ? at.state : at.state;
+    for (const q of [at.name, ...parts]) {
+      const res = (await photonFind(q + ', ' + stName)).filter(p => !p.state || normName(p.state) === normName(stName) || at.country !== 'us');
+      const hit = res.map(p => ({ p, sc: nameScore(q, p.name) })).sort((a, b) => b.sc - a.sc)[0];
+      if (hit && hit.sc >= 0.5) { anchor = hit.p.c; break; }
+    }
+  }
+  if (!anchor) { $('toast').hidden = true; return dialog({ title: 'Couldn\'t find that trail', body: `No trail called “${esc(at.name)}” in ${esc(at.state)} turned up on the map. Draw it with Plan a Trip instead, or download the GPX from AllTrails and use Import a GPX.`, ok: 'Plan a Trip', cancel: 'Close' }).then(ok => { if (ok) onAction('planTrip'); }); }
+  // 2. load the trails around it (about 10 km each way)
+  const keys = []; for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) keys.push(tKey([anchor[0] + dx * TILE, anchor[1] + dy * TILE * 0.8]));
+  try { await loadTiles(keys, { msg: 'Loading trails · ' + at.name, noFailToast: true }); } catch (e) {}
+  // 3. match the trail(s) and the place it goes to, near there
+  const near = localTrails().filter(t => t.lines.some(l => l.some(p => nearKm(p, anchor) < 12)));
+  const trailHits = [], placeHit = [];
+  for (const q of parts) {
+    const tr = best(near, q, t => t.name); if (tr) trailHits.push(tr.x);
+    const pl = FEATS.filter(f => ['lake', 'peak', 'pass', 'waterfall', 'viewpoint'].includes(f.kind) && nameOf(f) && (f.coord || (f.coords && f.coords[0]) || (f.polys && f.polys[0][0])))
+      .map(f => ({ f, c: f.coord || (f.polys ? f.polys[0][0] : f.coords[Math.floor(f.coords.length / 2)]) })).filter(o => nearKm(o.c, anchor) < 15)
+      .map(o => ({ o, sc: nameScore(q, nameOf(o.f)) })).filter(x => x.sc >= 0.75).sort((a, b) => b.sc - a.sc)[0];
+    if (pl && !tr) placeHit.push(pl.o);
+  }
+  // 4. waypoints: start at the matched trail's end nearest a road (the trailhead), finish at the place (or the trail's far end)
+  const ends = trailHits.flatMap(t => t.lines.flatMap(l => [l[0], l[l.length - 1]]));
+  const roadDist = p => { let bd = Infinity; for (const r of ROADS) for (let i = 0; i < r.coords.length; i += 3) { const d = nearKm(p, r.coords[i]); if (d < bd) bd = d; } return bd; };
+  let start = null, end = null;
+  if (ends.length) start = ends.slice().sort((a, b) => roadDist(a) - roadDist(b))[0];
+  if (placeHit.length) end = placeHit[placeHit.length - 1].c;
+  else if (trailHits.length) { const far = trailHits[trailHits.length - 1].lines.flatMap(l => [l[0], l[l.length - 1]]).sort((a, b) => nearKm(b, start) - nearKm(a, start))[0]; end = far; }
+  if (!start && end) { let bd = Infinity; for (const r of ROADS) for (const p of r.coords) { const d = nearKm(p, end); if (d < bd && d > 0.3) { bd = d; start = p; } } }
+  if (!start) start = anchor;
+  const loop = /\bloop\b/i.test(at.name) || /loop/.test(at.url);
+  const mids = loop && trailHits.length > 1 ? trailHits.slice(0, -1).map(t => t.lines.flat().sort((a, b) => nearKm(b, start) - nearKm(a, start))[0]) : [];
+  $('toast').hidden = true;
+  // 5. draw it in the trip editor along the trails
+  startEditor('route', { plan: true });
+  editor.name = at.name; editor.planDate = status === 'planned' ? (date || '') : ''; editor.planNotes = 'From AllTrails: ' + at.url; editor.snap = true;
+  const pts = [start, ...mids, end].filter(Boolean); if (loop && pts.length > 1) pts.push(start);
+  for (const p of pts) addPoint([p[0], p[1]], true);
+  redrawEditor(); renderSide(); renderToolbar();
+  fitTo(pts.length > 1 ? pts : [[anchor[0] - 0.03, anchor[1] - 0.03], [anchor[0] + 0.03, anchor[1] + 0.03]]);
+  const found = [trailHits.length ? trailHits.map(t => t.name).filter((v, i, a) => a.indexOf(v) === i).join(', ') : '', placeHit.map(o => nameOf(o.f)).join(', ')].filter(Boolean).join(' → ');
+  dialog({ title: 'Check it against AllTrails', body: `${found ? `Found ${esc(found)}. ` : 'I found the area but not the exact trail; the start and end are a best guess. '}Drag the points or tap the map to fix the line, then tap Save. It saves as ${status === 'planned' ? 'a Planned trip' + (date ? ' on ' + fmtDate(date) : '') : 'a Potential trip'}.`, ok: 'OK', cancel: 'Open AllTrails' }).then(ok => { if (ok === false) window.open(at.url, '_blank', 'noopener'); });
+}
+async function allTrailsDlg(prefill) {
+  const d = $('dlg'); d.hidden = false;
+  d.innerHTML = `<div class="dlg-card" role="dialog" aria-modal="true"><div class="dlg-t">From an AllTrails Link</div>
+    <div class="dlg-b">In AllTrails: open the trail → Share → Copy Link. Paste it here.</div>
+    <input id="atUrl" type="url" inputmode="url" autocomplete="off" placeholder="https://www.alltrails.com/trail/us/…" value="${esc(prefill || '')}" style="margin-top:10px">
+    <div class="rt-seg" style="margin-top:12px"><button class="on" data-st="potential">Potential</button><button data-st="planned">Planned</button></div>
+    <input id="atDate" type="date" hidden style="margin-top:8px">
+    <div class="small muted" id="atMsg" style="margin-top:8px;min-height:16px"></div>
+    <div class="dlg-a"><button class="btn" data-x="0">Cancel</button><button class="btn primary" data-x="1">Make the Trip</button></div></div>`;
+  let st = 'potential';
+  const close = () => { d.hidden = true; d.innerHTML = ''; };
+  const check = () => { const p = parseAllTrails($('atUrl').value); $('atMsg').textContent = $('atUrl').value.trim() ? (p ? `${p.name} · ${p.state}` : 'This doesn\'t look like an AllTrails trail link.') : ''; return p; };
+  $('atUrl').addEventListener('input', check); check();
+  setTimeout(() => $('atUrl').focus(), 30);
+  d.onclick = e => {
+    if (e.target === d) return close();
+    const sb = e.target.closest('[data-st]'); if (sb) { st = sb.dataset.st; d.querySelectorAll('[data-st]').forEach(x => x.classList.toggle('on', x === sb)); $('atDate').hidden = st !== 'planned'; if (st === 'planned') $('atDate').focus(); return; }
+    const x = e.target.closest('[data-x]'); if (!x) return;
+    if (x.dataset.x === '0') return close();
+    if (!check()) { $('atUrl').focus(); return; }
+    if (st === 'planned' && !$('atDate').value) { $('atMsg').textContent = 'Pick the date you plan to go.'; $('atDate').focus(); return; }
+    const url = $('atUrl').value, dt = $('atDate').value; close(); importAllTrails(url, st, dt);
+  };
+}
 // V23.2: one small sheet: Copy Link copies only the link; Send… opens the phone's share sheet with a one-line message (the trail's name and size)
 function shareLink(url, title, text) {
   const d = $('dlg'); d.hidden = false;
@@ -4430,10 +4575,16 @@ function loadMsg(msg, job) {
 // V23: loading is a small pill with a thin progress bar (was a big toast with a text bar and a count)
 function loadPill(msg, job) {
   let el = $('loadpill');
-  if (!el) { el = document.createElement('div'); el.id = 'loadpill'; el.setAttribute('role', 'status'); el.innerHTML = '<span class="lp-t"></span><b class="lp-p"></b><i><u></u></i>'; document.body.appendChild(el); }
+  if (!el) {
+    el = document.createElement('div'); el.id = 'loadpill'; el.setAttribute('role', 'status');
+    el.innerHTML = '<span class="lp-t"></span><b class="lp-p"></b><button class="lp-x" type="button" aria-label="Stop loading trails" title="Stop loading">×</button><i><u></u></i>';
+    document.body.appendChild(el);
+    el.querySelector('.lp-x').addEventListener('click', e => { e.stopPropagation(); askStopLoading(); });
+  }
   clearTimeout(loadPill.tm);
   const pct = job && job.total ? Math.round(job.done / job.total * 100) : 0;
   el.hidden = false; el.classList.remove('ok');
+  { const tb = $('toolbar'), r = tb && tb.offsetParent ? tb.getBoundingClientRect() : null; el.style.left = r && r.width ? (r.left + r.width / 2) + 'px' : ''; }   // V23.3: centred over the map, just above the toolbar (clear of messages at the top)
   el.querySelector('.lp-t').textContent = msg; el.querySelector('.lp-p').textContent = pct + '%'; el.querySelector('u').style.width = Math.max(4, pct) + '%';
 }
 // ================= V23: share the whole atlas, read only =================
@@ -4542,6 +4693,19 @@ function sharedTrailShow() {
   setTimeout(go, 600);
   document.title = t.name + ' · Teton Atlas';
 }
+// V23.3: the × on the loading pill stops loading (after Are you sure). Trails that already arrived stay. Looking-around loads stay
+// paused until you move the map yourself; a region download that is stopped changes nothing.
+let LOAD_STOP = 0, AUTO_PAUSED = false;
+async function askStopLoading() {
+  const ok = await dialog({ title: 'Stop loading trails?', body: 'Trails that already loaded stay on the map. The rest load the next time you move the map.', ok: 'Stop Loading', cancel: 'Keep Loading' });
+  if (!ok) return;
+  LOAD_STOP++; AUTO_PAUSED = true; clearTimeout(AUTO_T); clearTimeout(loadTiles.retry);
+  const el = $('loadpill'); if (el) el.hidden = true;
+  if (map && !askStopLoading.wired) {   // any move you make yourself starts it again
+    askStopLoading.wired = true;
+    map.on('movestart', e => { if (e.originalEvent && AUTO_PAUSED) AUTO_PAUSED = false; });
+  }
+}
 const pillSweep = () => setTimeout(() => { const el = $('loadpill'); if (el && !el.hidden && !el.classList.contains('ok') && !TILE_LOADING.size) loadPillDone(); }, 0);
 function loadPillDone(text) {
   const el = $('loadpill'); if (!el || el.hidden) { if (text) { loadPill(text, null); loadPillDone(text); } return; }
@@ -4571,11 +4735,12 @@ async function loadTiles(keys, opts) {
   if (!keys.length || !navigator.onLine) return { trails: 0, roads: 0, tiles: 0 };
   keys.forEach(k => TILE_LOADING.add(k));
   const job = opts.job || { done: 0, total: keys.length };
-  const got = [], boxes = []; let done = 0, failed = 0, lastErr = null;
+  const got = [], boxes = []; let done = 0, failed = 0, lastErr = null; const ep = LOAD_STOP;
   try {
     for (const k of keys) {
+      if (LOAD_STOP !== ep) break;   // V23.3: stopped from the pill
       const b = tBox(k);
-      if (!opts.quiet) loadPill(opts.msg || 'Loading trails', job);
+      if (!opts.quiet && LOAD_STOP === ep) loadPill(opts.msg || 'Loading trails', job);
       if (done + failed) await new Promise(r => setTimeout(r, 250));   // V21.2: a short pause between requests (kinder to a busy server)
       let json;
       try { json = await overpass(overpassQuery(b.s, b.w, b.n, b.e)); job.done++; }
@@ -4583,7 +4748,7 @@ async function loadTiles(keys, opts) {
       const fs = buildFeatures(json.elements); got.push(...fs);
       boxes.push({ k, s: b.s, w: b.w, n: b.n, e: b.e, at: Date.now(), v: 212, cnt: fs.length }); done++;   // V23.2: the count used to overwrite n (the north edge)
     }
-  } finally { keys.forEach(k => TILE_LOADING.delete(k)); if (!opts.quiet && job.done >= job.total && !opts.keepPill) loadPillDone(); }
+  } finally { keys.forEach(k => TILE_LOADING.delete(k)); if (!opts.quiet && job.done >= job.total && !opts.keepPill && LOAD_STOP === ep) loadPillDone(); }
   if (failed && !opts.noFailToast) {
     toast(`Could not load trails and roads for ${failed} area${failed === 1 ? '' : 's'} here (${lastErr ? lastErr.message : 'no answer'}). Trying again in 2 minutes; snapping fills in then.`, 7000);
     clearTimeout(loadTiles.retry); loadTiles.retry = setTimeout(() => { autoLoadView(); if (editor) editor.legs.forEach((l, k) => { if (l && l.off && editor.wps[k + 1] && editor.wps[k + 1].snap) snapFetchLeg(k); }); }, 2 * 60e3 + 1000);
@@ -4625,7 +4790,7 @@ const AUTO_ZOOM = 11.5, AUTO_MAX = 40, TRAIL_MINZ = 11.5;   // V21.3: trails sho
 function autoLoadView() {
   clearTimeout(AUTO_T);
   AUTO_T = setTimeout(async () => {
-    if (AUTO_BUSY || data.settings.autoTrails === false || !mapReady || map.getZoom() < AUTO_ZOOM || !navigator.onLine || !FEATS.length) return;
+    if (AUTO_PAUSED || AUTO_BUSY || data.settings.autoTrails === false || !mapReady || map.getZoom() < AUTO_ZOOM || !navigator.onLine || !FEATS.length) return;
     if (!SNAPBOX) SNAPBOX = (await idbGet('snapBoxes')) || [];
     await regionsHere();
     const b = map.getBounds(), c = map.getCenter(), keys = [];
@@ -4634,17 +4799,18 @@ function autoLoadView() {
     const need = keys.filter(k => !tileLoaded(k) && !(TILE_FAIL[k] > Date.now())).sort((p, q) => mid(p) - mid(q)).slice(0, AUTO_MAX);
     if (!need.length) return;
     AUTO_BUSY = true; const view0 = map.getBounds().toArray().join();
-    let trails = 0, tiles = 0; const job = { done: 0, total: need.length };
+    let trails = 0, tiles = 0; const job = { done: 0, total: need.length }, ep = LOAD_STOP;
     try {
       for (let i = 0; i < need.length; i += 4) {          // a few at a time, so trails appear as they arrive
+        if (LOAD_STOP !== ep) break;
         const r = await loadTiles(need.slice(i, i + 4), { msg: 'Loading trails', job, keepPill: true });
         trails += r.trails; tiles += r.tiles;
         if (editor) { editor.legs.forEach((l, k) => { if (l && l.off && editor.wps[k + 1] && editor.wps[k + 1].snap) computeLeg(k, true); }); redrawEditor(); }
       }
-      if (tiles) loadPillDone(trails ? `✓ ${trails} trail${trails === 1 ? '' : 's'} loaded` : '✓ Trails loaded'); else loadPillDone();
+      if (LOAD_STOP !== ep) { /* stopped: the pill is already gone */ } else if (tiles) loadPillDone(trails ? `✓ ${trails} trail${trails === 1 ? '' : 's'} loaded` : '✓ Trails loaded'); else loadPillDone();
     } finally {
       AUTO_BUSY = false; pillSweep();
-      if (map.getBounds().toArray().join() !== view0) autoLoadView();   // you moved while it loaded: catch up
+      if (!AUTO_PAUSED && map.getBounds().toArray().join() !== view0) autoLoadView();   // you moved while it loaded: catch up
     }
   }, 900);
 }
@@ -5007,8 +5173,8 @@ async function saveEditor() {
     if (!findRoute(r.id)) data.routes.push(r);
     for (const t of data.tracks) if (t.routeId === r.id && t.planned) { const days = routeDays(r); t.segments = days.map(pts => ({ src: 'manual', pts })); t.nights = Math.max(0, days.length - 1); t.name = t.name || r.name; }   // V20.23: the trip follows the route
     if (e.plan) {   // "Plan a Trip": the route becomes a Potential trip right away (a date makes it Planned)
-      const days = routeDays(r), nt = { id: uid(), name: r.name === 'New route' ? 'New trip' : r.name, date: '', trip: '', notes: '', planned: true, approved: true, camps: [], nights: Math.max(0, days.length - 1), routeId: r.id, segments: days.map(pts => ({ src: 'manual', pts })) };
-      data.tracks.push(nt); stopEditor(); touch({ noRender: true }); openDetail({ type: 'track', id: nt.id }, true); toast('Saved as a Potential trip. Give it a date to make it Planned.', 6000); return;
+      const days = routeDays(r), nt = { id: uid(), name: r.name === 'New route' ? 'New trip' : r.name, date: e.planDate || '', trip: '', notes: e.planNotes || '', planned: true, approved: true, camps: [], nights: Math.max(0, days.length - 1), routeId: r.id, segments: days.map(pts => ({ src: 'manual', pts })) };
+      data.tracks.push(nt); stopEditor(); touch({ noRender: true }); openDetail({ type: 'track', id: nt.id }, true); toast(nt.date ? `Saved as a Planned trip for ${fmtDate(nt.date)}.` : 'Saved as a Potential trip. Give it a date to make it Planned.', 6000); return;
     }
     stopEditor(); touch({ noRender: true }); openDetail({ type: 'route', id: r.id }, true);
     toast('Route saved.');
@@ -5638,6 +5804,7 @@ function pageHikeEdit(d) {
     <input type="file" id="hedJoinFile" accept=".gpx,application/gpx+xml,application/xml,text/xml,application/octet-stream" hidden>`;
 }
 document.addEventListener('input', e => {
+  if (e.target.id === 'q' && !GUEST && /alltrails\.com\/.*trail\//i.test(e.target.value)) { const v = e.target.value; e.target.value = ''; allTrailsDlg(v.trim()); return; }   // V23.3: an AllTrails link pasted in the search box
   if (e.target && e.target.id === 'gpsOp') { data.settings.gpsOp = +e.target.value; const v = $('gpsOpV'); if (v) v.textContent = Math.round(gpsOp() * 100) + '%'; applyGpsOp(); return; }
   if (!hed) return;
   const fe = e.target.closest && e.target.closest('.hfine');
@@ -6113,6 +6280,7 @@ function pageArea(d) {
     <div class="stats">${statHTML(ac < 10 ? ac.toFixed(1) : Math.round(ac).toLocaleString(), 'ac', 'Area')}${statHTML(fmtMi(ringPerim(a.ring)), 'mi', 'Perimeter')}${statHTML(vs.length, '', 'Visits')}${statHTML(inside.length, '', 'Map items')}</div>
     ${markLinksHTML(a.id, 'area')}
     <label class="f">Type</label><select id="arTypeD">${Object.entries(AREA_TYPES).map(([k, v]) => `<option value="${k}" ${a.type === k ? 'selected' : ''}>${v.icon} ${v.label}</option>`).join('')}</select>
+    ${GUEST ? '' : `<button class="btn primary" style="width:100%;margin:4px 0 10px" data-act="areaTrails">⬇️ Load All Trails in This Area${(() => { const n = areaTileKeys(a.ring).filter(k => !tileLoaded(k)).length; return n ? '' : ' ✓'; })()}</button>`}
     <div class="row"><button class="btn" data-act="editArea">✏️ Edit Shape</button><button class="btn" data-act="areaCleanup">🧹 Hide What's Inside…</button></div>
     <div class="small muted">${inside.length ? `${inside.length} original map item${inside.length === 1 ? '' : 's'} sit inside this area. “Hide what's inside” removes the ones you pick from the map (restorable from Deleted Items).` : 'No original map items inside this area.'}</div>
     ${visitsHTML(a.id, 'area')}
@@ -6697,10 +6865,12 @@ async function newTrip() {
   const k = await chooseDlg('New Trip', 'What are you adding?', [
     { k: 'plan', icon: '🗺️', label: 'Plan a Trip', sub: 'Draw a route you want to do. Save it as Potential, or give it a date to make it Planned.' },
     { k: 'draw', icon: '✏️', label: 'Log a Hike You Did', sub: 'Draw a hike you already did on the map. It counts as Completed.' },
-    { k: 'gpx', icon: '⬆️', label: 'Import a GPX', sub: 'From your watch or phone. It waits in Uploaded until you review it.' }]);
+    { k: 'gpx', icon: '⬆️', label: 'Import a GPX', sub: 'From your watch or phone. It waits in Uploaded until you review it.' },
+    { k: 'at', icon: '🔗', label: 'From an AllTrails Link', sub: 'Paste a trail link. The route is drawn along the trails; you check it and save.' }]);
   if (k === 'plan') onAction('planTrip');
   else if (k === 'draw') onAction('drawHike');
   else if (k === 'gpx') onAction('gpx');
+  else if (k === 'at') allTrailsDlg();
 }
 // V23: Progress (was Activity): how you are doing. This year, the Tetons by type, recent hikes, places seen but not done, then all the stats.
 function pageProgress() {
@@ -8573,6 +8743,7 @@ function onAction(act, el) {
       dl.line.forEach((q, k) => { if (k) d += dist(dl.line[k - 1][1], dl.line[k - 1][0], q[1], q[0]); if (d >= ed[i] - 1 && d <= ed[i + 1] + 1) part.push(q); });
       if (part.length > 1) { if (TRAILVIEW) { const b = bboxOf(part); map.fitBounds([[b[0], b[1]], [b[2], b[3]]], { padding: 28, maxZoom: 15, duration: 800 }); } else { fitTo(part); if (window.matchMedia('(max-width:800px)').matches) setCollapsed(true); } } break; }
     case 'newTrip': newTrip(); break;
+    case 'areaTrails': { const a = findArea(d.id); if (a) loadAreaTrails(a); break; }
     case 'moreMenu': view.more = !view.more; renderSide(); break;
     case 'startMaps': { const ln = t ? statSegs(t).flatMap(sg => sg.pts) : r ? routeLine(r) : []; if (ln.length) window.open(`https://www.google.com/maps/search/?api=1&query=${ln[0][1].toFixed(5)},${ln[0][0].toFixed(5)}`, '_blank', 'noopener'); break; }
     case 'shareTrail': if (t) shareTrail('track', t.id); else if (r) shareTrail('route', r.id); break;
