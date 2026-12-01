@@ -45,7 +45,7 @@ with sync_playwright() as p:
     print('  days:', rows)
     tot=ev(A,"(()=>{const d=[...document.querySelectorAll('#daysCard .day:not(.camp) .dg div:first-child')].map(x=>parseFloat(x.textContent));return [d.reduce((a,b)=>a+b,0), parseFloat(document.querySelector('.stats .stat b').textContent)]})()")
     chk('days are sensible (each over 2 mi)', all(float(r.split('mi')[0].split()[-1])>2 for r in rows), rows)
-    chk('chart shows day bands for this hike', ev(A,"!!document.querySelector('.chart .chdays')"))
+    chk('chart shows day bands for this hike', ev(A,"document.querySelectorAll('.chart svg rect').length>=2"))
     A.screenshot(path=S+'days_desktop.png')
     A.evaluate("document.querySelector('#daysCard .day[data-i=\"1\"]').click()"); A.wait_for_timeout(1000)
     chk('tapping a day zooms the map to it', ev(A,"map.getZoom()")>11, ev(A,"map.getZoom()"))
@@ -59,7 +59,7 @@ with sync_playwright() as p:
     # single-day hike: no card, no day bands
     sid=ev(A,"data.tracks.find(t=>!t.planned&&t.approved!==false&&!t.nights&&!t.dayCuts).id")
     A.evaluate(f"openDetail({{type:'track',id:'{sid}'}})"); A.wait_for_timeout(400)
-    chk('one-day hike: no day card, no day bands', ev(A,"!document.getElementById('daysCard') && !document.querySelector('.chart .chdays')"))
+    chk('one-day hike: no day card, no day bands', ev(A,"!document.getElementById('daysCard') && !document.querySelectorAll('.chart svg rect').length"))
     print('errors:', A.errs[:3])
     chk('no page errors', not A.errs, A.errs[:3])
 

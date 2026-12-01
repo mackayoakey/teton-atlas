@@ -94,7 +94,7 @@ button{font:inherit;color:inherit;cursor:pointer;touch-action:manipulation;-webk
 html{-webkit-text-size-adjust:100%;overscroll-behavior:none}
 html,body,#side,.pop,#toolbar,#toast,.mapbtn,#collapseBtn{touch-action:manipulation;-webkit-user-select:none;user-select:none}
 input,textarea,select,#sideBody p,#sideBody .t,#sideBody textarea{-webkit-user-select:text;user-select:text}
-input,select,textarea{font:inherit;color:var(--ink);width:100%;border:1px solid var(--line);border-radius:10px;padding:8px 10px;background:#fff;outline:none}
+input,select,textarea{font:inherit;color:var(--ink);width:100%;border:1px solid var(--line);border-radius:10px;padding:8px 10px;background:#fff;outline:none}input[type=date]{-webkit-appearance:none;appearance:none;box-sizing:border-box;display:block;min-width:0;max-width:100%;min-height:40px;text-align:left;line-height:1.3}input[type=date]::-webkit-date-and-time-value{text-align:left;margin:0}input[type=date]::-webkit-datetime-edit{padding:0}#sideBody{overflow-x:hidden;overscroll-behavior-x:none}body.trailpage .search,body.trailpage .tabs{display:none!important}@media (max-width:800px){body.trailpage:not(.collapsed) #toolbar,body.trailpage:not(.collapsed) #markersBtn,body.trailpage:not(.collapsed) #layersBtn,body.trailpage:not(.collapsed) #menuBtn{display:none!important}}
 input:focus,select:focus,textarea:focus{border-color:var(--green)}
 label.f{display:block;font-size:12px;color:var(--muted);margin:10px 0 4px}
 
@@ -256,7 +256,7 @@ html.guest #toolbar [data-mode],html.guest [data-act="newRoute"],html.guest [dat
 /* Detail page */
 .back{display:inline-flex;align-items:center;gap:6px;border:0;background:none;padding:14px 0 4px;color:var(--muted);font-weight:600}
 .d-topbar{position:sticky;top:0;z-index:4;display:flex;align-items:center;justify-content:space-between;background:var(--bg);margin:0 -4px;padding:0 4px 4px}
-.d-topbar .back{padding:10px 0 4px}.d-topbar .save{margin-top:6px;padding:6px 16px;font-size:13px}
+.d-topbar .back{padding:10px 0 4px}.d-topbar .save{margin-top:6px;padding:6px 16px;font-size:13px}.d-tbr{display:flex;gap:8px;align-items:center}.d-tbr .save{margin-top:6px}.icobtn{width:34px;height:34px;margin-top:6px;border-radius:50%;border:1px solid var(--line);background:var(--soft);color:var(--ink);display:grid;place-items:center;padding:0;cursor:pointer;flex:none}.icobtn:hover{border-color:var(--ink)}.morepop{position:absolute;right:4px;top:calc(100% + 2px);z-index:30;min-width:236px;background:var(--bg);border:1px solid var(--line);border-radius:14px;box-shadow:0 10px 30px rgba(0,0,0,.22);padding:6px;display:flex;flex-direction:column}.morepop button{display:flex;gap:10px;align-items:center;border:0;background:none;color:var(--ink);font:inherit;font-size:14px;font-weight:600;text-align:left;padding:10px 10px;border-radius:9px;cursor:pointer}.morepop button:hover{background:var(--soft)}.morepop button span{width:20px;text-align:center}.morepop button.danger{color:#dc2626}.morepop hr{border:0;border-top:1px solid var(--line);margin:4px 6px}
 .d-title{font-size:28px;font-weight:800;letter-spacing:-.02em;margin:6px 0 2px;line-height:1.15}
 .d-sub{color:var(--muted);margin-bottom:14px}
 .stats{display:grid;grid-template-columns:repeat(4,auto);justify-content:space-between;gap:10px;margin:16px 0 34px}
@@ -266,7 +266,7 @@ html.guest #toolbar [data-mode],html.guest [data-act="newRoute"],html.guest [dat
 .stat div{color:var(--muted);font-size:13px;margin-top:2px}
 .chart{position:relative;margin:4px 0 0}
 .chart svg{width:100%;height:190px;display:block;overflow:visible;touch-action:pan-y}
-.chart .tip{position:absolute;top:-6px;background:var(--pill);color:#fff;font-size:12px;border-radius:8px;padding:3px 8px;pointer-events:none;white-space:nowrap;transform:translateX(-50%)}
+.chart .chy{position:absolute;left:3px;transform:translateY(-50%);font-size:10px;font-weight:600;color:var(--muted);opacity:.85;pointer-events:none;font-variant-numeric:tabular-nums;line-height:1;text-shadow:0 0 3px var(--bg),0 0 3px var(--bg)}.chart .chy.u{top:6px;transform:none}.chart .tip{position:absolute;top:-6px;background:var(--pill);color:#fff;font-size:12px;border-radius:8px;padding:3px 8px;pointer-events:none;white-space:nowrap;transform:translateX(-50%)}
 .seg{display:flex;gap:12px;padding:12px 0}
 .seg i{flex:none;width:5px;border-radius:4px}
 .seg .n{font-size:17px;font-weight:600}
@@ -967,7 +967,7 @@ a.srow[data-open]:hover{background:var(--hover)}
 <script>
 'use strict';
 // ================= Config =================
-const APP_VERSION = 'V23';
+const APP_VERSION = 'V23.1';
 // Rough outline of the Teton Range (Teton Pass to Conant Pass, Jackson Hole side and Teton Valley side). Editable from the Layers panel.
 // Borders you can restyle (Layers -> Borders). Add an entry here to make another outline styleable.
 const BORDERS = [
@@ -1091,6 +1091,12 @@ const BASES = {
 };
 const isVectorBase = k => !!(BASES[k] && BASES[k].vector);
 const VERSIONS = [
+  { v: 'V23.1', notes: [
+    'Hike and route pages are cleaner, especially on a phone: no search or tabs at the top, and on a phone no bottom toolbar or map buttons while the page is open.',
+    'Share (↗) and a ⋯ menu sit at the top right next to Save. The ⋯ menu has Trim or Add, Trip Report, Export GPX, Show the Actual GPS / Completed Line, Attach a GPX, Start in Google Maps and Delete (routes: Edit, Preview in 3D, GPX for Watch, I Hiked This, Hide, Delete). The row of buttons under the chart is gone.',
+    'Elevation chart: subtle altitude ticks (feet) on the left; no Day 1 / Day 2 / ⛺ labels above it (the day bands stay); the readout stays inside the chart.',
+    'Date fields stay inside their card and read left to right on iPhone; the page no longer slides sideways.',
+  ] },
   { v: 'V23', notes: [
     'Tabs renamed: Routes is now Trips (every route and hike in one list) and Activity is now Progress (this year so far, the Tetons by type, recent hikes, places seen but not done yet, then all your stats).',
     'One ＋ New Trip button with a chooser: Plan a Trip, Log a Hike You Did, or Import a GPX. The bottom bar\'s Route button is now Plan. Uploads waiting for review sit on top of Trips with Review and Complete All.',
@@ -4073,22 +4079,25 @@ function chartHTML(prof, breaks, opts) {
   const pts = prof.filter((_, i) => i % step === 0 || i === prof.length - 1);
   const path = pts.map((p, i) => (i ? 'L' : 'M') + X(p.d).toFixed(1) + ' ' + Y(p.e).toFixed(1)).join('');
   const area = path + `L${W} ${H}L0 ${H}Z`;
-  const grid = [0, H / 2, H].map(y => `<line x1="0" x2="${W}" y1="${y}" y2="${y}" stroke="#e3e3df" vector-effect="non-scaling-stroke" ${y === H / 2 ? 'stroke-dasharray="6 6"' : ''}/>`).join('');
+  // V23.1: subtle altitude ticks (feet) at round numbers instead of only the top and bottom values
+  const loF = lo * 3.28084, hiF = hi * 3.28084, stepF = [50, 100, 200, 250, 500, 1000, 2000, 2500, 5000].find(v => (hiF - loF) / v <= 4) || 10000;
+  const tickF = []; for (let f = Math.ceil(loF / stepF) * stepF; f < hiF; f += stepF) tickF.push(f);
+  const grid = tickF.map(f => `<line x1="0" x2="${W}" y1="${Y(f / 3.28084).toFixed(1)}" y2="${Y(f / 3.28084).toFixed(1)}" stroke="currentColor" stroke-opacity=".13" vector-effect="non-scaling-stroke"/>`).join('');
+  const yLbl = tickF.map(f => `<span class="chy" style="top:${(Y(f / 3.28084) / H * 100).toFixed(2)}%">${f.toLocaleString()}</span>`).join('');
   // V22: multi-day: each day is a band in its map colour, labelled Day 1, Day 2…, with a ⛺ line where the day ends
   const bs = (breaks || []).filter(b => b > 0 && b < total).sort((a, b) => a - b), edges = [0, ...bs, total], isDays = !!(opts && opts.days);   // V23: day bands only where the breaks are days
   const bands = isDays && bs.length ? edges.slice(0, -1).map((a, k) => `<rect x="${X(a).toFixed(1)}" y="0" width="${(X(edges[k + 1]) - X(a)).toFixed(1)}" height="${H}" fill="${DAY_COLORS[k % DAY_COLORS.length]}" fill-opacity="0.16"/>`).join('') : '';
   const brk = bs.map(b => `<line x1="${X(b)}" x2="${X(b)}" y1="0" y2="${H}" stroke="${isDays ? '#e65100' : '#9a9a94'}" stroke-width="${isDays ? 1.6 : 1.2}" ${isDays ? '' : 'stroke-dasharray="4 4"'} vector-effect="non-scaling-stroke"/>`).join('');
-  const dayLbl = isDays && bs.length ? `<div class="chdays">${edges.slice(0, -1).map((a, k) => `<span style="left:${(X(a) / W * 100).toFixed(2)}%;width:${((X(edges[k + 1]) - X(a)) / W * 100).toFixed(2)}%"><b style="background:${DAY_COLORS[k % DAY_COLORS.length]}">Day ${k + 1}</b></span>`).join('')}${bs.map(b => `<i style="left:${(X(b) / W * 100).toFixed(2)}%">⛺</i>`).join('')}</div>` : '';
+  const dayLbl = '' && isDays && bs.length ? `<div class="chdays">${edges.slice(0, -1).map((a, k) => `<span style="left:${(X(a) / W * 100).toFixed(2)}%;width:${((X(edges[k + 1]) - X(a)) / W * 100).toFixed(2)}%"><b style="background:${DAY_COLORS[k % DAY_COLORS.length]}">Day ${k + 1}</b></span>`).join('')}${bs.map(b => `<i style="left:${(X(b) / W * 100).toFixed(2)}%">⛺</i>`).join('')}</div>` : '';
   const ticks = [0, 0.25, 0.5, 0.75, 1].map(t => `<span>${(total * t / M_PER_MI).toFixed(1)} mi</span>`).join('');
   setTimeout(() => wireChart(id, pts, total, W), 0);
   return `<div class="chart" id="${id}">
     <div style="position:relative">
-      ${dayLbl}<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" style="height:${H}px">${bands}${grid}${brk}<path d="${area}" fill="#f2f2ee"/><path d="${path}" fill="none" stroke="#1b1b1b" stroke-width="2.2" vector-effect="non-scaling-stroke"/><line class="cur" y1="0" y2="${H}" stroke="#1b1b1b" vector-effect="non-scaling-stroke" visibility="hidden"/></svg>
-      <span class="small muted" style="position:absolute;right:0;top:-18px">${fmtFt(max)} ft</span>
-      <span class="small muted" style="position:absolute;right:0;bottom:-18px">${fmtFt(min)} ft</span>
+      <svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" style="height:${H}px">${bands}${grid}${brk}<path d="${area}" fill="#f2f2ee"/><path d="${path}" fill="none" stroke="#1b1b1b" stroke-width="2.2" vector-effect="non-scaling-stroke"/><line class="cur" y1="0" y2="${H}" stroke="#1b1b1b" vector-effect="non-scaling-stroke" visibility="hidden"/></svg>
+      ${yLbl}<span class="chy u">ft</span>
       <div class="tip" hidden></div>
     </div>
-    <div class="small muted" style="display:flex;justify-content:space-between;margin-top:22px">${ticks}</div>
+    <div class="small muted" style="display:flex;justify-content:space-between;margin-top:6px">${ticks}</div>
   </div>`;
 }
 function wireChart(id, pts, total, W) {
@@ -4101,8 +4110,9 @@ function wireChart(id, pts, total, W) {
     const best = pts[bi], a = pts[Math.max(0, bi - 3)], b = pts[Math.min(pts.length - 1, bi + 3)];
     const grade = b.d > a.d ? (b.e - a.e) / (b.d - a.d) * 100 : 0;
     cur.setAttribute('x1', best.d / total * W); cur.setAttribute('x2', best.d / total * W); cur.setAttribute('visibility', 'visible');
-    tip.hidden = false; tip.style.left = Math.max(16, Math.min(84, best.d / total * 100)) + '%';
+    tip.hidden = false;
     tip.textContent = `${(best.d / M_PER_MI).toFixed(2)} mi · ${fmtFt(best.e)} ft · ${grade < 0 ? '−' : '+'}${Math.abs(grade).toFixed(0)}%`;
+    { const cw = el.clientWidth, tw = tip.offsetWidth, x = best.d / total * cw; tip.style.left = Math.max(tw / 2, Math.min(cw - tw / 2, x)) + 'px'; }   // V23.1: stay inside the chart
     setHover(best.c);
   };
   svg.addEventListener('pointerdown', e => { if (e.pointerType !== 'mouse') show(e.clientX); });
@@ -6196,7 +6206,7 @@ function miniMapSVG(t) {
   g += `<circle cx="${X(a[0])}" cy="${Y(a[1])}" r="6" fill="#2e7d32" stroke="#fff" stroke-width="2"/><circle cx="${X(z[0])}" cy="${Y(z[1])}" r="6" fill="#c62828" stroke="#fff" stroke-width="2"/>`;
   return `<svg class="mm" viewBox="0 0 ${Wd} ${Hd}" xmlns="http://www.w3.org/2000/svg">${g}</svg>`;
 }
-const REPORT_CSS = `.rep{font:14px/1.45 -apple-system,system-ui,Segoe UI,Roboto,sans-serif;color:#1b1b1b}.rep h1{font-size:26px;margin:0;letter-spacing:-.01em}.rep .rsub{color:#6b6f6b;margin:2px 0 12px}.rep svg.mm{width:100%;height:auto;display:block;border:1px solid #e7e7e3;border-radius:12px;background:#f7f5ee}.rep .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:14px 0}.rep .stat b{font-size:22px}.rep .stat b small{font-size:13px;margin-left:2px}.rep .stat div{color:#6b6f6b;font-size:12px}.rep .chart svg{width:100%;height:150px;display:block;overflow:visible}.rep .chart .tip{display:none}.rep h2{font-size:16px;margin:18px 0 6px;border-bottom:1px solid #e7e7e3;padding-bottom:4px}.rep ul{margin:0;padding-left:18px}.rep .photos{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}.rep .photos img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:6px;display:block}.rep .notes{white-space:pre-wrap}`;
+const REPORT_CSS = `.rep{font:14px/1.45 -apple-system,system-ui,Segoe UI,Roboto,sans-serif;color:#1b1b1b}.rep h1{font-size:26px;margin:0;letter-spacing:-.01em}.rep .rsub{color:#6b6f6b;margin:2px 0 12px}.rep svg.mm{width:100%;height:auto;display:block;border:1px solid #e7e7e3;border-radius:12px;background:#f7f5ee}.rep .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:14px 0}.rep .stat b{font-size:22px}.rep .stat b small{font-size:13px;margin-left:2px}.rep .stat div{color:#6b6f6b;font-size:12px}.rep .chart svg{width:100%;height:150px;display:block;overflow:visible}.rep .chart .tip{display:none}.chart .chy{position:absolute;left:3px;transform:translateY(-50%);font-size:9px;color:#8a8a85;line-height:1}.chart .chy.u{top:6px;transform:none}.rep h2{font-size:16px;margin:18px 0 6px;border-bottom:1px solid #e7e7e3;padding-bottom:4px}.rep ul{margin:0;padding-left:18px}.rep .photos{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}.rep .photos img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:6px;display:block}.rep .notes{white-space:pre-wrap}`;
 function reportBodyHTML(t, photos) {
   if (GUEST) photos = [];
   const segs = t.segments.filter(s => s.src !== 'ignored' && s.pts.length > 1), line = joinLegs(segs.map(s => ({ pts: s.pts }))), prof = profileSync(line), len = lineLen(line), c = climb(prof);
@@ -6276,6 +6286,7 @@ function renderSide() {
   if (mapReady && focusTid() !== lastFocus) setTimeout(() => { if (mapReady && focusTid() !== lastFocus) updateSources(); }, 0);
   if (view.justDone && !(view.detail && view.detail.type === 'track' && view.detail.id === view.justDone.id)) view.justDone = null;
   if (pinDraft && !(view.detail && view.detail.type === 'pin' && view.detail.id === pinDraft.id)) { pinDraft = null; syncPins(); }
+  document.body.classList.toggle('trailpage', !!(view.detail && (view.detail.type === 'track' || view.detail.type === 'route')));   // V23.1: hike and route pages drop the search, tabs and (phone) map buttons
   renderSideInner(); renderToolbar(); renderBrand(); if ($('dash') && !$('dash').hidden) renderDash();
   if (GUEST) guestTidy();
   // V20.28: the row under the mouse may have just been redrawn away (no mouseout comes then); drop its map highlight
@@ -6301,7 +6312,31 @@ function renderSideInner() {
 }
 const backBtn = () => `<button class="back" data-act="back">‹ Back</button>`;
 // V20.29: Back on the left and Save on the right, pinned to the top while you scroll
-const saveBar = act => `<div class="d-topbar">${backBtn()}<button class="btn sm primary save" data-act="${act}">Save</button></div>`;
+const saveBar = (act, more) => `<div class="d-topbar">${backBtn()}<span class="d-tbr">${more ? `<button class="icobtn" data-act="shareTrail" title="Share" aria-label="Share"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V3M7 8l5-5 5 5"/><path d="M5 12v7a2 2 0 002 2h10a2 2 0 002-2v-7"/></svg></button><button class="icobtn" data-act="moreMenu" title="More" aria-label="More" aria-haspopup="menu"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg></button>` : ''}<button class="btn sm primary save" data-act="${act}">Save</button></span>${more && view.more ? moreMenuHTML() : ''}</div>`;
+// V23.1: the ⋯ menu on hike and route pages (replaces the row of action buttons)
+document.addEventListener('pointerdown', e => { if (view.more && !e.target.closest('.morepop,[data-act=moreMenu]')) { view.more = false; const m = document.querySelector('.morepop'); if (m) m.remove(); } }, true);
+function moreMenuHTML() {
+  const d = view.detail || {}, it = (act, icon, label, cls) => `<button data-act="${act}" class="${cls || ''}" role="menuitem"><span>${icon}</span>${label}</button>`;
+  let h = '';
+  if (d.type === 'track') {
+    const t = findTrack(d.id); if (!t) return '';
+    const hasGps = isMeasured(t);
+    h = (t.planned ? '' : it('editHike', '✂️', 'Trim or Add'))
+      + it('openReport', '📄', t.planned ? 'Trip Plan' : 'Trip Report')
+      + it('gpxTrack', '⬇', 'Export GPX')
+      + (hasGps && !t.planned ? (lineMode(t) === 'actual' ? it('lineMode', '🥾', 'Show the Completed Line') : it('lineMode', '📡', 'Show the Actual GPS Line')) : '')
+      + (canAttach(t) ? it('attachGpx', '📡', hasGps ? 'Replace the GPS Recording' : 'Attach a GPX Recording') : '')
+      + it('startMaps', '📍', 'Start in Google Maps')
+      + '<hr>' + it('delTrack', '🗑', 'Delete This Hike', 'danger');
+  } else if (d.type === 'route') {
+    const r = findRoute(d.id); if (!r) return '';
+    h = it('editRoute', '✏️', 'Edit Route') + it('preview', '▶', 'Preview in 3D') + it('gpxRoute', '⬇', 'GPX for Watch')
+      + it('startMaps', '📍', 'Start in Google Maps') + it('hikedRoute', '✅', 'I Hiked This')
+      + it('hideRoute', r.hidden ? '👁' : '🙈', r.hidden ? 'Show on Map' : 'Hide on Map')
+      + '<hr>' + it('delRoute', '🗑', 'Delete Route', 'danger');
+  }
+  return `<div class="morepop" role="menu">${h}</div>`;
+}
 function fitTo(coords, maxZoom) {
   if (!coords || !coords.length || !map) return;
   const b = bboxOf(coords);
@@ -7439,14 +7474,13 @@ function pageRoute(d) {
   const r = findRoute(d.id); if (!r) return backBtn() + '<div class="empty">Route not found.</div>';
   const line = routeLine(r), prof = profileSync(line), len = lineLen(line), c = climb(prof), breaks = routeBreaks(r);
   const segs = segmentStats(prof, len, breaks);
-  return `${saveBar('saveRouteTop')}
+  return `${saveBar('saveRouteTop', !GUEST)}
     ${titleInputHTML(r.name, 'Route name')}
     <div class="d-sub">Route · created ${fmtDate(r.created)}</div>
     <div class="stats">${statHTML(fmtMi(len), 'mi', 'Length')}${statHTML(fmtFt(c.gain), 'ft', 'Elev. gain')}${statHTML(estTime(len, c.gain), 'hr', 'Est. time')}${statHTML(segs.length, '', segs.length > 1 ? 'Segments' : 'Segment')}</div>
     ${chartHTML(prof, breaks, { days: true })}
     ${(() => { const pl = routeHike(r); if (pl) { const ty = hikeType(pl); return `<div class="stcard"><div class="row" style="margin:0;align-items:center"><span class="si" style="width:10px;height:10px;border-radius:50%;background:${HIKE_TYPES[ty].color};flex:none"></span><div style="flex:1"><b>${HIKE_TYPES[ty].label}</b><div class="small muted">${pl.date ? fmtDate(pl.date) : 'No date yet'}. ${ty === 'completed' ? 'You hiked this route.' : 'This route already has a plan.'}</div></div><button class="btn primary sm" data-act="openPlan" data-id="${pl.id}">${ty === 'completed' ? 'Open Hike' : 'Open Plan'}</button></div></div>`; } return `<div class="stcard"><div class="seg2 stseg">${['potential', 'planned', 'completed'].map(k => `<button data-act="${k === 'completed' ? 'hikedRoute' : 'planRoute'}" data-k="${k}" class="${k === 'potential' ? 'on' : ''}" style="--c:${HIKE_TYPES[k].color}"><span class="si" style="background:${HIKE_TYPES[k].color}"></span>${HIKE_TYPES[k].label}</button>`).join('')}</div>
       <div class="small muted" style="margin-top:6px">A route is a Potential idea until you pick a status: Planned asks for a date, Completed logs it as a hike.</div></div>`; })()}
-    <div class="acts"><button class="act" data-act="editRoute"><span>✏️</span>Edit Route</button><button class="act" data-act="preview"><span>▶</span>Preview in 3D</button><button class="act" data-act="gpxRoute"><span>⬇</span>GPX for Watch</button><button class="act" data-act="shareTrail"><span>↗</span>Share</button></div>
     ${sect('rseg', 'Segments', segs.length, `${segs.map((s, i) => { const camp = segs.length > 1 && i < segs.length - 1 ? (r.wps.filter(w => w.brk)[i] || {}).camp : null; return segHTML(segs.length > 1 ? ((r.dayNames || [])[i] || 'Day ' + (i + 1)) : 'Full route', DAY_COLORS[i % DAY_COLORS.length], s) + (segs.length > 1 ? `<div class="row" style="margin:-2px 0 6px 17px"><button class="btn sm" data-act="gpxDay" data-i="${i}">GPX for Day ${i + 1}</button></div>` : '') + (segs.length > 1 && i < segs.length - 1 ? `<div class="camprow"><span>⛺</span><b>Night ${i + 1}</b><span class="small muted">${esc(camp || 'Camp (name it in Edit Route)')}</span></div>` : ''); }).join('')}
       <div class="small muted">Lowest ${fmtFt(c.min)} ft · highest ${fmtFt(c.max)} ft · loss ${fmtFt(c.loss)} ft. Time assumes ${data.settings.pace} mph plus 1 hour per 2,000 ft of climbing (change in Settings).</div>`, segs.length > 1)}
     ${sect('rnotes', 'Notes', r.notes ? '✓' : '', `<textarea id="rNotes" rows="3" placeholder="Permits, water, camps…">${esc(r.notes || '')}</textarea><div class="row"><button class="btn primary" data-act="saveRoute">Save Notes</button></div>`, false)}
@@ -7686,7 +7720,7 @@ function pageTrack(d) {
   const placesHTML = t.planned ? (() => { const smp = trackSamples(t), ids = smp.length > 1 ? [...new Set(matchHits(smp).map(h => WAY2GROUP[h.id] || h.id))] : []; return ids.map(id => { const g = GROUPS[id], f = FEAT[id]; if (!g && !f) return ''; const k = g ? 'trail' : f.kind; return cardHTML({ title: g ? g.name : (nameOf(f) || unnamedLabel(f)), icon: kindInfo(k).icon, sub: kindInfo(k).label + (f && f.ele ? ' · ' + fmtFt(f.ele) + ' ft' : ''), st: placeStatus(id), open: { type: 'feature', id } }); }).join('') || '<div class="empty small">No mapped places on this line yet.</div>'; })()
       : places.map(id => { const g = GROUPS[id], f = FEAT[id], a = !g && !f ? findArea(id) : null; if (!g && !f && !a) return ''; const k = g ? 'trail' : a ? 'area' : f.kind; const swam = (data.visits[id] || []).some(v => v.trackId === t.id && v.swim); return cardHTML({ title: g ? g.name : a ? a.name : (nameOf(f) || unnamedLabel(f)), icon: a ? '🟩' : kindInfo(k).icon, sub: (a ? 'Area' : kindInfo(k).label) + (f && f.ele ? ' · ' + fmtFt(f.ele) + ' ft' : '') + (swam ? ' · 🏊 jumped in' : ''), st: 'done', open: a ? { type: 'area', id } : { type: 'feature', id } }); }).join('') || '<div class="empty small">No mapped places credited.' + (FEATS.length ? '' : ' Download map data first.') + '</div>';
   const daysBody = byDays && dayInfo ? '' : (byDays || segs.length > 1) ? stripH2(daysHTML0) : '';
-  return `${saveBar('saveTrack')}${justDone ? `<div class="donebar"><span>✅</span><div style="flex:1"><b>Completed!</b><div class="small">${justDone.n} place${justDone.n === 1 ? '' : 's'} credited. Everything below can still be changed.</div></div><button class="btn primary" data-act="doneClose">Done</button></div>` : ''}
+  return `${saveBar('saveTrack', !GUEST)}${justDone ? `<div class="donebar"><span>✅</span><div style="flex:1"><b>Completed!</b><div class="small">${justDone.n} place${justDone.n === 1 ? '' : 's'} credited. Everything below can still be changed.</div></div><button class="btn primary" data-act="doneClose">Done</button></div>` : ''}
     ${titleInputHTML(t.name, 'Hike name')}
     <div class="d-sub">${meta}</div>
     ${statusCard}
@@ -7694,13 +7728,6 @@ function pageTrack(d) {
     ${measured ? '<div class="small muted" style="margin:-14px 0 14px">ⓘ Distance and climbing are measured on your GPS line; the blue trail line decides which places are credited.</div>' : hasGps && !t.planned ? '<div class="small muted" style="margin:-14px 0 14px">ⓘ Your GPS recording stops early, so distance and climbing are measured on the completed trail line.</div>' : ''}
     ${prof.length > 1 ? chartHTML(dayInfo ? dayInfo.prof : prof, dayInfo ? dayInfo.breaks : breaks, { days: !!dayInfo || !!t.planned }) : '<div class="empty small">This hike has no active path right now. Open Trim or Add and restore the cut-away parts.</div>'}
     ${dayInfo ? daysCardHTML(t, dayInfo) : ''}
-    <div class="acts">
-      ${t.planned ? '' : '<button class="act" data-act="editHike"><span>✂️</span>Trim or Add</button>'}
-      <button class="act" data-act="openReport"><span>📄</span>${t.planned ? 'Trip Plan' : 'Trip Report'}</button>
-      <button class="act" data-act="gpxTrack"><span>⬇</span>Export GPX</button>
-      <button class="act" data-act="shareTrail"><span>↗</span>Share</button>
-      ${hasGps && !t.planned ? (lineMode(t) === 'actual' ? '<button class="act on" data-act="lineMode" title="The map shows your recorded GPS line. Tap to show the completed trail line."><span>📡</span>Actual GPS</button>' : '<button class="act" data-act="lineMode" title="The map shows the completed trail line. Tap to show your recorded GPS line."><span>🥾</span>Completed Line</button>') : ''}
-    </div>
     ${canAttach(t) ? (() => { const ups = data.tracks.filter(u => u.approved === false && !u.planned && u.id !== t.id);
       return `<div class="row attachrow" style="margin:-4px 0 12px;gap:8px;flex-wrap:wrap"><button class="btn sm" data-act="attachGpx">📡 ${hasGps ? 'Replace the GPS Recording' : 'Attach a GPX Recording'}</button>${ups.length ? `<select id="attachPick" style="flex:1;min-width:150px"><option value="">or use an uploaded GPX…</option>${ups.map(u => `<option value="${u.id}">${esc(u.name)} · ${fmtDate(u.date)}</option>`).join('')}</select>` : ''}</div>`; })() : ''}
     ${planCardHTML(t)}
@@ -8372,6 +8399,7 @@ function legendHTML() {
 // ================= Events =================
 function onAction(act, el) {
   if (GUEST && !GUEST_ACTS.has(act)) { guestNo(); return; }   // V20.28
+  if (act !== 'moreMenu' && view.more) { view.more = false; if ($('side')) { const m = document.querySelector('.morepop'); if (m) m.remove(); } }
   const d = view.detail || {};
   const t = (d.type === 'track' || d.type === 'hikeEdit' || d.type === 'review') ? findTrack(d.id) : null, r = d.type === 'route' ? findRoute(d.id) : null, p = d.type === 'pin' ? findPin(d.id) : null;
   switch (act) {
@@ -8495,6 +8523,8 @@ function onAction(act, el) {
       dl.line.forEach((q, k) => { if (k) d += dist(dl.line[k - 1][1], dl.line[k - 1][0], q[1], q[0]); if (d >= ed[i] - 1 && d <= ed[i + 1] + 1) part.push(q); });
       if (part.length > 1) { if (TRAILVIEW) { const b = bboxOf(part); map.fitBounds([[b[0], b[1]], [b[2], b[3]]], { padding: 28, maxZoom: 15, duration: 800 }); } else { fitTo(part); if (window.matchMedia('(max-width:800px)').matches) setCollapsed(true); } } break; }
     case 'newTrip': newTrip(); break;
+    case 'moreMenu': view.more = !view.more; renderSide(); break;
+    case 'startMaps': { const ln = t ? statSegs(t).flatMap(sg => sg.pts) : r ? routeLine(r) : []; if (ln.length) window.open(`https://www.google.com/maps/search/?api=1&query=${ln[0][1].toFixed(5)},${ln[0][0].toFixed(5)}`, '_blank', 'noopener'); break; }
     case 'shareTrail': if (t) shareTrail('track', t.id); else if (r) shareTrail('route', r.id); break;
     case 'shareAgain': shareLink(location.href, 'Share ' + (SHARED_TRAIL && SHARED_TRAIL.t ? SHARED_TRAIL.t.name : 'this trail'), 'Anyone with the link sees this trail.'); break;
     case 'shPlace': { const p = SHARED_TRAIL && SHARED_TRAIL.places[+el.dataset.i]; if (p) map.flyTo({ center: [p[2], p[3]], zoom: Math.max(map.getZoom(), 14), duration: 900 }); break; }

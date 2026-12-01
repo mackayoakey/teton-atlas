@@ -91,7 +91,7 @@ with sync_playwright() as p:
     A.evaluate("""(()=>{ const fake={wps:editor.wps, legs:editor.legs.filter(Boolean)}, line=editorLine(), tot=lineLen(line); const prof=[]; for(let i=0;i<=200;i++) prof.push({d:tot*i/200, e:2000+400*Math.sin(i/30)}); editor.prof=prof; const box=document.getElementById('edProfile'); if(box) box.innerHTML=editorStatsHTML(); })()"""); A.wait_for_timeout(200)
     print('chart breaks', nbr)
     days=ev(A,"[...document.querySelectorAll('#edProfile .chdays b')].map(b=>b.innerText)"); tents=ev(A,"document.querySelectorAll('#edProfile .chdays i').length"); bands=ev(A,"document.querySelectorAll('#edProfile svg rect').length")
-    chk('elevation chart: Day 1 / Day 2 labels, a ⛺ where the day ends, a band per day', days==['Day 1','Day 2'] and tents==1 and bands==2, (days,tents,bands))
+    chk('elevation chart: a band per day, no labels above it (V23.1)', days==[] and tents==0 and bands==2, (days,tents,bands))
     A.evaluate("document.querySelector('#edProfile').scrollIntoView()"); A.wait_for_timeout(200)
     A.screenshot(path='/home/claude/test/chart_days.png', clip={'x':0,'y':0,'width':420,'height':900})
     A.screenshot(path='/home/claude/test/camp_map.png', clip={'x':420,'y':150,'width':700,'height':500})

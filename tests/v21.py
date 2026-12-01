@@ -79,14 +79,14 @@ with sync_playwright() as p:
     # ---- hike page: Completed Line / Actual GPS ----
     tid=ev(A,"(data.tracks.find(t=>!t.planned&&t.approved!==false&&isMeasured(t))||{}).id")
     A.evaluate(f"openDetail({{type:'track',id:'{tid}'}})"); A.wait_for_timeout(400)
-    btn=lambda: ev(A,"(()=>{const b=document.querySelector('[data-act=lineMode]'); return b && b.innerText.replace(/\\s+/g,' ').trim()})()")
-    chk('third button next to Trip Report and Export GPX', ev(A,"[...document.querySelector('.acts').querySelectorAll('button')].map(b=>b.dataset.act).join()").endswith('openReport,gpxTrack,shareTrail,lineMode'), ev(A,"[...document.querySelector('.acts').querySelectorAll('button')].map(b=>b.dataset.act)"))
+    btn=lambda: (A.evaluate("view.more=true; renderSide()"), ev(A,"(()=>{const b=document.querySelector('.morepop [data-act=lineMode]'); const t=b && b.innerText.replace(/\\s+/g,' ').trim(); view.more=false; renderSide(); return t && (t.includes('Actual') ? 'Completed' : 'Actual')})()"))[1]
+    chk('line toggle is in the ⋯ menu with Trip Report and Export GPX', (A.evaluate("view.more=true; renderSide()"), ev(A,"(()=>{const a=[...document.querySelectorAll('.morepop button')].map(b=>b.dataset.act); view.more=false; renderSide(); return ['openReport','gpxTrack','lineMode'].every(k=>a.includes(k))})()"))[1])
     srcs=lambda: sorted(set(ev(A,f"map.getSource('tracks')._data.features.filter(f=>f.properties.tid==='{tid}').map(f=>f.properties.src)")))
     s1=srcs(); chk('starts on the completed trail line only', 'Completed' in btn() and 'ignored' not in s1 and 'approved' in s1, (btn(), s1))
     A.screenshot(path='/home/claude/test/hike_btns.png', clip={'x':0,'y':300,'width':420,'height':600})
-    A.click('[data-act=lineMode]'); A.wait_for_timeout(300); s2=srcs()
+    A.evaluate("onAction('lineMode')"); A.wait_for_timeout(300); s2=srcs()
     chk('tap: map shows the actual GPS line instead', 'Actual' in btn() and 'approved' not in s2 and s2==['garmin'], (btn(), s2))
-    A.click('[data-act=lineMode]'); A.wait_for_timeout(300); chk('tap again: back to the completed line', 'approved' in srcs() and 'Completed' in btn())
+    A.evaluate("onAction('lineMode')"); A.wait_for_timeout(300); chk('tap again: back to the completed line', 'approved' in srcs() and 'Completed' in btn())
     A.evaluate("goBack()"); A.wait_for_timeout(300)
     # ---- pin Info layout ----
     pid=ev(A,"data.pins[0].id"); A.evaluate(f"openDetail({{type:'pin',id:'{pid}'}})"); A.wait_for_timeout(400)
@@ -136,7 +136,7 @@ with sync_playwright() as p:
     A.evaluate("g => attachFromFile(findTrack('drawn1'), new File([g],'rec.gpx')).then(()=>renderSide())", gpx); A.wait_for_timeout(400)
     st=ev(A,"(()=>{const t=findTrack('drawn1');return [isMeasured(t), t.segments.map(s=>s.src+(s.meas?'+meas':'')).join(), !!t.orig, Math.round(trackStats(t).len)]})()")
     chk('attached: your line stays the completed trail, the GPX becomes the actual line that measures it', st[0] and st[1]=='approved,ignored+meas' and st[2] and st[3]>3000, st)
-    chk('...the Completed Line / Actual GPS toggle and "Replace the GPS Recording" now show', ev(A,"!!document.querySelector('[data-act=lineMode]')") and 'Replace' in ev(A,"document.querySelector('[data-act=attachGpx]').innerText"))
+    chk('...the Completed Line / Actual GPS toggle and "Replace the GPS Recording" now show', (A.evaluate("view.more=true; renderSide()"), ev(A,"!!document.querySelector('.morepop [data-act=lineMode]')"))[1] and 'Replace' in ev(A,"document.querySelector('[data-act=attachGpx]').innerText"))
     A.evaluate("""(()=>{ data.tracks.push({id:'up1',name:'Watch upload',date:'2026-07-01',approved:false,trip:'',notes:'',camps:[],nights:0,segments:[{src:'garmin',pts:[[-110.8,43.70,2000,1],[-110.785,43.712,2100,2],[-110.77,43.725,2200,3]]}]}); data=normalize(data); renderSide(); })()"""); A.wait_for_timeout(300)
     A.select_option('#attachPick','up1'); A.wait_for_timeout(400)
     st=ev(A,"[!!findTrack('up1'), data.trash.some(x=>x.item&&x.item.id==='up1'), findTrack('drawn1').segments.filter(s=>s.meas)[0].pts.length]")
