@@ -51,7 +51,7 @@ with sync_playwright() as p:
     r=ev(A,"(()=>{const r=document.querySelector('.chart svg').getBoundingClientRect(); return [r.left,r.top,r.width,r.height]})()")
     tipv=lambda: ev(A,"!document.querySelector('.chart .tip').hidden")
     A.mouse.move(r[0]+r[2]*0.4, r[1]+r[3]/2); A.wait_for_timeout(100); A.mouse.move(r[0]+r[2]*0.5, r[1]+r[3]/2); A.wait_for_timeout(100)
-    chk('hovering the chart shows nothing', not tipv())
+    chk('hovering the chart shows the readout (computer, V23.5)', tipv())
     A.mouse.down(); A.wait_for_timeout(80)
     chk('pressing shows the readout', tipv())
     A.mouse.move(r[0]+r[2]*0.7, r[1]+r[3]/2); A.wait_for_timeout(80)
@@ -64,7 +64,7 @@ with sync_playwright() as p:
     chk('pressing anywhere else hides it', not tipv())
     A.mouse.move(r[0]+r[2]*0.5, r[1]+r[3]/2); A.mouse.down(); A.wait_for_timeout(60)
     A.mouse.move(r[0]+r[2]*0.5, r[1]+r[3]+80, steps=4); A.wait_for_timeout(80)
-    chk('dragging off the chart hides it', not tipv()); A.mouse.up()
+    chk('a mouse press keeps it even when dragging off (computer, V23.5)', tipv()); A.mouse.up()
     chk('no page errors', not A.errs, A.errs[:3])
     # ---------- share: short link, copy = link only ----------
     GI={}; cnt={'post':0}
@@ -103,6 +103,6 @@ with sync_playwright() as p:
     O.context.route('https://api.github.com/gists**', lambda r,q: r.fulfill(status=403, body='{}', headers={'access-control-allow-origin':'*'}))
     O.evaluate("data.settings.trailGists={}"); O.evaluate("document.getElementById('dlg').hidden=true")
     O.evaluate(f"shareTrail('track','{tid}')"); O.wait_for_timeout(1200)
-    chk('without the gist permission it falls back to the long link', '#trail=z' in ev(O,"document.getElementById('shareUrl').value"))
+    chk('without the gist permission it falls back to the long link', any(x in ev(O,"document.getElementById('shareUrl').value") for x in ('?trail=z','#trail=z')))
     b.close()
 print(f"\n{sum(r for _,r in H.results)}/{len(H.results)} passed")

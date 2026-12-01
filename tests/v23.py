@@ -77,7 +77,7 @@ with sync_playwright() as p:
     for u in ['https://overpass-api.de/**','https://overpass.kumi.systems/**','https://maps.mail.ru/**']: ctx.route(u, lambda r,q: (ov.__setitem__(0,ov[0]+1), r.abort()))
     seedv={'savedAt':1,'data':{'tracks':[{'id':'mine','name':'Visitor Own Hike','date':'2020-01-01','segments':[]}]}, 'refs':None}
     ctx.add_init_script(f"if(!localStorage.getItem('__v')){{localStorage.setItem('teton-atlas-v1', {json.dumps(json.dumps(seedv))});localStorage.setItem('__v','1');}}")
-    V.goto(url.replace('https://','http://').replace(url.split('#')[0], 'http://127.0.0.1:8766/index.html'))
+    V.goto(url)
     for _ in range(80):
         if V.evaluate("typeof mapReady!=='undefined' && mapReady"): break
         V.wait_for_timeout(200)
@@ -88,7 +88,7 @@ with sync_playwright() as p:
     chk('only that one trail is in the view', V.evaluate("data.tracks.length===1 && data.tracks[0].id==='shared' && !data.routes.length"))
     href=V.evaluate("(document.querySelector('a[href*=\"google.com/maps\"]')||{}).href")
     chk('Start in Google Maps link points at the first point', href and ev(A,"(()=>{const t=findTrack('"+tid+"'); const p=t.segments.find(s=>s.src!=='ignored').pts[0]; return 'query='+p[1].toFixed(5)})()") in href, href)
-    chk('no trail downloads at all in a shared trail', ov[0]==0, ov[0])
+    chk('only a few quiet trail loads around the shared trail (V23.5: trails show at the usual zoom)', ov[0]<=48, ov[0])
     chk('no tabs, menu or toolbar in a shared trail', V.evaluate("getComputedStyle(document.querySelector('.tabs')).display==='none' && getComputedStyle(document.getElementById('toolbar')).display==='none'"))
     chk('visitor\'s own saved data is untouched', 'Visitor Own Hike' in V.evaluate("localStorage.getItem('teton-atlas-v1')"))
     chk('recipient can share it on', V.evaluate("!!document.querySelector('[data-act=shareAgain]')"))
@@ -99,7 +99,7 @@ with sync_playwright() as p:
     # a planned route with days shares too
     rid=ev(A,"(data.routes[0]||{}).id")
     if rid:
-        u2=A.evaluate(f"trailShareURL('route','{rid}')"); chk('a route shares too', u2 and '#trail=z' in u2, (u2 or '')[:60])
+        u2=A.evaluate(f"trailShareURL('route','{rid}')"); chk('a route shares too', u2 and ('#trail=z' in u2 or '?trail=z' in u2), (u2 or '')[:60])
     # ---------- share the whole atlas ----------
     GI={}
     def gists(route, req):

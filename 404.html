@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Teton Atlas</title>
+<script>
+/* V23.5: some mail and chat apps turn the "#" of a shared trail link into "%23", which makes GitHub Pages look for a page
+   that doesn't exist. Send those links to the app with the trail intact, so they open the shared trail (never the PIN screen). */
+(function () {
+  var h = location.href, m = /%23(trail|share)%3D([\w-]+)/i.exec(h) || /[?&](t|trail|share)=([\w-]+)/.exec(h);
+  var root = location.origin + (location.pathname.indexOf('/teton-atlas') === 0 ? '/teton-atlas/' : '/');
+  if (m) {
+    var k = m[1].toLowerCase(), v = m[2];
+    location.replace(root + (k === 'trail' && /^%23/.test(m[0]) ? '#trail=' + v : '?' + k + '=' + v));
+  }
+})();
+</script>
+<style>body{font-family:-apple-system,system-ui,sans-serif;display:grid;place-items:center;min-height:90vh;color:#222;text-align:center}a{color:#1e6fe0}</style>
+</head>
+<body>
+<div><h1 style="font-size:20px">Page not found</h1><p><a href="./">Open Teton Atlas</a></p></div>
+</body>
+</html>
