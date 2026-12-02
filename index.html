@@ -967,7 +967,7 @@ a.srow[data-open]:hover{background:var(--hover)}
 <script>
 'use strict';
 // ================= Config =================
-const APP_VERSION = 'V23.8';
+const APP_VERSION = 'V23.9';
 // Rough outline of the Teton Range (Teton Pass to Conant Pass, Jackson Hole side and Teton Valley side). Editable from the Layers panel.
 // Borders you can restyle (Layers -> Borders). Add an entry here to make another outline styleable.
 const BORDERS = [
@@ -1091,6 +1091,9 @@ const BASES = {
 };
 const isVectorBase = k => !!(BASES[k] && BASES[k].vector);
 const VERSIONS = [
+  { v: 'V23.9', notes: [
+    'Hide All Unnamed Trails (Menu → Unverified Trails): one switch takes every unnamed trail off the map and out of every stat, totals included. Turn it off to bring them all back, credit and all. Routes still snap to them, and unnamed trails you marked Real stay. Syncs to all your devices.',
+  ] },
   { v: 'V23.8', notes: [
     'Trips: tap a section heading (a year, Future, Planned, Potential…) to fold it away; tap again to open it. Shift-click folds or opens all. Folded sections stay folded and sync to your other devices.',
     'Satellite map: roads stay on (thin and light over the imagery), and trails, routes and hike lines get a thin dark edge instead of thick white borders.',
@@ -3794,6 +3797,7 @@ function inRangeCached(f) {
 }
 const outsideTrailsOnly = () => !data.settings.outsidePlaces;
 function featVisible(f) {
+  if (unnHidden(f)) return false;
   if (f.kind !== 'trail' && outsideTrailsOnly() && !inRangeCached(f)) return false;
   if (f.kind !== 'trail' && rangeHides(f)) return false;   // V20.8: trails always draw (the base map's own trail lines are turned off where we have data); lists and stats still keep to the range
   if (!nameOf(f) && f.kind !== 'trail' && !layerOn('unnamed')) return false;
@@ -7142,7 +7146,7 @@ function pageStats() {
   const tracks = data.tracks.filter(t => inFilter(t.date) && !t.planned && t.approved !== false);
   let miles = 0, gain = 0;
   for (const t of tracks) { const st = trackStatsSafe(t); miles += st.len; gain += st.gain; }
-  const ro = rangeOnly(), kinds = k => FEATS.filter(f => f.kind === k && (!ro || inRangeF(f)));
+  const ro = rangeOnly(), kinds = k => statFeats().filter(f => f.kind === k && (!ro || inRangeF(f)));
   const been = list => list.filter(f => statusOf(f.id) === 'been').length;
   const peaks = kinds('peak'), lakes = kinds('lake'), passes = kinds('pass'), falls = kinds('waterfall');
   let trailM = 0; for (const f of kinds('trail')) trailM += f.len * wayCoverage(f.id);
@@ -7187,7 +7191,7 @@ const ib = txt => `<span class="ib nocase" data-info="${esc(txt)}" title="${esc(
 let OVR = { key: '', v: null };
 function overallPct() {
   if (!FEATS.length) return null;
-  const key = [data.editedAt, FEATS.length, Object.keys(data.visits).length, JSON.stringify(data.settings.dash || {}), rangeOnly()].join('|');
+  const key = [data.editedAt, FEATS.length, Object.keys(data.visits).length, JSON.stringify(data.settings.dash || {}), rangeOnly(), hideUnnamed()].join('|');
   if (OVR.key === key) return OVR.v;
   const parts = completion().filter(c => c.k !== 'area' && c.den > 0).map(c => ({ label: c.label, pct: c.num / c.den * 100, pctP: c.numP / c.denP * 100, pctW: c.numW / c.denW * 100 }));
   const avg = k => parts.reduce((a, p) => a + p[k], 0) / parts.length;
@@ -7211,7 +7215,7 @@ function completion() {
       const units = []; for (const g of Object.values(GROUPS)) for (const w of g.ways) units.push([g, w]);
       for (const f of FEATS) if (f.kind === 'trail' && !f.rg && !nameOf(f)) units.push([{ id: f.id }, f]);
       for (const [g, w] of units) {
-        if (w.rg || (ro && !inRangeF(w))) continue;
+        if (w.rg || unnHidden(w) || (ro && !inRangeF(w))) continue;
         let ct = 0, cl = 0; for (const v of data.visits[w.id] || []) { if (v.status !== 'been' || !inFilter(v.date)) continue; if (v.src === 'track') ct = Math.max(ct, v.cov || 0); else cl = 1; }
         const L = w.len / M_PER_MI, dn = L * Math.min(1, ct), bn = Math.max(0, L * cl - dn), rest = L - dn - bn;
         let st = placeStatus(g.id); if (st === 'done' || st === 'been') st = 'none';
@@ -7364,7 +7368,7 @@ function renderDash() {
       <div class="chk" id="ckList">${peakChecklistHTML()}</div></section>
 
     <section class="dcard"><div class="dcard-h"><h2>App Data</h2></div><div class="dgrid six small-t">
-      ${[['map', FEATS.length.toLocaleString(), 'Map Items'], ['hidden', Object.keys(data.hidden).length, 'Hidden Items'], ['pins', data.pins.length, 'Your Pins'], ['routes', data.routes.length, 'Routes'], ['areas', data.areas.length, 'Areas'], ['photos', Object.values(data.photos).flat().length, 'Photos'],
+      ${[['map', statFeats().length.toLocaleString(), 'Map Items'], ['hidden', Object.keys(data.hidden).length, 'Hidden Items'], ['pins', data.pins.length, 'Your Pins'], ['routes', data.routes.length, 'Routes'], ['areas', data.areas.length, 'Areas'], ['photos', Object.values(data.photos).flat().length, 'Photos'],
         ['ident', data.identified ? data.identified.features.length : '—', 'Peaks Found in Terrain'], ['lakes', FEATS.filter(f => !nameOf(f) && f.kind === 'lake').length.toLocaleString(), 'Unnamed Lakes'], ['notes', Object.keys(data.info).filter(k => (data.info[k].desc || '').trim() || (data.info[k].fields || []).length).length, 'Places With Notes'], ['maps', data.savedMaps.length, 'Saved Maps'],
         ['size', (JSON.stringify(Object.assign({}, data, { osm: null, photos: null })).length / 1024).toFixed(0) + ' KB', 'Your Data Size'], ['sync', syncOn() ? 'On' : 'Off', 'Sync', esc(sync.msg || '')]].map(([k, v, l, sub]) => `<button class="dtile btn-t" data-act="adShow" data-k="${k}"><b>${v}</b><span>${l}</span>${sub ? `<em>${sub}</em>` : ''}<i class="more">›</i></button>`).join('')}</div>
       <div class="small muted" style="margin-top:8px">Teton Atlas ${APP_VERSION} · <a href="#" data-act="openHistory">Version history</a> · <a href="#" data-act="openTrash">Deleted items</a></div></section>
@@ -7399,7 +7403,7 @@ function appDataSheet(k) {
   const row = (icon, title, sub, open) => `<a href="#" class="srow" ${open ? `data-open='${esc(JSON.stringify(open))}'` : ''}><span class="si">${icon}</span><span class="st"><b>${esc(title)}</b><span class="small muted">${esc(sub || '')}</span></span>${open ? '<span class="chev">›</span>' : ''}</a>`;
   const list = (items, empty) => items.length ? items.join('') : `<div class="empty small">${empty}</div>`;
   if (k === 'map') {
-    const by = {}; for (const f of FEATS) { const g = by[f.kind] = by[f.kind] || { n: 0, un: 0, mi: 0 }; g.n++; if (!nameOf(f)) g.un++; if (f.kind === 'trail') g.mi += f.len / M_PER_MI; }
+    const by = {}; for (const f of statFeats()) { const g = by[f.kind] = by[f.kind] || { n: 0, un: 0, mi: 0 }; g.n++; if (!nameOf(f)) g.un++; if (f.kind === 'trail') g.mi += f.len / M_PER_MI; }
     return sheet('Map Items', `<div class="small muted" style="margin-bottom:8px">From OpenStreetMap${data.osm && data.osm.fetchedAt ? ', downloaded ' + new Date(data.osm.fetchedAt).toLocaleDateString([], { month: 'short', day: 'numeric', year: 'numeric' }) : ''}, plus peaks identified in the terrain.</div>` +
       Object.entries(by).sort((a, b) => b[1].n - a[1].n).map(([kd, g]) => row(kindInfo(kd).icon, `${g.n.toLocaleString()} ${kindInfo(kd).label}${g.n === 1 ? '' : 's'}`, kd === 'trail' ? `${g.mi.toFixed(0)} mi of trail sections` : g.un ? `${g.un.toLocaleString()} without a name` : 'all named')).join('') +
       `<div class="row"><button class="btn sm" data-act="fetchAll">Update Map Data</button></div>`);
@@ -7787,6 +7791,16 @@ function pageFeature(d) {
 // ================= Unverified trails (V20.19) =================
 // Named trails are always trusted. An unnamed trail is Verified when you named it, marked it real, or a completed hike (or a visit you logged) walked it.
 // Everything else is Unverified and waits in the review: Real keeps it, Not Real hides it (Deleted Items). Every trail, verified or not, still counts in the stats.
+// V23.9: Hide Unnamed Trails (synced setting). Unnamed trails you marked Real stay. Hidden ones leave the map and every stat (numerator and total)
+// but stay in the route network, so snapping and Plan a Trip still work, and their visits are kept so turning the setting off brings the credit back.
+const hideUnnamed = () => !!(data.settings && data.settings.hideUnnamed);
+const unnHidden = f => !!f && f.kind === 'trail' && hideUnnamed() && !nameOf(f) && data.verify[f.id] !== 'real';
+const statFeats = () => hideUnnamed() ? FEATS.filter(f => !unnHidden(f)) : FEATS;
+function setHideUnnamed(on) {
+  data.settings.hideUnnamed = !!on; OVR.key = ''; touch({ noRender: true }); updateSources(); renderSide();
+  if ($('dash') && !$('dash').hidden) renderDash();
+  toast(on ? 'Unnamed trails hidden from the map and all stats.' : 'Unnamed trails are back on the map and in the stats.', 5000, { label: 'Undo', run: () => setHideUnnamed(!on) });
+}
 const walkedWay = id => (data.visits[id] || []).some(v => v.status === 'been');
 const trailVerified = f => !!(nameOf(f) || data.verify[f.id] === 'real' || walkedWay(f.id));
 let VER = { key: '', list: [], info: new Map() };
@@ -7843,6 +7857,13 @@ function verDecide(kind) {
   if (d.i >= d.ids.length) d.i = 0;
   renderSide(); verShow();
 }
+function unnToggleHTML() {
+  const on = hideUnnamed(), ro = !GUEST;
+  const n = FEATS.filter(f => f.kind === 'trail' && !f.rg && !nameOf(f) && data.verify[f.id] !== 'real'), mi = n.reduce((a, f) => a + f.len, 0);
+  return `<div class="stcard" id="unnCard"><div class="row" style="margin:0;gap:10px;align-items:center">
+      <span style="flex:1"><b>Hide All Unnamed Trails</b><span class="small muted" style="display:block;margin-top:2px">${on ? `${n.length.toLocaleString()} unnamed trails (${fmtMi(mi)} mi) are off the map and left out of every stat, totals included. Turn this off to bring them all back.` : `Takes ${n.length.toLocaleString()} unnamed trails (${fmtMi(mi)} mi) off the map and out of every stat, totals included. Routes still snap to them. Ones you marked Real stay.`}</span></span>
+      ${swHTML('id="unnHideCk"' + (ro ? '' : ' disabled'), on)}</div></div>`;
+}
 function pageVerify(d) {
   const all = verifyCalc(), counts = { all: all.list.length, likely: 0, unsure: 0, doubtful: 0 };
   for (const id of all.list) counts[all.info.get(id).label]++;
@@ -7850,8 +7871,10 @@ function pageVerify(d) {
   const f = FEAT[d.ids[d.i]], inf = f && all.info.get(f.id), n = d.ids.length;
   const chips = [['all', 'All'], ['likely', 'Likely'], ['unsure', 'Unsure'], ['doubtful', 'Doubtful']].map(([k, l]) => `<button class="${(view.vf || 'all') === k ? 'on' : ''}" data-act="verFilter" data-k="${k}">${l} ${counts[k]}</button>`).join('');
   const head = `${backBtn()}<h1 class="pgtitle">Review Unverified Trails</h1>
-    <div class="small muted" style="margin:2px 0 10px">Unnamed trails that no hike of yours has walked. Named trails are never listed here. Real keeps a trail; Not Real hides it (you can bring it back from Deleted Items). Either way it counts until you hide it.</div>
-    <div class="markbar" style="margin:0 0 12px">${chips}</div>`;
+    <div class="small muted" style="margin:2px 0 10px">Unnamed trails that no hike of yours has walked. Named trails are never listed here. Real keeps a trail; Not Real hides it (you can bring it back from Deleted Items).</div>
+    ${unnToggleHTML()}
+    ${hideUnnamed() ? '' : `<div class="markbar" style="margin:0 0 12px">${chips}</div>`}`;
+  if (hideUnnamed()) return head;
   if (!f) return head + `<div class="empty">${all.list.length ? 'Nothing in this group. Try another filter.' : 'Every trail is checked. 🎉'}</div><div class="row"><button class="btn" data-act="openTrash">Hidden trails: bring one back</button></div>`;
   const [lb, lc] = VER_LABEL[inf.label];
   return head + `<div class="stcard">
@@ -9306,6 +9329,7 @@ $('side').addEventListener('change', e => {
   if (id === 'rangeOnlyCk') { data.settings.rangeOnly = e.target.checked; touch(); }
   if (e.target.dataset.dayname !== undefined && editor) { (editor.dayNames = editor.dayNames || [])[+e.target.dataset.dayname] = e.target.value.trim(); }
   if (e.target.dataset.campname !== undefined && editor) { (editor.camps = editor.camps || [])[+e.target.dataset.campname] = e.target.value.trim(); }
+  if (id === 'unnHideCk') { if (!GUEST) setHideUnnamed(e.target.checked); return; }
   if (id === 'tetonsOnlyCk') { data.settings.tetonsOnly = e.target.checked; touch(); toast(e.target.checked ? 'Hikes outside the Tetons are hidden from the map, lists and stats.' : 'Showing hikes everywhere.'); }
   if (id === 'sTz') { data.settings.tz = e.target.value; touch(); toast('Hike times now show in ' + e.target.options[e.target.selectedIndex].text + '.'); }
   if (id === 'sLakeMin') { data.settings.lakeMin = +e.target.value; indexFeatures(); updateSources(); touch(); }
@@ -9488,7 +9512,7 @@ function renderMenu() {
     ${data.savedMaps.length ? item('savedMaps', 'image', 'Saved Maps', `${data.savedMaps.length} map${data.savedMaps.length === 1 ? '' : 's'}`) : ''}
     ${item('rangeEdit', 'range', 'Teton Range Outline', 'Reshape what counts as the range')}
     ${item('cleanup', 'broom', 'Clean Up the Map', 'Hide trails, lakes or peaks in a shape')}
-    ${(() => { const n = unverifiedTrails().length; return item('verify', 'review', 'Review Unverified Trails', n ? `${n} unnamed trail${n === 1 ? '' : 's'} nobody has checked` : 'Every trail is checked', n ? `<span class="mbadge">${n > 99 ? '99+' : n}</span>` : ''); })()}
+    ${(() => { const n = unverifiedTrails().length; if (hideUnnamed()) return item('verify', 'review', 'Unverified Trails', 'Unnamed trails are hidden. Tap to show them again.', ''); return item('verify', 'review', 'Review Unverified Trails', n ? `${n} unnamed trail${n === 1 ? '' : 's'} nobody has checked` : 'Every trail is checked', n ? `<span class="mbadge">${n > 99 ? '99+' : n}</span>` : ''); })()}
     ${item('offline', 'offline', 'Offline Maps & Terrain')}
     ${item('regions', 'data', 'Trail Data: Regions & Updates', FEATS.length ? `${regions().length} region${regions().length === 1 ? '' : 's'} · add more, check for new trails` : 'Not downloaded yet')}
     <div class="mh">Your Data</div>
