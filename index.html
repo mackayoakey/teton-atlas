@@ -199,7 +199,7 @@ html.guest .menu-i:not([data-menu=stats]):not([data-menu=help]):not([data-menu=h
 html.guest #attachPick,html.guest .photos,html.guest .ph,html.guest .ph-add,html.guest img[data-ph]{display:none!important}
 html.guest #toolbar [data-mode],html.guest [data-act="newRoute"],html.guest [data-act="newTrip"],html.guest .rt-up .btn,html.guest .rt-mv,html.guest [data-act="planTrip"],html.guest [data-act="gpx"],html.guest [data-act="drawHike"],html.guest .acttop,html.guest #bottomImport{display:none!important}
 /* V20.28: Routes (all routes and hikes in one sortable, filterable list) */
-#loadpill{position:fixed;z-index:40;bottom:calc(env(safe-area-inset-bottom,0px) + 104px);left:50%;transform:translateX(-50%);display:grid;grid-template-columns:auto auto;align-items:center;gap:2px 10px;padding:7px 13px 8px;border-radius:999px;background:rgba(17,19,21,.86);color:#fff;font-size:12.5px;font-weight:650;box-shadow:0 4px 14px rgba(0,0,0,.25);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);pointer-events:none;white-space:nowrap;max-width:calc(100vw - 32px)}#loadpill[hidden]{display:none}#loadpill .lp-p{font-variant-numeric:tabular-nums;font-weight:750;opacity:.85}#loadpill i{grid-column:1/-1;height:3px;border-radius:3px;background:rgba(255,255,255,.18);overflow:hidden}#loadpill u{display:block;height:100%;background:#7cc4ff;border-radius:3px;transition:width .3s}#loadpill.ok i{display:none}#loadpill.ok{grid-template-columns:auto}#loadpill.ok .lp-x{display:none}#loadpill{grid-template-columns:auto auto auto}#loadpill .lp-x{pointer-events:auto;border:0;background:rgba(255,255,255,.14);color:#fff;width:20px;height:20px;border-radius:50%;padding:0;font-size:14px;line-height:20px;cursor:pointer;margin-right:-5px;font-weight:700}#loadpill .lp-x:hover{background:rgba(255,255,255,.28)}@media (hover:none){#loadpill .lp-x{width:26px;height:26px;line-height:26px;font-size:16px}}@media (max-width:800px){#loadpill{bottom:calc(var(--sab,0px) + 142px)}body:not(.collapsed) #loadpill{display:none}html.trailview #loadpill{display:none}html.trailview #topbar{display:none!important}html.trailview #map{top:0;bottom:auto;height:42vh;height:42dvh}html.trailview #side>*:not(#sideBody){display:none!important}html.trailview .mapbtn{top:calc(var(--sat) + 10px)}html.trailview #side{padding-top:0!important;top:calc(42vh - 14px);top:calc(42dvh - 14px);z-index:5;border-radius:16px 16px 0 0;box-shadow:0 -6px 20px rgba(0,0,0,.18)}html.trailview #sideBody{padding-top:14px}}html.trailview .tabs,html.trailview .search,html.trailview #toolbar,html.trailview #menuBtn,html.trailview #markersBtn,html.trailview #guestBar,html.trailview #brandPct,html.trailview #collapseBtn{display:none!important}html.shared #guestBar{font-size:12px}html.trailview #layersBtn{right:14px}html.trailview .maplibregl-ctrl-compass{display:none}@media (max-width:800px){html.trailview .maplibregl-ctrl-bottom-right,html.trailview .maplibregl-ctrl-bottom-left{bottom:22px!important}html.trailview .maplibregl-ctrl-bottom-right>.maplibregl-ctrl{margin-bottom:8px}}html.trailview #brandSub{display:none}.shv-pl button.on{background:#facc1526;border-radius:8px}.shcamp{cursor:pointer}.srt{border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin:0 0 8px}.srt-h{display:flex;justify-content:space-between;gap:8px;align-items:baseline}.srt-h b{font-size:14.5px}.srt-y{font-weight:800;font-variant-numeric:tabular-nums;white-space:nowrap;padding:1px 8px;border-radius:999px;background:var(--soft);font-size:13px}.srt-c{font-size:11.5px;color:var(--muted);margin-top:3px;display:flex;align-items:center;gap:5px}.srt-c i{width:8px;height:8px;border-radius:50%}.srt-l{font-size:13px;margin-top:5px;line-height:1.4}.srt-f{display:flex;justify-content:space-between;align-items:center;margin-top:8px;font-size:12.5px;gap:8px}.srt-f a{color:var(--accent,#1e6fe0)}.wpm.justadded{box-shadow:0 0 0 6px #facc1599;transition:box-shadow .3s}.shv .stats{margin-bottom:14px}.shv-k{font-size:12px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.04em;margin:2px 0 2px}.shv-btns{display:flex;gap:8px;margin:0 0 16px;flex-wrap:wrap}.shv-btns .btn{flex:1;min-width:130px;padding:11px 10px;display:flex;align-items:center;justify-content:center;gap:6px;text-decoration:none;white-space:nowrap;font-size:14px}.shv-pl{display:flex;flex-direction:column}.shv-pl button{display:flex;gap:10px;align-items:center;text-align:left;border:0;border-bottom:1px solid var(--line);background:none;color:var(--ink);padding:9px 2px;font:inherit;cursor:pointer}.shv-pl small{color:var(--muted);margin-left:auto;font-size:12px}.shv-foot{font-size:12px;color:var(--muted);margin:18px 0 6px;text-align:center}.linkbox{display:flex;gap:6px;margin-top:12px}.linkbox input{flex:1;min-width:0;font-size:12.5px}.acts{flex-wrap:wrap}.act{min-width:64px}@media (max-width:420px){.acts{gap:6px}.act{font-size:11.5px;padding:8px 2px}}.rt-new{display:flex;gap:8px;margin:14px 0 10px}.rt-new .btn{flex:1;padding:11px}.rt-up{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:0 0 10px;padding:9px 11px;border-radius:12px;background:#ea580c14;border:1px solid #ea580c40;font-size:13px}.rt-up b{color:#c2410c}.rt-up span{flex:1;min-width:150px}.rt-row .rt-mv{display:none}.rt-drag .rt-row{grid-template-columns:12px minmax(0,1fr) 72px 64px}@media (hover:none){.rt-drag .rt-row{grid-template-columns:12px minmax(0,1fr) 62px 56px 52px}.rt-row .rt-mv{display:flex;gap:2px}.rt-mv button{border:1px solid var(--line);background:var(--soft);border-radius:8px;width:24px;height:28px;font-size:12px;color:var(--ink);padding:0}}.rt-drag[draggable=true]{cursor:grab}.rt-drag.dragover{box-shadow:0 -2px 0 var(--accent,#1e6fe0)}.rt-drag.dragging{opacity:.4}.rt-sw{display:flex;align-items:center;gap:8px;margin:12px 2px 4px;font-size:13px;font-weight:600}.rt-sw span{flex:1}.choose{display:flex;flex-direction:column;gap:8px;margin-top:14px}.choose button{display:flex;gap:12px;align-items:center;text-align:left;padding:12px 14px;border:1px solid var(--line);border-radius:14px;background:var(--soft);color:var(--ink);cursor:pointer;font:inherit}.choose button:hover{border-color:var(--ink)}.choose .ci{font-size:24px;line-height:1}.choose b{display:block;font-size:14.5px}.choose small{display:block;color:var(--muted);font-size:12.5px;margin-top:2px}.pg-h{display:flex;align-items:baseline;justify-content:space-between;gap:8px}.pg-h .btn{flex:none}.days{border:1px solid var(--line);border-radius:14px;overflow:hidden;margin:0 0 16px}.days-h{display:flex;justify-content:space-between;align-items:baseline;padding:10px 12px;background:var(--soft);font-weight:800;font-size:14px}.days-h small{font-weight:600;color:var(--muted);font-size:12px}.day{display:grid;grid-template-columns:6px minmax(0,1fr);gap:10px;padding:10px 12px;border-top:1px solid var(--line);cursor:pointer}.day:hover{background:var(--soft)}.day>i{border-radius:4px}.day .dn{display:flex;justify-content:space-between;gap:8px;font-weight:750;font-size:14px}.day .dn small{font-weight:600;color:var(--muted);font-size:12px;white-space:nowrap}.day .dg{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px 8px;margin-top:6px}.day .dg div{font-size:15px;font-weight:750;font-variant-numeric:tabular-nums;white-space:nowrap}.day .dg small{font-size:11px;font-weight:600;color:var(--muted);margin-left:1px}.day .dg span{display:block;font-size:10.5px;font-weight:650;color:var(--muted);text-transform:uppercase;letter-spacing:.03em}.day .dx{font-size:12px;color:var(--muted);margin-top:5px}.day.camp{display:block;padding:6px 12px 6px 28px;cursor:default;font-size:12.5px;color:var(--muted);background:transparent}.day.camp a{color:inherit;font-weight:650}@media (max-width:420px){.day .dg{grid-template-columns:repeat(2,minmax(0,1fr))}}
+#loadpill{position:fixed;z-index:40;bottom:calc(env(safe-area-inset-bottom,0px) + 104px);left:50%;transform:translateX(-50%);display:grid;grid-template-columns:auto auto;align-items:center;gap:2px 10px;padding:7px 13px 8px;border-radius:999px;background:rgba(17,19,21,.86);color:#fff;font-size:12.5px;font-weight:650;box-shadow:0 4px 14px rgba(0,0,0,.25);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);pointer-events:none;white-space:nowrap;max-width:calc(100vw - 32px)}#loadpill[hidden]{display:none}#loadpill .lp-p{font-variant-numeric:tabular-nums;font-weight:750;opacity:.85}#loadpill i{grid-column:1/-1;height:3px;border-radius:3px;background:rgba(255,255,255,.18);overflow:hidden}#loadpill u{display:block;height:100%;background:#7cc4ff;border-radius:3px;transition:width .3s}#loadpill.ok i{display:none}#loadpill.ok{grid-template-columns:auto}#loadpill.ok .lp-x{display:none}#loadpill{grid-template-columns:auto auto auto auto}#loadpill .lp-h{pointer-events:auto;border:0;background:rgba(255,255,255,.14);color:#fff;height:20px;border-radius:999px;padding:0 9px;font-size:11.5px;font-weight:700;cursor:pointer}#loadpill .lp-h:hover{background:rgba(255,255,255,.28)}#loadpill.ok .lp-h{display:none}@media (hover:none){#loadpill .lp-h{height:26px;padding:0 11px;font-size:12.5px}}#loadpill .lp-x{pointer-events:auto;border:0;background:rgba(255,255,255,.14);color:#fff;width:20px;height:20px;border-radius:50%;padding:0;font-size:14px;line-height:20px;cursor:pointer;margin-right:-5px;font-weight:700}#loadpill .lp-x:hover{background:rgba(255,255,255,.28)}@media (hover:none){#loadpill .lp-x{width:26px;height:26px;line-height:26px;font-size:16px}}@media (max-width:800px){#loadpill{bottom:calc(var(--sab,0px) + 142px)}body:not(.collapsed) #loadpill{display:none}html.trailview #loadpill{display:none}html.trailview #topbar{display:none!important}html.trailview #map{top:0;bottom:auto;height:42vh;height:42dvh}html.trailview #side>*:not(#sideBody){display:none!important}html.trailview .mapbtn{top:calc(var(--sat) + 10px)}html.trailview #side{padding-top:0!important;top:calc(42vh - 14px);top:calc(42dvh - 14px);z-index:5;border-radius:16px 16px 0 0;box-shadow:0 -6px 20px rgba(0,0,0,.18)}html.trailview #sideBody{padding-top:14px}}html.trailview .tabs,html.trailview .search,html.trailview #toolbar,html.trailview #menuBtn,html.trailview #markersBtn,html.trailview #guestBar,html.trailview #brandPct,html.trailview #collapseBtn{display:none!important}html.shared #guestBar{font-size:12px}html.trailview #layersBtn{right:14px}html.trailview .maplibregl-ctrl-compass{display:none}@media (max-width:800px){html.trailview .maplibregl-ctrl-bottom-right,html.trailview .maplibregl-ctrl-bottom-left{bottom:22px!important}html.trailview .maplibregl-ctrl-bottom-right>.maplibregl-ctrl{margin-bottom:8px}}html.trailview #brandSub{display:none}.shv-pl button.on{background:#facc1526;border-radius:8px}.shcamp{cursor:pointer}.srt{border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin:0 0 8px}.srt-h{display:flex;justify-content:space-between;gap:8px;align-items:baseline}.srt-h b{font-size:14.5px}.srt-y{font-weight:800;font-variant-numeric:tabular-nums;white-space:nowrap;padding:1px 8px;border-radius:999px;background:var(--soft);font-size:13px}.srt-c{font-size:11.5px;color:var(--muted);margin-top:3px;display:flex;align-items:center;gap:5px}.srt-c i{width:8px;height:8px;border-radius:50%}.srt-l{font-size:13px;margin-top:5px;line-height:1.4}.srt-f{display:flex;justify-content:space-between;align-items:center;margin-top:8px;font-size:12.5px;gap:8px}.srt-f a{color:var(--accent,#1e6fe0)}.wpm.justadded{box-shadow:0 0 0 6px #facc1599;transition:box-shadow .3s}.shv .stats{margin-bottom:14px}.shv-k{font-size:12px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.04em;margin:2px 0 2px}.shv-btns{display:flex;gap:8px;margin:0 0 16px;flex-wrap:wrap}.shv-btns .btn{flex:1;min-width:130px;padding:11px 10px;display:flex;align-items:center;justify-content:center;gap:6px;text-decoration:none;white-space:nowrap;font-size:14px}.shv-pl{display:flex;flex-direction:column}.shv-pl button{display:flex;gap:10px;align-items:center;text-align:left;border:0;border-bottom:1px solid var(--line);background:none;color:var(--ink);padding:9px 2px;font:inherit;cursor:pointer}.shv-pl small{color:var(--muted);margin-left:auto;font-size:12px}.shv-foot{font-size:12px;color:var(--muted);margin:18px 0 6px;text-align:center}.linkbox{display:flex;gap:6px;margin-top:12px}.linkbox input{flex:1;min-width:0;font-size:12.5px}.acts{flex-wrap:wrap}.act{min-width:64px}@media (max-width:420px){.acts{gap:6px}.act{font-size:11.5px;padding:8px 2px}}.rt-new{display:flex;gap:8px;margin:14px 0 10px}.rt-new .btn{flex:1;padding:11px}.rt-up{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:0 0 10px;padding:9px 11px;border-radius:12px;background:#ea580c14;border:1px solid #ea580c40;font-size:13px}.rt-up b{color:#c2410c}.rt-up span{flex:1;min-width:150px}.rt-row .rt-mv{display:none}.rt-drag .rt-row{grid-template-columns:12px minmax(0,1fr) 72px 64px}@media (hover:none){.rt-drag .rt-row{grid-template-columns:12px minmax(0,1fr) 62px 56px 52px}.rt-row .rt-mv{display:flex;gap:2px}.rt-mv button{border:1px solid var(--line);background:var(--soft);border-radius:8px;width:24px;height:28px;font-size:12px;color:var(--ink);padding:0}}.rt-drag[draggable=true]{cursor:grab}.rt-drag.dragover{box-shadow:0 -2px 0 var(--accent,#1e6fe0)}.rt-drag.dragging{opacity:.4}.rt-sw{display:flex;align-items:center;gap:8px;margin:12px 2px 4px;font-size:13px;font-weight:600}.rt-sw span{flex:1}.choose{display:flex;flex-direction:column;gap:8px;margin-top:14px}.choose button{display:flex;gap:12px;align-items:center;text-align:left;padding:12px 14px;border:1px solid var(--line);border-radius:14px;background:var(--soft);color:var(--ink);cursor:pointer;font:inherit}.choose button:hover{border-color:var(--ink)}.choose .ci{font-size:24px;line-height:1}.choose b{display:block;font-size:14.5px}.choose small{display:block;color:var(--muted);font-size:12.5px;margin-top:2px}.pg-h{display:flex;align-items:baseline;justify-content:space-between;gap:8px}.pg-h .btn{flex:none}.days{border:1px solid var(--line);border-radius:14px;overflow:hidden;margin:0 0 16px}.days-h{display:flex;justify-content:space-between;align-items:baseline;padding:10px 12px;background:var(--soft);font-weight:800;font-size:14px}.days-h small{font-weight:600;color:var(--muted);font-size:12px}.day{display:grid;grid-template-columns:6px minmax(0,1fr);gap:10px;padding:10px 12px;border-top:1px solid var(--line);cursor:pointer}.day:hover{background:var(--soft)}.day>i{border-radius:4px}.day .dn{display:flex;justify-content:space-between;gap:8px;font-weight:750;font-size:14px}.day .dn small{font-weight:600;color:var(--muted);font-size:12px;white-space:nowrap}.day .dg{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px 8px;margin-top:6px}.day .dg div{font-size:15px;font-weight:750;font-variant-numeric:tabular-nums;white-space:nowrap}.day .dg small{font-size:11px;font-weight:600;color:var(--muted);margin-left:1px}.day .dg span{display:block;font-size:10.5px;font-weight:650;color:var(--muted);text-transform:uppercase;letter-spacing:.03em}.day .dx{font-size:12px;color:var(--muted);margin-top:5px}.day.camp{display:block;padding:6px 12px 6px 28px;cursor:default;font-size:12.5px;color:var(--muted);background:transparent}.day.camp a{color:inherit;font-weight:650}@media (max-width:420px){.day .dg{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .rt-bar{position:relative;display:flex;align-items:center;gap:6px;margin:2px 0 6px}
 .rt-count{flex:1;min-width:0;font-size:12px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .rt-ib{display:inline-flex;align-items:center;gap:5px;height:30px;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:999px;padding:0 11px;font-size:12.5px;font-weight:650;white-space:nowrap}
@@ -241,7 +241,7 @@ html.guest #toolbar [data-mode],html.guest [data-act="newRoute"],html.guest [dat
 .rt-act{display:grid;grid-template-columns:12px minmax(0,1fr) 72px 64px;gap:8px;align-items:center;padding:5px 2px 8px;margin-top:-1px;border-bottom:1px solid var(--line);cursor:pointer;border-radius:8px;font-size:12px;color:var(--muted)}
 .rt-act .rt-num{font-size:12px;font-weight:600;color:var(--muted)}
 .rt-act span.l{padding-left:2px}.rt-act span.l b{color:var(--ink);font-weight:650}
-.rt-yr{font-size:11.5px;font-weight:800;color:var(--muted);letter-spacing:.05em;padding:14px 2px 5px;border-bottom:1px solid var(--line)}.rt-yr .rt-num{font-size:11.5px;color:var(--muted);font-weight:700}.rt-yr .rt-num small{font-size:10px}
+.rt-yr{font-size:11.5px;font-weight:800;color:var(--muted);letter-spacing:.05em;padding:14px 2px 5px;border-bottom:1px solid var(--line)}.rt-yr[data-act]{cursor:pointer;user-select:none}.rt-yr[data-act]:hover{color:var(--ink)}.rt-chev{font-size:10px;text-align:center}.rt-chev::before{content:'▾'}.rt-yr.shut .rt-chev::before{content:'▸'}.rt-yr.shut{opacity:.85}.rt-yr .rt-num{font-size:11.5px;color:var(--muted);font-weight:700}.rt-yr .rt-num small{font-size:10px}
 .rt-empty{padding:28px 6px;text-align:center;color:var(--muted)}
 .card:hover{background:linear-gradient(90deg,transparent,var(--soft),transparent)}
 .card .ic{flex:none;width:42px;height:42px;border-radius:12px;background:var(--soft);display:flex;align-items:center;justify-content:center;font-size:20px}
@@ -967,7 +967,7 @@ a.srow[data-open]:hover{background:var(--hover)}
 <script>
 'use strict';
 // ================= Config =================
-const APP_VERSION = 'V23.7';
+const APP_VERSION = 'V23.8';
 // Rough outline of the Teton Range (Teton Pass to Conant Pass, Jackson Hole side and Teton Valley side). Editable from the Layers panel.
 // Borders you can restyle (Layers -> Borders). Add an entry here to make another outline styleable.
 const BORDERS = [
@@ -1091,6 +1091,12 @@ const BASES = {
 };
 const isVectorBase = k => !!(BASES[k] && BASES[k].vector);
 const VERSIONS = [
+  { v: 'V23.8', notes: [
+    'Trips: tap a section heading (a year, Future, Planned, Potential…) to fold it away; tap again to open it. Shift-click folds or opens all. Folded sections stay folded and sync to your other devices.',
+    'Satellite map: roads stay on (thin and light over the imagery), and trails, routes and hike lines get a thin dark edge instead of thick white borders.',
+    'The loading pill has a Hide button: the trails keep loading in the background without the pill (× still stops loading).',
+    'Trips → Filter → Year: pick several years at once. Shift-click picks a range (e.g. 2019, then Shift-click 2026), and tapping one again removes it, so "all but one" is quick. All clears the year filter.',
+  ] },
   { v: 'V23.7', notes: [
     'Peaks: tap any Teton peak for its Standard Routes: the main route (and up to 3 more classics where they exist), YDS grade, a confidence level (very high, high, medium, low), the approach and trailhead, short notes and a source link. 66 peaks are on file; others say so. Add to My Routes copies one into your own list.',
   ] },
@@ -3358,8 +3364,29 @@ function riverLabelLayer() {
 }
 // Dark Map: same vector layers, recolored. Light map: the original colors (remembered the first time).
 const OUT_LIGHT = {};
+// V23.8: on the satellite map, roads from the vector map stay visible (thin, light, readable over imagery), and the white
+// casings around trails, routes and hike lines turn into a thin dark halo instead of thick white borders.
+const SAT_ROADS = ['o-road-case', 'o-road', 'o-road-name'];
+const SAT_CASES = ['route-case', 'track-case', 'track-approved-case', 'edit-case', 'shdays-case', 'sel-case', 'trail-line-case', 'trail-seen-case', 'trail-wish-case', 'trail-planned-case', 'trail-done-case'];
+const SAT_PAINT = {
+  'o-road-case': { 'line-color': 'rgba(0,0,0,0.45)' },
+  'o-road': { 'line-color': ['match', ['get', 'class'], ['motorway', 'trunk', 'primary'], '#ffe08a', '#f4f1ea'], 'line-opacity': 0.8 },
+  'o-road-name': { 'text-color': '#ffffff', 'text-halo-color': 'rgba(0,0,0,0.75)' }
+};
+const SAT_ORIG = {};
+function satApply(casesOnly) {
+  if (!map) return;
+  const put = (id, paint) => { if (!map.getLayer(id)) return; SAT_ORIG[id] = SAT_ORIG[id] || {}; for (const [k, v] of Object.entries(paint)) { if (!(k in SAT_ORIG[id])) SAT_ORIG[id][k] = map.getPaintProperty(id, k); try { map.setPaintProperty(id, k, v); } catch (e) {} } };
+  if (!casesOnly) for (const [id, p] of Object.entries(SAT_PAINT)) put(id, p);
+  for (const id of SAT_CASES) put(id, { 'line-color': 'rgba(0,0,0,0.5)', 'line-opacity': 0.6 });
+}
+function satRestore() {
+  if (!map) return;
+  for (const [id, p] of Object.entries(SAT_ORIG)) { if (map.getLayer(id)) for (const [k, v] of Object.entries(p)) { try { map.setPaintProperty(id, k, v === undefined ? null : v); } catch (e) {} } delete SAT_ORIG[id]; }
+}
 function applyOutdoorPalette() {
   if (!map) return;
+  satRestore();   // V23.8: undo the satellite tweaks first, then set the light/dark look
   const dark = (data.settings.base || 'outdoor') === 'dark';
   for (const [id, pal] of Object.entries(OUT_DARK)) {
     if (!map.getLayer(id)) continue;
@@ -3371,6 +3398,7 @@ function applyOutdoorPalette() {
   }
   if (map.getLayer('o-contour')) { map.setPaintProperty('o-contour', 'line-color', dark ? '#6f6a5c' : '#a68b6a'); map.setPaintProperty('o-contour-label', 'text-color', dark ? '#a39a85' : '#8d7457'); map.setPaintProperty('o-contour-label', 'text-halo-color', dark ? '#1c2124' : '#f4f1e8'); }
   applyLabelPalette();
+  if ((data.settings.base || 'outdoor') === 'sat') satApply();
 }
 // Our own labels (peaks, lakes, trails, areas, rivers): white text on dark maps and satellite, dark text on light maps
 function applyLabelPalette() {
@@ -3534,6 +3562,7 @@ function applyLayerStyles() {
   set('poi-label', 'text-opacity', m(k => lsOf(k).o, 1));
   set('mypins', 'icon-opacity', lsOf('pins').o); set('mypins-label', 'text-opacity', lsOf('pins').o);
   applyMarkerStyle(); applyGpsOp();
+  if ((data.settings.base || 'outdoor') === 'sat') satApply(true);   // V23.8
 }
 function applyMarkerStyle() {
   if (!map || !map.getLayer('poi')) return;
@@ -3663,7 +3692,8 @@ function applyLayerVisibility() {
   if (!mapReady && !map.getLayer('poi')) return;
   for (const [g, ids] of Object.entries(LAYER_GROUPS)) for (const l of ids) if (map.getLayer(l)) map.setLayoutProperty(l, 'visibility', layerOn(g) ? 'visible' : 'none');
   const outdoor = isVectorBase(data.settings.base || 'outdoor');
-  for (const id of OUT_LAYERS) if (map.getLayer(id)) map.setLayoutProperty(id, 'visibility', outdoor && (!id.startsWith('o-contour') || layerOn('contours')) && (id !== 'o-hillshade' || layerOn('hillshade')) ? 'visible' : 'none');
+  const sat = (data.settings.base || 'outdoor') === 'sat';   // V23.8: roads stay on over satellite imagery
+  for (const id of OUT_LAYERS) if (map.getLayer(id)) map.setLayoutProperty(id, 'visibility', (outdoor || (sat && SAT_ROADS.includes(id))) && (!id.startsWith('o-contour') || layerOn('contours')) && (id !== 'o-hillshade' || layerOn('hillshade')) ? 'visible' : 'none');
   if (map.getLayer('hillshade')) map.setLayoutProperty('hillshade', 'visibility', !outdoor && layerOn('hillshade') ? 'visible' : 'none');
   if (map.getLayer('poi-label')) map.setLayoutProperty('poi-label', 'visibility', layerOn('labels') ? 'visible' : 'none');
   if (map.getLayer('mypins-label')) map.setLayoutProperty('mypins-label', 'visibility', layerOn('labels') ? 'visible' : 'none');
@@ -4618,13 +4648,16 @@ function loadMsg(msg, job) {
   return `${msg} ${pct}%`;
 }
 // V23: loading is a small pill with a thin progress bar (was a big toast with a text bar and a count)
+let LP_HIDE = false;
 function loadPill(msg, job) {
+  if (LP_HIDE) return;
   let el = $('loadpill');
   if (!el) {
     el = document.createElement('div'); el.id = 'loadpill'; el.setAttribute('role', 'status');
-    el.innerHTML = '<span class="lp-t"></span><b class="lp-p"></b><button class="lp-x" type="button" aria-label="Stop loading trails" title="Stop loading">×</button><i><u></u></i>';
+    el.innerHTML = '<span class="lp-t"></span><b class="lp-p"></b><button class="lp-h" type="button" aria-label="Hide this (keeps loading)" title="Hide (keeps loading in the background)">Hide</button><button class="lp-x" type="button" aria-label="Stop loading trails" title="Stop loading">×</button><i><u></u></i>';
     document.body.appendChild(el);
     el.querySelector('.lp-x').addEventListener('click', e => { e.stopPropagation(); askStopLoading(); });
+    el.querySelector('.lp-h').addEventListener('click', e => { e.stopPropagation(); LP_HIDE = true; el.hidden = true; });   // V23.8: keep loading, drop the pill until this load is done
   }
   clearTimeout(loadPill.tm);
   const pct = job && job.total ? Math.round(job.done / job.total * 100) : 0;
@@ -4808,8 +4841,9 @@ async function askStopLoading() {
     map.on('movestart', e => { if (e.originalEvent && AUTO_PAUSED) AUTO_PAUSED = false; });
   }
 }
-const pillSweep = () => setTimeout(() => { const el = $('loadpill'); if (el && !el.hidden && !el.classList.contains('ok') && !TILE_LOADING.size) loadPillDone(); }, 0);
+const pillSweep = () => setTimeout(() => { if (LP_HIDE && !TILE_LOADING.size && !AUTO_BUSY) LP_HIDE = false; const el = $('loadpill'); if (el && !el.hidden && !el.classList.contains('ok') && !TILE_LOADING.size) loadPillDone(); }, 0);
 function loadPillDone(text) {
+  if (LP_HIDE) { if (!TILE_LOADING.size) LP_HIDE = false; return; }   // hidden: finish quietly
   const el = $('loadpill'); if (!el || el.hidden) { if (text) { loadPill(text, null); loadPillDone(text); } return; }
   if (text) { el.classList.add('ok'); el.querySelector('.lp-t').textContent = text; el.querySelector('.lp-p').textContent = ''; }
   clearTimeout(loadPill.tm); loadPill.tm = setTimeout(() => { el.hidden = true; }, text ? 1800 : 250);
@@ -6841,7 +6875,7 @@ const RT_ST = ['potential', 'planned', 'completed', 'uploaded'];
 const lineMode = t => (view.lineMode && view.lineMode.tid === t.id && view.lineMode.mode) || 'trail';
 function rtState() {
   const v = view.rt = view.rt || {};
-  if (!v.st) v.st = []; if (!v.sort) v.sort = 'date'; if (!v.dir) v.dir = -1; if (!v.year) v.year = 'all'; if (!v.dist) v.dist = 'any'; if (v.q == null) v.q = '';
+  if (!v.st) v.st = []; if (!v.sort) v.sort = 'date'; if (!v.dir) v.dir = -1; if (!v.years) v.years = v.year && v.year !== 'all' ? [v.year] : []; v.year = 'all'; if (!v.dist) v.dist = 'any'; if (v.q == null) v.q = '';
   return v;
 }
 function rtItems() {
@@ -6866,7 +6900,7 @@ const RT_SORTS = [['date', 'Date'], ['order', 'My order'], ['name', 'Name'], ['l
 function rtFiltered() {
   const v = rtState(), q = v.q.trim().toLowerCase(), all = rtItems();
   const [d0, d1] = v.dist === 'any' ? [0, Infinity] : v.dist.split('-').map(Number);
-  const list = all.filter(i => (!v.st.length || v.st.includes(i.status)) && (v.year === 'all' || (v.year === 'none' ? !i.date : i.date.startsWith(v.year)))
+  const list = all.filter(i => (!v.st.length || v.st.includes(i.status)) && (!v.years.length || v.years.includes(i.date ? i.date.slice(0, 4) : 'none'))
     && i.len / 1609.34 >= d0 && i.len / 1609.34 < d1 && (!q || (i.name + ' ' + i.sub + ' ' + i.trip).toLowerCase().includes(q)));
   const so = { potential: 0, planned: 1, uploaded: 2, completed: 3 }, dir = v.dir;
   const cmp = {
@@ -6906,7 +6940,17 @@ function rtRowHTML(i) {
 }
 function rtGroupHTML(label, items) {
   const t = items.reduce((a, x) => { a.len += x.len; a.gain += x.gain; return a; }, { len: 0, gain: 0 });
-  return `<div class="rt-yr"><span></span><span>${esc(label)} <span style="font-weight:600">· ${items.length}</span></span><div class="rt-num">${fmtMi(t.len)}<small>mi</small></div><div class="rt-num">${fmtFt(t.gain)}<small>ft</small></div></div>${items.map(rtRowHTML).join('')}`;
+  // V23.8: tap a heading to fold its section; which ones are folded syncs (guests: this visit only)
+  const key = String(label).split(' · ')[0], shut = !!rtColl()[key];
+  return `<div class="rt-yr${shut ? ' shut' : ''}" data-act="rtFold" data-k="${esc(key)}" role="button" aria-expanded="${!shut}" title="${shut ? 'Show' : 'Hide'} this section (Shift-click: all sections)"><span class="rt-chev" aria-hidden="true"></span><span>${esc(label)} <span style="font-weight:600">· ${items.length}</span></span><div class="rt-num">${fmtMi(t.len)}<small>mi</small></div><div class="rt-num">${fmtFt(t.gain)}<small>ft</small></div></div>${shut ? '' : items.map(rtRowHTML).join('')}`;
+}
+const rtColl = () => GUEST ? (view.rtColl = view.rtColl || {}) : (data.settings.rtCollapsed = data.settings.rtCollapsed || {});
+function rtFold(key, all) {
+  const c = rtColl();
+  if (all != null) { document.querySelectorAll('#rtList .rt-yr').forEach(h => { if (all) c[h.dataset.k] = true; else delete c[h.dataset.k]; }); }
+  else if (c[key]) delete c[key]; else c[key] = true;
+  if (!GUEST) touch({ noRender: true });
+  const L = $('rtList'); if (L) L.innerHTML = rtListHTML(); else renderSide();
 }
 function rtListHTML() {
   const v = rtState(), { list, all } = rtFiltered();
@@ -6923,7 +6967,7 @@ function rtListHTML() {
   } else rows = list.map(rtRowHTML).join('');
   return `${head}${rows || `<div class="rt-empty">${all.length ? 'Nothing matches these filters. <button class="btn sm" data-act="rtClear" style="margin-top:8px">Clear filters</button>' : 'No routes or hikes yet. Build a route, plan a trip, draw a hike or import a GPX.'}</div>`}`;
 }
-const rtFilterCount = v => v.st.length + (v.year !== 'all' ? 1 : 0) + (v.dist !== 'any' ? 1 : 0);   // Tetons Hikes Only is a setting for the whole app, not a list filter
+const rtFilterCount = v => v.st.length + (v.years.length ? 1 : 0) + (v.dist !== 'any' ? 1 : 0);   // Tetons Hikes Only is a setting for the whole app, not a list filter
 function rtBarHTML() {
   const v = rtState(), { list, all } = rtFiltered(), n = k => all.filter(i => i.status === k).length, fc = rtFilterCount(v);
   const tot = list.reduce((a, i) => { a.len += i.len; a.gain += i.gain; return a; }, { len: 0, gain: 0 });
@@ -6935,7 +6979,7 @@ function rtBarHTML() {
     ${v.sort === 'order' ? '<div class="small muted" style="padding:6px 8px">Planned trips by date, then your Potential trips in the order you set, then uploads and completed hikes.</div>' : `<div class="rt-seg"><button class="${v.dir === -1 ? 'on' : ''}" data-act="rtDirPick" data-d="-1">${dirTxt(-1)}</button><button class="${v.dir === 1 ? 'on' : ''}" data-act="rtDirPick" data-d="1">${dirTxt(1)}</button></div>`}</div>`;
   if (v.menu === 'filter') pop = `<div class="rt-pop" role="menu">
     <h4>Status</h4><div class="rt-pills">${RT_ST.map(k => `<button data-act="rtSt" data-k="${k}" class="${v.st.includes(k) ? 'on' : ''}"><i style="background:${HIKE_TYPES[k].color}"></i>${HIKE_TYPES[k].label}<b>${n(k)}</b></button>`).join('')}</div>
-    <h4>Year</h4><div class="rt-pills">${[['all', 'All'], ...years.map(y => [y, y]), ['none', 'Future']].map(([k, l]) => `<button data-act="rtYearPick" data-k="${k}" class="${v.year === k ? 'on' : ''}">${l}</button>`).join('')}</div>
+    <h4>Year <span class="small muted" style="font-weight:500;text-transform:none;letter-spacing:0">· pick several; Shift-click for a range</span></h4><div class="rt-pills">${[['all', 'All'], ...years.map(y => [y, y]), ['none', 'Future']].map(([k, l]) => `<button data-act="rtYearPick" data-k="${k}" class="${k === 'all' ? (v.years.length ? '' : 'on') : v.years.includes(k) ? 'on' : ''}">${l}</button>`).join('')}</div>
     <h4>Distance</h4><div class="rt-pills">${RT_DIST.map(([k, l]) => `<button data-act="rtDistPick" data-k="${k}" class="${v.dist === k ? 'on' : ''}">${k === 'any' ? 'Any' : l}</button>`).join('')}</div>
     ${data.tracks.some(t => hikeOutside(t)) ? `<label class="rt-sw"><span>Tetons Hikes Only <span class="small muted" style="font-weight:500">· hides hikes outside the range everywhere</span></span>${swHTML('id="tetonsOnlyCk"', tetonsOnly())}</label>` : ''}
     <div class="rt-pfoot"><button class="btn sm" data-act="rtClear" ${fc ? '' : 'disabled'}>Clear</button><button class="btn sm primary" data-act="rtDone">Done</button></div></div>`;
@@ -8828,12 +8872,20 @@ function onAction(act, el) {
     case 'lineMode': if (t) { view.lineMode = { tid: t.id, mode: lineMode(t) === 'actual' ? 'trail' : 'actual' }; updateSources(); renderSide(); toast(view.lineMode.mode === 'actual' ? 'Showing your actual GPS line.' : 'Showing the completed trail line.', 1800); } break;
     case 'rtSt': { const v = rtState(), k = el.dataset.k; v.st = v.st.includes(k) ? v.st.filter(x => x !== k) : v.st.concat(k); renderSide(); break; }
     case 'rtSort': { const v = rtState(), k = el.dataset.k; if (v.sort === k) v.dir = -v.dir; else { v.sort = k; v.dir = k === 'name' ? 1 : -1; } renderSide(); break; }
-    case 'rtClear': { const v = rtState(); v.st = []; v.year = 'all'; v.dist = 'any'; v.q = ''; v.searchOpen = false; renderSide(); break; }
+    case 'rtClear': { const v = rtState(); v.st = []; v.years = []; v.dist = 'any'; v.q = ''; v.searchOpen = false; renderSide(); break; }
     case 'rtSearch': { const v = rtState(); v.searchOpen = !(v.searchOpen || v.q); if (!v.searchOpen) v.q = ''; v.menu = null; renderSide(); if (v.searchOpen) setTimeout(() => { const q = $('rtQ'); if (q) q.focus(); }, 0); break; }
     case 'rtMenu': { const v = rtState(); v.menu = v.menu === el.dataset.k ? null : el.dataset.k; renderSide(); break; }
     case 'rtSortPick': { const v = rtState(); v.sort = el.dataset.k; v.dir = v.sort === 'name' ? 1 : -1; v.menu = null; renderSide(); break; }
     case 'rtDirPick': { const v = rtState(); v.dir = +el.dataset.d; v.menu = null; renderSide(); break; }
-    case 'rtYearPick': rtState().year = el.dataset.k; renderSide(); break;
+    case 'rtYearPick': {   // V23.8: several years at once; Shift-click picks every year between the last one you tapped and this one
+      const v = rtState(), k = el.dataset.k, order = [...el.parentNode.querySelectorAll('[data-k]')].map(b => b.dataset.k).filter(x => x !== 'all');
+      if (k === 'all') { v.years = []; v.yearAnchor = null; }
+      else if (window.event && window.event.shiftKey && v.yearAnchor && order.includes(v.yearAnchor)) {
+        const a = order.indexOf(v.yearAnchor), b = order.indexOf(k), rng = order.slice(Math.min(a, b), Math.max(a, b) + 1);
+        v.years = [...new Set([...v.years, ...rng])];
+      } else { v.years = v.years.includes(k) ? v.years.filter(x => x !== k) : [...v.years, k]; v.yearAnchor = k; }
+      if (v.years.length && v.years.length === order.length) v.years = [];   // every year = All
+      renderSide(); break; }
     case 'rtDistPick': rtState().dist = el.dataset.k; renderSide(); break;
     case 'rtDone': rtState().menu = null; renderSide(); break;
     case 'hxUndo': hxUndoAction(el.dataset.id); break;
@@ -8943,6 +8995,7 @@ function onAction(act, el) {
       dl.line.forEach((q, k) => { if (k) d += dist(dl.line[k - 1][1], dl.line[k - 1][0], q[1], q[0]); if (d >= ed[i] - 1 && d <= ed[i + 1] + 1) part.push(q); });
       if (part.length > 1) { if (TRAILVIEW) { const b = bboxOf(part); map.fitBounds([[b[0], b[1]], [b[2], b[3]]], { padding: 28, maxZoom: 15, duration: 800 }); } else { fitTo(part); if (window.matchMedia('(max-width:800px)').matches) setCollapsed(true); } } break; }
     case 'newTrip': newTrip(); break;
+    case 'rtFold': if (window.event && (window.event.altKey || window.event.shiftKey)) rtFold(null, !rtColl()[el.dataset.k]); else rtFold(el.dataset.k); break;
     case 'srCopy': { const f = FEAT[d.id], pr = peakRoutesFor(f), r = pr && pr.r[+el.dataset.i]; if (r) { (data.yds[d.id] = data.yds[d.id] || []).push({ name: r.n, yds: r.y }); touch(); toast(`Added ${r.n} to your routes.`, 2200); } break; }
     case 'editLine': if (t) editLine(t); else if (r) onAction('editRoute'); break;
     case 'areaTrails': { const a = findArea(d.id); if (a) loadAreaTrails(a); break; }
@@ -9219,7 +9272,7 @@ $('side').addEventListener('change', e => {
   // V20.28: Routes filters
   if (e.target.id === 'rtSortSel') { const v = rtState(); v.sort = e.target.value; v.dir = v.sort === 'name' ? 1 : -1; renderSide(); return; }
   if (e.target.id === 'rtDir') { rtState().dir = +e.target.value; renderSide(); return; }
-  if (e.target.id === 'rtYear') { rtState().year = e.target.value; renderSide(); return; }
+  if (e.target.id === 'rtYear') { rtState().years = e.target.value === 'all' ? [] : [e.target.value]; renderSide(); return; }
   if (e.target.id === 'rtDist') { rtState().dist = e.target.value; renderSide(); return; }
   if (e.target.id === 'hxDev' || e.target.id === 'hxSince') { view.hx = Object.assign(view.hx || {}, { [e.target.id === 'hxDev' ? 'dev' : 'since']: e.target.value, n: 40 }); renderSide(); return; }
   const id = e.target.id;
@@ -10122,7 +10175,7 @@ $('guestExit').addEventListener('click', () => { if (SHARED) { location.href = l
 // ---- Guest view: nothing can be changed, saved or synced; photos are not shown ----
 const GUEST_ACTS = new Set(['back', 'actF', 'chipNext', 'close', 'dashClose', 'dashHikes', 'dashPrint', 'exClearAll', 'exMore', 'exReset', 'exSortMenu', 'exSortPick', 'exStatus',
   'gapZoom', 'hxMore', 'lpShow', 'more', 'openHistory', 'openReport', 'openStats', 'preview', 'repShow', 'repShowAll', 'reportPrint', 'showKeys', 'sumTog', 'trailReport',
-  'yrMetric', 'yrPick', 'zoom', 'zoomHike', 'ideaTab', 'loadForecast', 'rtSt', 'rtSort', 'rtClear', 'lineMode', 'rtSearch', 'rtMenu', 'rtSortPick', 'rtDirPick', 'rtYearPick', 'rtDistPick', 'rtDone', 'noSyncSnooze', 'dayFocus', 'tab', 'shareAgain', 'shPlace']);
+  'yrMetric', 'yrPick', 'zoom', 'zoomHike', 'ideaTab', 'loadForecast', 'rtSt', 'rtSort', 'rtClear', 'lineMode', 'rtSearch', 'rtMenu', 'rtSortPick', 'rtDirPick', 'rtYearPick', 'rtDistPick', 'rtDone', 'noSyncSnooze', 'dayFocus', 'tab', 'shareAgain', 'shPlace', 'rtFold']);
 const GUEST_MENU = new Set(SHARED ? ['stats', 'help', 'logout'] : ['stats', 'help', 'history', 'changes', 'logout']);
 let guestToastAt = 0;
 function guestNo() {
