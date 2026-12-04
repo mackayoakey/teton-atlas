@@ -1,3 +1,4 @@
+import re
 import json, sys
 sys.path.insert(0,'/home/claude/test')
 import tlib
@@ -20,7 +21,7 @@ with sync_playwright() as p:
     for u,f,ct in LIBS: ctx.route(u, (lambda f,ct: (lambda r,q: r.fulfill(status=200, body=open(f,'rb').read(), headers={'content-type':ct})))(f,ct))
     for u in ['https://overpass-api.de/**','https://overpass.kumi.systems/**','https://maps.mail.ru/**']: ctx.route(u, overpass)
     V.goto(url); V.wait_for_timeout(4500)
-    chk('the link keeps the trail in the address (?trail=), not after #', '?trail=z' in url, url[:70])
+    chk('the link keeps the trail in the address (?trail=), not after #', re.search(r'\?trail=[zb]', url), url[:70])
     chk('a shared link never asks for the PIN (new browser, never logged in)', V.evaluate("!document.documentElement.classList.contains('locked') && document.documentElement.classList.contains('trailview')"))
     chk('no GTNP / Teton Range outlines unless turned on', V.evaluate("map.getLayoutProperty('range-line','visibility')==='none' && map.getLayoutProperty('boundary-line','visibility')==='none'"))
     chk('layers button sits in the top-right corner', V.evaluate("getComputedStyle(document.getElementById('layersBtn')).right")=='14px')

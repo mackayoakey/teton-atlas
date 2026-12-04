@@ -1,3 +1,4 @@
+import re
 import json, sys
 sys.path.insert(0,'/home/claude/test')
 from tlib import *
@@ -87,7 +88,9 @@ with sync_playwright() as p:
     chk('shows the trail name, stats and the Day by Day card', 'Day by Day' in txt and 'Length' in txt, txt[:200])
     chk('only that one trail is in the view', V.evaluate("data.tracks.length===1 && data.tracks[0].id==='shared' && !data.routes.length"))
     href=V.evaluate("(document.querySelector('a[href*=\"google.com/maps\"]')||{}).href")
-    chk('Start in Google Maps link points at the first point', href and ev(A,"(()=>{const t=findTrack('"+tid+"'); const p=t.segments.find(s=>s.src!=='ignored').pts[0]; return 'query='+p[1].toFixed(5)})()") in href, href)
+    sp=ev(A,"(()=>{const t=findTrack('"+tid+"'); const p=t.segments.find(s=>s.src!=='ignored').pts[0]; return [p[1],p[0]]})()")
+    mm=re.search(r'query=([-\d.]+),([-\d.]+)', href or '')   # V23.10: the link's points sit on a ~3 m grid, so allow 5 m
+    chk('Start in Google Maps link points at the first point (within 5 m)', mm and abs(float(mm.group(1))-sp[0])<0.00005 and abs(float(mm.group(2))-sp[1])<0.00007, (href, sp))
     chk('only a few quiet trail loads around the shared trail (V23.5: trails show at the usual zoom)', ov[0]<=48, ov[0])
     chk('no tabs, menu or toolbar in a shared trail', V.evaluate("getComputedStyle(document.querySelector('.tabs')).display==='none' && getComputedStyle(document.getElementById('toolbar')).display==='none'"))
     chk('visitor\'s own saved data is untouched', 'Visitor Own Hike' in V.evaluate("localStorage.getItem('teton-atlas-v1')"))
@@ -99,7 +102,7 @@ with sync_playwright() as p:
     # a planned route with days shares too
     rid=ev(A,"(data.routes[0]||{}).id")
     if rid:
-        u2=A.evaluate(f"trailShareURL('route','{rid}')"); chk('a route shares too', u2 and ('#trail=z' in u2 or '?trail=z' in u2), (u2 or '')[:60])
+        u2=A.evaluate(f"trailShareURL('route','{rid}')"); chk('a route shares too', u2 and re.search(r'[#?]trail=[zb]', u2), (u2 or '')[:60])
     # ---------- share the whole atlas ----------
     GI={}
     def gists(route, req):

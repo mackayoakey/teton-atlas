@@ -103,6 +103,6 @@ with sync_playwright() as p:
     O.context.route('https://api.github.com/gists**', lambda r,q: r.fulfill(status=403, body='{}', headers={'access-control-allow-origin':'*'}))
     O.evaluate("data.settings.trailGists={}"); O.evaluate("document.getElementById('dlg').hidden=true")
     O.evaluate(f"shareTrail('track','{tid}')"); O.wait_for_timeout(1200)
-    chk('without the gist permission it falls back to the long link', any(x in ev(O,"document.getElementById('shareUrl').value") for x in ('?trail=z','#trail=z')))
+    chk('without the gist permission it falls back to the long link', any(x in ev(O,"document.getElementById('shareUrl').value") for x in ('?trail=b','#trail=b','?trail=z','#trail=z')))
     b.close()
 print(f"\n{sum(r for _,r in H.results)}/{len(H.results)} passed")

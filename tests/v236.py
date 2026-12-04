@@ -1,3 +1,4 @@
+import re
 import json, sys
 sys.path.insert(0,'/home/claude/test')
 import tlib
@@ -10,10 +11,10 @@ with sync_playwright() as p:
     tid=ev(A,"data.tracks.filter(t=>!t.planned&&t.approved!==false).map(t=>[t.id, statSegs(t).reduce((a,s)=>a+s.pts.length,0)]).sort((a,b)=>b[1]-a[1])[0][0]")
     url=A.evaluate(f"trailShareURL('track','{tid}')")
     print('  longest hike link:', len(url))
-    chk('a long multi-day hike still gets an address link (?trail=, under 7,100 chars)', '?trail=z' in url and len(url)<7100, len(url))
+    chk('a long multi-day hike still gets an address link (?trail=, under 7,100 chars)', re.search(r'\?trail=[zb]', url) and len(url)<7100, len(url))
     pid=ev(A,"(data.tracks.filter(t=>t.planned).map(t=>[t.id, t.segments.reduce((a,s)=>a+s.pts.length,0)]).sort((a,b)=>b[1]-a[1])[0]||[null])[0]")
     if pid:
-        u2=A.evaluate(f"trailShareURL('track','{pid}')"); chk('the biggest planned trip too', '?trail=z' in u2 and len(u2)<7100, len(u2))
+        u2=A.evaluate(f"trailShareURL('track','{pid}')"); chk('the biggest planned trip too', re.search(r'\?trail=[zb]', u2) and len(u2)<7100, len(u2))
     # open it like iMessage would after its link card: the address as fetched (a fragment would be lost; a query is kept)
     ctx=b.new_context(viewport={'width':393,'height':852}); V=ctx.new_page(); errs=[]; V.on('pageerror', lambda e: errs.append(str(e)))
     for u,f,ct in LIBS: ctx.route(u, (lambda f,ct: (lambda r,q: r.fulfill(status=200, body=open(f,'rb').read(), headers={'content-type':ct})))(f,ct))

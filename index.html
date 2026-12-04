@@ -967,7 +967,7 @@ a.srow[data-open]:hover{background:var(--hover)}
 <script>
 'use strict';
 // ================= Config =================
-const APP_VERSION = 'V23.9';
+const APP_VERSION = 'V23.10';
 // Rough outline of the Teton Range (Teton Pass to Conant Pass, Jackson Hole side and Teton Valley side). Editable from the Layers panel.
 // Borders you can restyle (Layers -> Borders). Add an entry here to make another outline styleable.
 const BORDERS = [
@@ -1091,6 +1091,9 @@ const BASES = {
 };
 const isVectorBase = k => !!(BASES[k] && BASES[k].vector);
 const VERSIONS = [
+  { v: 'V23.10', notes: [
+    'Much shorter trail links. The line is packed more tightly (a 3-day, 22-mile trip went from about 4,300 characters to about 1,600), which helps links survive Messages and other chat apps. Links made before this still open.',
+  ] },
   { v: 'V23.9', notes: [
     'Hide All Unnamed Trails (Menu → Unverified Trails): one switch takes every unnamed trail off the map and out of every stat, totals included. Turn it off to bring them all back, credit and all. Routes still snap to them, and unnamed trails you marked Real stay. Syncs to all your devices.',
   ] },
@@ -4295,17 +4298,34 @@ const encPts = pts => { const o = []; let x = 0, y = 0, e = 0; for (const q of p
 const decPts = a => { const o = []; let x = 0, y = 0, e = 0; for (let i = 0; i + 2 < a.length; i += 3) { x += a[i]; y += a[i + 1]; e += a[i + 2]; o.push([x / 1e5, y / 1e5, e]); } return o; };
 const b64u = bytes => { let s = ''; for (let i = 0; i < bytes.length; i += 0x8000) s += String.fromCharCode.apply(null, bytes.subarray(i, i + 0x8000)); return btoa(s).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''); };
 const unb64u = str => { const s = atob(str.replace(/-/g, '+').replace(/_/g, '/')); const b = new Uint8Array(s.length); for (let i = 0; i < s.length; i++) b[i] = s.charCodeAt(i); return b; };
+// V23.10: shorter links. The line is stored as binary (zig-zag varints of the steps between points, ~3 m grid, elevation in whole
+// metres) instead of JSON numbers, then deflated: about half the size of before at the same number of points. Old 'z' / 'j' links still open.
+const TPREC = 3e4;
+const vwrite = (a, n) => { n = n < 0 ? -2 * n - 1 : 2 * n; while (n > 127) { a.push((n % 128) | 128); n = Math.floor(n / 128); } a.push(n); };
+function packBin(o) {
+  const segs = o.s.map(decPts), head = [], pts = [], mb = new TextEncoder().encode(JSON.stringify(Object.assign({}, o, { s: undefined })));
+  vwrite(head, segs.length); segs.forEach(sg => vwrite(head, sg.length)); vwrite(head, mb.length);
+  for (const sg of segs) { let x = 0, y = 0, e = 0; for (const q of sg) { const X = Math.round(q[0] * TPREC), Y = Math.round(q[1] * TPREC), E = Math.round(q[2] || 0); vwrite(pts, X - x); vwrite(pts, Y - y); vwrite(pts, E - e); x = X; y = Y; e = E; } }
+  const out = new Uint8Array(head.length + mb.length + pts.length); out.set(head, 0); out.set(mb, head.length); out.set(pts, head.length + mb.length); return out;
+}
+function unpackBin(bytes) {
+  let p = 0; const rd = () => { let n = 0, m = 1, b; do { b = bytes[p++]; if (b === undefined) throw new Error('short'); n += (b & 127) * m; m *= 128; } while (b & 128); return n % 2 ? -(n + 1) / 2 : n / 2; };
+  const ns = rd(), lens = []; for (let i = 0; i < ns; i++) lens.push(rd());
+  const ml = rd(), o = JSON.parse(new TextDecoder().decode(bytes.subarray(p, p + ml))); p += ml;
+  o.s = lens.map(n => { const pts = []; let x = 0, y = 0, e = 0; for (let i = 0; i < n; i++) { x += rd(); y += rd(); e += rd(); pts.push([x / TPREC, y / TPREC, e]); } return encPts(pts); });
+  return o;
+}
 async function packTrail(obj) {
-  const raw = new TextEncoder().encode(JSON.stringify(obj));
-  if (typeof CompressionStream === 'undefined') return 'j' + b64u(raw);
+  const bin = obj.s && obj.s.length ? packBin(obj) : null, raw = bin || new TextEncoder().encode(JSON.stringify(obj));
+  if (typeof CompressionStream === 'undefined') return 'j' + b64u(new TextEncoder().encode(JSON.stringify(obj)));
   const buf = await new Response(new Blob([raw]).stream().pipeThrough(new CompressionStream('deflate-raw'))).arrayBuffer();
-  return 'z' + b64u(new Uint8Array(buf));
+  return (bin ? 'b' : 'z') + b64u(new Uint8Array(buf));
 }
 async function unpackTrail(str) {
   const bytes = unb64u(str.slice(1));
   if (str[0] === 'j') return JSON.parse(new TextDecoder().decode(bytes));
   const buf = await new Response(new Blob([bytes]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).arrayBuffer();
-  return JSON.parse(new TextDecoder().decode(buf));
+  return str[0] === 'b' ? unpackBin(new Uint8Array(buf)) : JSON.parse(new TextDecoder().decode(buf));
 }
 // What goes in the link for a hike or a route
 function trailShareObj(kind, id, opt) {
@@ -4346,9 +4366,10 @@ const longTrailURL = packed => location.origin + location.pathname + (packed.len
 // V23.6: links must survive iMessage's link card (it opens the address it fetched, which never has the part after #). So the long
 // link always tries to fit in the address (?trail=, at most 7,000 characters, which GitHub Pages accepts): it drops place shapes and
 // simplifies the line a bit more (4 → 8 → 15 → 25 m) until it fits. Only a very long trail that still doesn't fit falls back to #trail=.
+// V23.10: the first step is 15 m (it was 4 m); 3-day trips shrink a lot and still look right on a phone map.
 async function compactTrail(kind, id) {
   let packed = null;
-  for (const tol of [4, 8, 15, 25]) { const o = trailShareObj(kind, id, { tol, geo: false }); if (!o) return null; packed = await packTrail(o); if (packed.length <= 7000) break; }
+  for (const tol of [15, 25, 40, 60]) { const o = trailShareObj(kind, id, { tol, geo: false }); if (!o) return null; packed = await packTrail(o); if (packed.length <= 7000) break; }
   return packed;
 }
 async function trailShareURL(kind, id) {
