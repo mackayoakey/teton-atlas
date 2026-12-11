@@ -19,7 +19,7 @@ with sync_playwright() as p:
     # 1. right-click shows the pin and the menu, no draft yet
     A.mouse.click(cx,cy,button='right'); A.wait_for_timeout(500); s=state(A)
     chk('right-click shows a pin and a small menu', s['spot'] and s['pin'] and s['pop'], s)
-    chk('menu has Create Marker and Google Earth', s['items']==['📍Create Marker','Google Earth'], s['items'])
+    chk('menu has Create Marker, Google Earth and Copy Coordinates', s['items']==['📍Create Marker','Google Earth','Copy Coordinates'], s['items'])
     chk('no pin page or draft opens until Create Marker', s['draft'] is None and s['page']!='pin', s)
     ll=A.evaluate(f"(()=>{{const r=map.getCanvas().getBoundingClientRect();const q=map.unproject([{cx}-r.left,{cy}-r.top]);return [q.lng,q.lat]}})()")
     m=re.match(r'https://earth\.google\.com/web/search/([-\d.]+),([-\d.]+)/@([-\d.]+),([-\d.]+),(\d+)a,', s['href'])
@@ -47,6 +47,18 @@ with sync_playwright() as p:
     chk('Google Earth opens in a new tab at that spot', eu.startswith('https://earth.google.com/web/search/') and f"{dragged[1]:.6f},{dragged[0]:.6f}" in eu, eu)
     E.close(); A.wait_for_timeout(300); s=state(A)
     chk('the menu closes after opening Google Earth', not s['spot'] and not s['pin'], s)
+    # 5b. Copy Coordinates copies "lat, lon" of the (dragged) spot and closes the menu
+    A.context.grant_permissions(['clipboard-read','clipboard-write'], origin='http://127.0.0.1:8766')
+    A.mouse.click(cx,cy,button='right'); A.wait_for_timeout(400); A.click('.spotmenu button[data-spot=copy]'); A.wait_for_timeout(400)
+    clip=A.evaluate("navigator.clipboard.readText()"); want=f"{ll[1]:.6f}, {ll[0]:.6f}"
+    chk('Copy Coordinates copies "lat, lon" of the spot', clip==want, (clip,want))
+    chk('the menu closes after copying, with a toast', not state(A)['spot'] and want in A.evaluate("$('toast').textContent"), A.evaluate("$('toast').textContent"))
+    A.mouse.click(cx,cy,button='right'); A.wait_for_timeout(400)
+    pb=A.evaluate("(()=>{const r=document.querySelector('.spotpin img').getBoundingClientRect();return {x:r.left+r.width/2,y:r.top+r.height*0.35}})()")
+    A.mouse.move(pb['x'],pb['y']); A.mouse.down(); A.mouse.move(pb['x']+50,pb['y']-40,steps=10); A.mouse.up(); A.wait_for_timeout(400)
+    dl=A.evaluate("spot.ll"); A.click('.spotmenu button[data-spot=copy]'); A.wait_for_timeout(300)
+    chk('after dragging, Copy Coordinates copies the new spot', A.evaluate("navigator.clipboard.readText()")==f"{dl[1]:.6f}, {dl[0]:.6f}", dl)
+    chk('the fallback copier works without the clipboard API', A.evaluate("(async()=>{const o=navigator.clipboard.writeText;navigator.clipboard.writeText=()=>Promise.reject(new Error('no'));const r=await copyText('1.000000, 2.000000');navigator.clipboard.writeText=o;return r})()"))
     # 6. Create Marker opens the new-pin page where the pin was
     A.mouse.click(cx,cy,button='right'); A.wait_for_timeout(400); A.click('.spotmenu button[data-spot=pin]'); A.wait_for_timeout(600); s=state(A)
     chk('Create Marker opens the new pin page with the pin there', s['draft'] and s['page']=='pin' and abs(s['draft']['lon']-ll[0])<1e-5 and abs(s['draft']['lat']-ll[1])<1e-5 and not s['spot'], s)

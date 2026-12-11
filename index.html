@@ -975,7 +975,7 @@ a.srow[data-open]:hover{background:var(--hover)}
 <script>
 'use strict';
 // ================= Config =================
-const APP_VERSION = 'V23.11';
+const APP_VERSION = 'V23.12';
 // Rough outline of the Teton Range (Teton Pass to Conant Pass, Jackson Hole side and Teton Valley side). Editable from the Layers panel.
 // Borders you can restyle (Layers -> Borders). Add an entry here to make another outline styleable.
 const BORDERS = [
@@ -1099,6 +1099,9 @@ const BASES = {
 };
 const isVectorBase = k => !!(BASES[k] && BASES[k].vector);
 const VERSIONS = [
+  { v: 'V23.12', notes: [
+    'The right-click menu (press and hold on a phone) has Copy Coordinates: it copies the spot as latitude, longitude (for example 43.741100, -110.802400), ready to paste into Google Earth, Google Maps or another map.',
+  ] },
   { v: 'V23.11', notes: [
     'Right-click the map (or press and hold on a phone) to drop a pin with a small menu beside it: Create Marker opens the new pin as before, and 🔗 Google Earth opens that exact spot in Google Earth in a new tab.',
     'Left-click anywhere else on the map to make the pin go away (an unsaved new marker too; it asks first if you typed a name or note). Drag the pin to move it.',
@@ -4116,7 +4119,8 @@ function showSpotMenu(ll, byTouch) {
   const canEdit = !GUEST && !TRAILVIEW;
   const box = document.createElement('div'); box.className = 'spotmenu';
   box.innerHTML = (canEdit ? `<button type="button" data-spot="pin"><span aria-hidden="true">📍</span>Create Marker</button>` : '') +
-    `<a data-spot="earth" target="_blank" rel="noopener" href="${earthURL(ll)}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7"/><path d="M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7"/></svg>Google Earth</a>`;
+    `<a data-spot="earth" target="_blank" rel="noopener" href="${earthURL(ll)}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7"/><path d="M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7"/></svg>Google Earth</a>` +
+    `<button type="button" data-spot="copy"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v1"/></svg>Copy Coordinates</button>`;
   const right = map.project(ll).x > map.getContainer().clientWidth - 200;
   const off = Math.round(w * 0.36 + 8), up = -Math.round(w * 0.52);
   const pop = new maplibregl.Popup({ closeButton: false, closeOnClick: false, closeOnMove: false, anchor: right ? 'right' : 'left', offset: [right ? -off : off, up], className: 'spotpop', maxWidth: 'none' })
@@ -4131,6 +4135,13 @@ function showSpotMenu(ll, byTouch) {
   const pb = box.querySelector('[data-spot=pin]');
   if (pb) pb.addEventListener('click', ev => { ev.stopPropagation(); const at = s.ll.slice(); closeSpotMenu(); startPinDraft(at); });
   link.addEventListener('click', ev => { ev.stopPropagation(); upd(); setTimeout(() => { if (spot === s) closeSpotMenu(); }, 60); });
+  box.querySelector('[data-spot=copy]').addEventListener('click', ev => { ev.stopPropagation(); const t = coordText(s.ll); copyText(t).then(ok => toast(ok ? 'Copied ' + t : 'Could not copy here. Coordinates: ' + t, ok ? 2500 : 8000)); closeSpotMenu(); });
+}
+// V23.12: "lat, lon" with 6 decimals (about 10 cm): pastes straight into Google Earth, Google Maps, Gaia, CalTopo
+const coordText = ll => ll[1].toFixed(6) + ', ' + ll[0].toFixed(6);
+async function copyText(t) {
+  try { await navigator.clipboard.writeText(t); return true; } catch (e) {}
+  try { const ta = document.createElement('textarea'); ta.value = t; ta.setAttribute('readonly', ''); ta.style.cssText = 'position:fixed;left:-9999px;top:0'; document.body.appendChild(ta); ta.select(); ta.setSelectionRange(0, t.length); const ok = document.execCommand('copy'); ta.remove(); return ok; } catch (e) { return false; }
 }
 // A left click elsewhere takes away an unsaved new pin (asks first if you already typed something for it)
 async function discardDraftByClick() {
@@ -8578,7 +8589,7 @@ function pageHelp() {
   <ol class="small" style="padding-left:18px;line-height:1.7">
   <li><b>Colors:</b> places are colored by status: Completed, Been There, Planned, Potential, Seen, Not Yet (Layers → Legend; change them in Settings → Status Colors).</li>
   <li><b>Any place:</b> tap it to see its info, rename it (tap the big name), add your own fields and photos.</li>
-  <li><b>Pins:</b> right-click the map (press and hold on a phone) and choose Create Marker, or Pin on the bottom bar then tap the map. The same menu has 🔗 Google Earth, which opens that spot in Google Earth. Click elsewhere on the map to make the pin go away. Pick a status (it sets the color) and a type. Save Pin keeps it. Markers → My Pin Types lets you add, rename or delete types.</li>
+  <li><b>Pins:</b> right-click the map (press and hold on a phone) and choose Create Marker, or Pin on the bottom bar then tap the map. The same menu has 🔗 Google Earth, which opens that spot in Google Earth, and Copy Coordinates (latitude, longitude). Click elsewhere on the map to make the pin go away. Pick a status (it sets the color) and a type. Save Pin keeps it. Markers → My Pin Types lets you add, rename or delete types.</li>
   <li><b>Areas and clean-up:</b> Area on the bottom bar. Draw a shape, then save it as an area or hide the trails and places inside (or outside) it. Nothing is lost: Menu → Deleted Items.</li>
   <li><b>The Teton Range:</b> Layers → Borders → Teton Range, or Menu → Teton Range Outline. "Only show what's inside" tidies the map without removing anything.</li>
   <li><b>Print:</b> Menu → Print a Map: frame it, pick paper, scale and grid, and get a PDF. It is kept under Saved Maps.</li>
