@@ -321,6 +321,14 @@ html.guest #toolbar [data-mode],html.guest [data-act="newRoute"],html.guest [dat
 .pindrag{cursor:grab;line-height:0}.pindrag:active{cursor:grabbing}
 .pindrag img{display:block;filter:drop-shadow(0 0 0 transparent);transition:transform .12s;transform-origin:50% 100%}
 .pindrag:hover img{transform:scale(1.08)}
+.spotpin{cursor:grab;line-height:0}.spotpin:active{cursor:grabbing}.spotpin img{display:block;transform-origin:50% 100%;animation:spotdrop .18s ease-out}
+@keyframes spotdrop{from{transform:translateY(-8px) scale(.85);opacity:.4}to{transform:none;opacity:1}}
+.spotpop .maplibregl-popup-content{padding:4px;border-radius:10px;box-shadow:0 4px 18px rgba(0,0,0,.28)}
+.spotpop .maplibregl-popup-tip{display:none}
+.spotmenu{display:flex;flex-direction:column;min-width:156px}
+.spotmenu button,.spotmenu a{display:flex;align-items:center;gap:9px;border:0;background:none;padding:9px 11px;border-radius:7px;font:inherit;font-size:14px;color:inherit;cursor:pointer;text-align:left;white-space:nowrap;text-decoration:none}
+.spotmenu button:hover,.spotmenu a:hover,.spotmenu button:focus-visible,.spotmenu a:focus-visible{background:rgba(127,127,127,.16);outline:none}
+.spotmenu svg{width:16px;height:16px;flex:none}
 .pinhead{display:flex;gap:12px;align-items:center;margin:4px 0 6px}
 .pinprev{width:48px;height:48px;flex:none}
 .pst{display:flex;flex-wrap:wrap;gap:6px;margin:2px 0 4px}
@@ -967,7 +975,7 @@ a.srow[data-open]:hover{background:var(--hover)}
 <script>
 'use strict';
 // ================= Config =================
-const APP_VERSION = 'V23.10';
+const APP_VERSION = 'V23.11';
 // Rough outline of the Teton Range (Teton Pass to Conant Pass, Jackson Hole side and Teton Valley side). Editable from the Layers panel.
 // Borders you can restyle (Layers -> Borders). Add an entry here to make another outline styleable.
 const BORDERS = [
@@ -1091,6 +1099,10 @@ const BASES = {
 };
 const isVectorBase = k => !!(BASES[k] && BASES[k].vector);
 const VERSIONS = [
+  { v: 'V23.11', notes: [
+    'Right-click the map (or press and hold on a phone) to drop a pin with a small menu beside it: Create Marker opens the new pin as before, and 🔗 Google Earth opens that exact spot in Google Earth in a new tab.',
+    'Left-click anywhere else on the map to make the pin go away (an unsaved new marker too; it asks first if you typed a name or note). Drag the pin to move it.',
+  ] },
   { v: 'V23.10', notes: [
     'Much shorter trail links. The line is packed more tightly (a 3-day, 22-mile trip went from about 4,300 characters to about 1,600), which helps links survive Messages and other chat apps. Links made before this still open.',
   ] },
@@ -4055,7 +4067,7 @@ function sizePinDrag() {
   img.style.width = img.style.height = w + 'px';
   pinDragM.setOffset([0, Math.round(3 * k)]);             // the pin's tip sits 3 px above the bottom of the picture
 }
-// Place a new pin: shows it where you clicked; drag it, or click the map again, to move it. Nothing is saved until Save Pin.
+// Place a new pin: shows it where you clicked; drag it to move it; a click elsewhere on the map discards it. Nothing is saved until Save Pin.
 function startPinDraft(ll) {
   if (guestNo()) return;
   if (editor || areaEd || hed) return;
@@ -4081,6 +4093,51 @@ function savePin() {
 // An unsaved pin only redraws; a saved one saves and syncs as usual
 function pinTouch(p, noRender) { if (p && p.draft) { syncPins(); if (!noRender) renderSide(); } else touch(noRender ? { noRender: true } : undefined); }
 function cancelPinDraft() { pinDraft = null; closePinPage(); }
+// V23.11: right-click (or press and hold) drops a pin with a small menu beside it: Create Marker, or open the spot in Google Earth.
+// The pin can be dragged first; a left click anywhere else on the map (or Escape) takes it away.
+let spot = null;
+function earthURL(ll, ele) {
+  const lat = ll[1].toFixed(6), lon = ll[0].toFixed(6), a = Math.round(ele != null ? ele : 2500);
+  return `https://earth.google.com/web/search/${lat},${lon}/@${lat},${lon},${a}a,1800d,35y,0h,45t,0r`;
+}
+function closeSpotMenu() {
+  if (!spot) return;
+  const s = spot; spot = null;
+  try { s.pop.remove(); } catch (e) {} try { s.m.remove(); } catch (e) {}
+}
+function showSpotMenu(ll, byTouch) {
+  if (!mapReady) return;
+  closeSpotMenu();
+  if (pinDraft) cancelPinDraft();
+  const k = pinScale(), w = Math.round(PIN_PX / 2 * k);
+  const el = document.createElement('div'); el.className = 'spotpin'; el.title = 'Drag to move';
+  el.innerHTML = `<img alt="" draggable="false" src="${pinIconURL({ type: 'other', status: 'been', icon: '' })}" style="width:${w}px;height:${w}px">`;
+  const m = new maplibregl.Marker({ element: el, anchor: 'bottom', draggable: true, offset: [0, Math.round(3 * k)] }).setLngLat(ll).addTo(map);
+  const canEdit = !GUEST && !TRAILVIEW;
+  const box = document.createElement('div'); box.className = 'spotmenu';
+  box.innerHTML = (canEdit ? `<button type="button" data-spot="pin"><span aria-hidden="true">📍</span>Create Marker</button>` : '') +
+    `<a data-spot="earth" target="_blank" rel="noopener" href="${earthURL(ll)}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7"/><path d="M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7"/></svg>Google Earth</a>`;
+  const right = map.project(ll).x > map.getContainer().clientWidth - 200;
+  const off = Math.round(w * 0.36 + 8), up = -Math.round(w * 0.52);
+  const pop = new maplibregl.Popup({ closeButton: false, closeOnClick: false, closeOnMove: false, anchor: right ? 'right' : 'left', offset: [right ? -off : off, up], className: 'spotpop', maxWidth: 'none' })
+    .setLngLat(ll).setDOMContent(box).addTo(map);
+  const s = spot = { ll: ll.slice(0, 2), ele: null, m, pop, lp: !!byTouch, guard: Date.now() + 350 };
+  const link = box.querySelector('[data-spot=earth]');
+  const upd = () => { link.href = earthURL(s.ll, s.ele); };
+  const getEle = () => { const at = s.ll.slice(); elevations([at]).then(e => { if (spot === s && s.ll[0] === at[0] && s.ll[1] === at[1] && e[0] != null) { s.ele = e[0]; upd(); } }).catch(() => {}); };
+  getEle();
+  m.on('drag', () => { const p = m.getLngLat(); s.ll = [p.lng, p.lat]; s.ele = null; pop.setLngLat(p); upd(); });
+  m.on('dragend', () => { s.guard = Date.now() + 350; getEle(); });
+  const pb = box.querySelector('[data-spot=pin]');
+  if (pb) pb.addEventListener('click', ev => { ev.stopPropagation(); const at = s.ll.slice(); closeSpotMenu(); startPinDraft(at); });
+  link.addEventListener('click', ev => { ev.stopPropagation(); upd(); setTimeout(() => { if (spot === s) closeSpotMenu(); }, 60); });
+}
+// A left click elsewhere takes away an unsaved new pin (asks first if you already typed something for it)
+async function discardDraftByClick() {
+  const p = pinDraft; if (!p) return;
+  if ((p.name || p.note || (p.photos && p.photos.length)) && !(await sure('Discard this new pin?', { ok: 'Discard', danger: true, body: 'It has not been saved yet.' }))) return;
+  if (pinDraft === p) cancelPinDraft();
+}
 function inFilterPin(p) { return (filter.year === 'all' && filter.season === 'all') || inFilter(p.date); }
 
 // 3D terrain
@@ -8200,7 +8257,7 @@ function pagePin(d) {
   return `${draft ? '' : backBtn()}
     <div class="pinhead"><img class="pinprev" src="${pinIconURL(p)}" alt=""><div style="flex:1;min-width:0">
       ${draft ? '<div class="d-title" style="margin:0 0 6px">New Pin</div>' : ''}${titleInputHTML(p.name, 'Name this ' + pinNoun(t).toLowerCase())}
-      <div class="small muted" style="margin-top:4px">${draft ? 'Drag the pin on the map, or click the map, to move it.' : 'Drag the pin on the map to move it.'}</div></div></div>
+      <div class="small muted" style="margin-top:4px">${draft ? 'Drag the pin on the map to move it. Clicking elsewhere on the map discards it.' : 'Drag the pin on the map to move it.'}</div></div></div>
     <label class="f">Status <span class="small muted" style="font-weight:400">· sets the pin's color</span></label>
     <div class="pst">${stOpts.map(([k, sk, l]) => `<button data-act="pinStatus" data-k="${k}" class="${cur === k ? 'on' : ''}" style="--c:${sk === 'none' ? '#ffffff' : stColor(sk)}"><i></i>${l}</button>`).join('')}</div>
     <label class="f">Type</label>
@@ -8521,7 +8578,7 @@ function pageHelp() {
   <ol class="small" style="padding-left:18px;line-height:1.7">
   <li><b>Colors:</b> places are colored by status: Completed, Been There, Planned, Potential, Seen, Not Yet (Layers → Legend; change them in Settings → Status Colors).</li>
   <li><b>Any place:</b> tap it to see its info, rename it (tap the big name), add your own fields and photos.</li>
-  <li><b>Pins:</b> right-click the map (press and hold on a phone), or Pin on the bottom bar then tap the map. Pick a status (it sets the color) and a type. Save Pin keeps it. Markers → My Pin Types lets you add, rename or delete types.</li>
+  <li><b>Pins:</b> right-click the map (press and hold on a phone) and choose Create Marker, or Pin on the bottom bar then tap the map. The same menu has 🔗 Google Earth, which opens that spot in Google Earth. Click elsewhere on the map to make the pin go away. Pick a status (it sets the color) and a type. Save Pin keeps it. Markers → My Pin Types lets you add, rename or delete types.</li>
   <li><b>Areas and clean-up:</b> Area on the bottom bar. Draw a shape, then save it as an area or hide the trails and places inside (or outside) it. Nothing is lost: Menu → Deleted Items.</li>
   <li><b>The Teton Range:</b> Layers → Borders → Teton Range, or Menu → Teton Range Outline. "Only show what's inside" tidies the map without removing anything.</li>
   <li><b>Print:</b> Menu → Print a Map: frame it, pick paper, scale and grid, and get a PDF. It is kept under Saved Maps.</li>
@@ -8675,7 +8732,7 @@ function setMode(m, keepEditor) {
   if (map) { map.getCanvas().style.cursor = m === 'browse' ? '' : 'crosshair'; if (m === 'browse') map.doubleClickZoom.enable(); else map.doubleClickZoom.disable(); }
   // A small bar says what a map click will do, with a Cancel button. Nothing is created by clicking the map unless a tool is on.
   const bar = $('modebar');
-  if (m === 'pin') modeBar('Click where the pin goes (tip: right-click the map any time)');
+  if (m === 'pin') modeBar('Click where the pin goes (tip: right-click the map any time for Create Marker or Google Earth)');
   else if (m === 'split') modeBar('Click the hike line where the watch stopped');
   else if (bar) bar.remove();
   if (m === 'split') toast('Watch stopped early? Click the hike line at the spot where it stopped recording. Everything after that spot is set aside, and you draw the rest yourself.', 8000);
@@ -9932,6 +9989,7 @@ $('jsonFile').addEventListener('change', async e => {
 document.addEventListener('keydown', e => {
   const typing = /INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName) || (document.activeElement && document.activeElement.isContentEditable);
   if (e.key === 'Escape' && cutSel) { stopCut(); return; }
+  if (e.key === 'Escape' && spot) { closeSpotMenu(); return; }
   if (e.key === 'Escape') { stopPreview(); if (mode === 'pin' || mode === 'split') setMode('browse'); else if (pinDraft && !document.querySelector('.dlg')) cancelPinDraft(); }
   if (!typing && editor && (e.key === 'Backspace' || (e.key === 'z' && (e.metaKey || e.ctrlKey)))) { e.preventDefault(); undoPoint(); }
   if (!typing && (e.key === 's') && (e.metaKey || e.ctrlKey)) { e.preventDefault(); saveFile(); }
@@ -10934,12 +10992,12 @@ function initMap() {
   setTimeout(() => { if (!overlaysDone && map.isStyleLoaded()) startOverlays(); }, 3000);
   map.on('mousedown', stopPreview); map.on('wheel', stopPreview);
   // V20.3: right-click the map (or press and hold on a phone) to place a pin
-  map.on('contextmenu', e => { if (!mapReady || editor || areaEd || hed || mode === 'split') return; e.preventDefault(); startPinDraft([e.lngLat.lng, e.lngLat.lat]); });
+  map.on('contextmenu', e => { if (!mapReady || editor || areaEd || hed || mode === 'split' || cutSel) return; e.preventDefault(); showSpotMenu([e.lngLat.lng, e.lngLat.lat]); });   // V23.11: a small menu (Create Marker / Google Earth)
   { let lp = null;
     const stopLP = () => { if (lp) { clearTimeout(lp.tm); lp = null; } };
-    map.on('touchstart', e => { stopLP(); if (!e.originalEvent.touches || e.originalEvent.touches.length !== 1) return; const pt = e.point, ll = [e.lngLat.lng, e.lngLat.lat]; lp = { pt, tm: setTimeout(() => { lp = null; if (!editor && !areaEd && !hed && mode !== 'split') { if (navigator.vibrate) navigator.vibrate(15); startPinDraft(ll); } }, 600) }; });
+    map.on('touchstart', e => { stopLP(); if (!e.originalEvent.touches || e.originalEvent.touches.length !== 1) return; const pt = e.point, ll = [e.lngLat.lng, e.lngLat.lat]; lp = { pt, tm: setTimeout(() => { lp = null; if (!editor && !areaEd && !hed && mode !== 'split') { if (navigator.vibrate) navigator.vibrate(15); showSpotMenu(ll, true); } }, 600) }; });
     map.on('touchmove', e => { if (lp && (Math.abs(e.point.x - lp.pt.x) > 8 || Math.abs(e.point.y - lp.pt.y) > 8)) stopLP(); });
-    map.on('touchend', stopLP); map.on('touchcancel', stopLP); map.on('movestart', e => { if (e.originalEvent && e.originalEvent.touches && e.originalEvent.touches.length > 1) stopLP(); });
+    map.on('touchend', () => { stopLP(); if (spot && spot.lp) { spot.lp = false; spot.guard = Date.now() + 500; } }); map.on('touchcancel', stopLP); map.on('movestart', e => { if (e.originalEvent && e.originalEvent.touches && e.originalEvent.touches.length > 1) stopLP(); });
   }
   map.on('zoom', sizePinDrag);
   map.on('styleimagemissing', pinImageMissing);
@@ -10951,9 +11009,13 @@ function initMap() {
   map.on('click', e => {
     if (!mapReady) return;
     const ll = [e.lngLat.lng, e.lngLat.lat];
+    if (spot) {   // V23.11: a left click elsewhere closes the right-click menu and its pin
+      if (spot.lp || Date.now() < spot.guard) return;
+      const busy = editor || areaEd || hed || cutSel || mode === 'pin'; closeSpotMenu(); if (!busy) return;
+    }
     if (cutSel) { cutClick(ll); return; }
     if (mode === 'pin') { startPinDraft(ll); return; }
-    if (pinDraft && view.detail && view.detail.id === pinDraft.id) { pinDraft.lon = +ll[0].toFixed(6); pinDraft.lat = +ll[1].toFixed(6); syncPins(); renderSide(); return; }
+    if (pinDraft && view.detail && view.detail.id === pinDraft.id) { discardDraftByClick(); return; }   // V23.11: was "move the pin here"; drag it to move it
     if (areaEd) {
       const S = areaEd.sec;
       if (S && S.mode === 'snap' && S.stage === 'ready') { snapDone(ll); return; }
