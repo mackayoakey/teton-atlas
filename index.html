@@ -776,6 +776,7 @@ html[data-theme] .mapbtn.on,html[data-theme=dark] .mapbtn.on{background:var(--in
 .ckd.o{background:transparent;border:2px solid var(--line);box-sizing:border-box}
 .ckfoot{grid-column:1/-1;padding-top:8px}
 .dash-ctl{display:flex;align-items:center;gap:6px;flex-wrap:nowrap}
+@media (max-width:800px){.dash-ctl{flex-wrap:wrap;max-width:100%;min-width:0}.dash-ctl .fsels{flex-wrap:wrap;min-width:0}}
 .fsels{display:flex;gap:6px}
 select.fsel{width:auto;flex:none;min-width:7.5em;padding:6px 28px 6px 10px;font-size:13px}
 .denrow.one{flex-wrap:wrap;align-items:center}
@@ -975,7 +976,7 @@ a.srow[data-open]:hover{background:var(--hover)}
 <script>
 'use strict';
 // ================= Config =================
-const APP_VERSION = 'V23.12';
+const APP_VERSION = 'V23.13';
 // Rough outline of the Teton Range (Teton Pass to Conant Pass, Jackson Hole side and Teton Valley side). Editable from the Layers panel.
 // Borders you can restyle (Layers -> Borders). Add an entry here to make another outline styleable.
 const BORDERS = [
@@ -1099,6 +1100,9 @@ const BASES = {
 };
 const isVectorBase = k => !!(BASES[k] && BASES[k].vector);
 const VERSIONS = [
+  { v: 'V23.13', notes: [
+    'Waterfalls and Your Areas no longer count toward the overall Tetons %. It is now the average of Peaks, Lakes, Trails and Passes, and the "X of Y completed" total counts only peaks, lakes and passes. Waterfalls and Your Areas still show their own rows.',
+  ] },
   { v: 'V23.12', notes: [
     'The right-click menu (press and hold on a phone) has Copy Coordinates: it copies the spot as latitude, longitude (for example 43.741100, -110.802400), ready to paste into Google Earth, Google Maps or another map.',
   ] },
@@ -6744,7 +6748,7 @@ function renderSide() {
 function renderBrand() {
   const done = TRACKS().filter(t => hikeType(t) === 'completed').length, up = data.tracks.filter(t => t.approved === false).length;
   const el = $('brandSub'); if (el) el.textContent = `${done} completed hike${done === 1 ? '' : 's'}${up ? ` · ${up} to review` : ''}`;
-  // V20.14: overall completion of the Teton Range, on the right (the average of the Trails, Peaks, Lakes, Passes and Waterfalls percentages on Stats)
+  // V20.14: overall completion of the Teton Range, on the right (V23.13: the average of the Trails, Peaks, Lakes and Passes percentages on Stats)
   const pe = $('brandPct'); if (pe) { const o = overallPct(); pe.hidden = o == null; if (o) { pe.querySelector('b').textContent = fmtPct(o.pct); pe.title = 'Overall: the average of ' + o.parts.map(p => `${p.label} ${p.pct.toFixed(p.pct < 10 && p.pct > 0 ? 1 : 0)}%`).join(', ') + `. With planned: ${fmtPct(o.pctP)}. With planned and potential: ${fmtPct(o.pctW)}. Tap for Stats.`; } }
   const dot = $('pendDot'); if (dot) dot.hidden = !up;
 }
@@ -7278,11 +7282,13 @@ function closeAllPops() { for (const k of ['menu', 'layers', 'markers']) $(k).hi
 // A small (i) in the corner of a pill: hover or tap to read what it means
 const ib = txt => `<span class="ib nocase" data-info="${esc(txt)}" title="${esc(txt)}" role="button" tabindex="0">i</span>`;
 let OVR = { key: '', v: null };
+// V23.13: Waterfalls and Your Areas show on Stats but never count toward the overall % or its X-of-Y total
+const OVERALL_SKIP = new Set(['waterfall', 'area']);
 function overallPct() {
   if (!FEATS.length) return null;
   const key = [data.editedAt, FEATS.length, Object.keys(data.visits).length, JSON.stringify(data.settings.dash || {}), rangeOnly(), hideUnnamed()].join('|');
   if (OVR.key === key) return OVR.v;
-  const parts = completion().filter(c => c.k !== 'area' && c.den > 0).map(c => ({ label: c.label, pct: c.num / c.den * 100, pctP: c.numP / c.denP * 100, pctW: c.numW / c.denW * 100 }));
+  const parts = completion().filter(c => !OVERALL_SKIP.has(c.k) && c.den > 0).map(c => ({ label: c.label, pct: c.num / c.den * 100, pctP: c.numP / c.denP * 100, pctW: c.numW / c.denW * 100 }));
   const avg = k => parts.reduce((a, p) => a + p[k], 0) / parts.length;
   OVR = { key, v: parts.length ? { pct: avg('pct'), pctP: avg('pctP'), pctW: avg('pctW'), parts } : null };
   return OVR.v;
@@ -7330,7 +7336,7 @@ function compRowHTML(c) {
   const bar = c.den ? segs.map(s => { const w = c.by[s] / c.den * 100; return w > 0 ? `<i style="width:${w.toFixed(2)}%;background:${stColor(s)}" data-tip="${STATUS[s].label}: ${fmtN(c.by[s], c.unit)}${c.unit ? ' ' + c.unit : ''}"></i>` : ''; }).join('') : '';
   return `<div class="comp"><div class="comp-h"><span class="ci">${c.icon}</span><b>${c.label}</b><span class="comp-pct">${c.den ? pct.toFixed(pct < 10 && pct > 0 ? 1 : 0) : '—'}<small>%</small></span></div>
     <div class="cbar" title="">${bar}</div>
-    <div class="comp-s">${fmtN(c.num, c.unit)} of ${fmtN(c.den, c.unit)}${c.unit ? ' ' + c.unit : ''} completed${c.by.planned ? ` · ${fmtN(c.by.planned, c.unit)} planned` : ''}${c.by.wish ? ` · ${fmtN(c.by.wish, c.unit)} potential` : ''}${c.by.been && !o.beenDone ? ` · ${fmtN(c.by.been, c.unit)} been there (no hike)` : ''}</div></div>`;
+    <div class="comp-s">${fmtN(c.num, c.unit)} of ${fmtN(c.den, c.unit)}${c.unit ? ' ' + c.unit : ''} completed${c.by.planned ? ` · ${fmtN(c.by.planned, c.unit)} planned` : ''}${c.by.wish ? ` · ${fmtN(c.by.wish, c.unit)} potential` : ''}${c.by.been && !o.beenDone ? ` · ${fmtN(c.by.been, c.unit)} been there (no hike)` : ''}${OVERALL_SKIP.has(c.k) ? ' · not in the overall %' : ''}</div></div>`;
 }
 // Small SVG charts with hover tooltips (single series: no legend needed, the title names it)
 function barChartSVG(rows, fmt, opts) {
@@ -7394,7 +7400,7 @@ function renderDash() {
   const done = TRACKS().filter(t => hikeType(t) === 'completed' && inFilter(t.date)), byT = k => TRACKS().filter(t => hikeType(t) === k);
   let miles = 0, gain = 0, nights = 0; for (const t of done) { const st = trackStatsSafe(t); miles += st.len; gain += st.gain; nights += t.nights || 0; }
   const days = daysOut(done), rec = hikeRecords(done), comp = completion(), ov = overallPct();
-  const totDen = comp.filter(c => c.k !== 'trail' && c.k !== 'area').reduce((a, c) => a + c.den, 0), totNum = comp.filter(c => c.k !== 'trail' && c.k !== 'area').reduce((a, c) => a + c.num, 0);
+  const inTot = c => c.k !== 'trail' && !OVERALL_SKIP.has(c.k), totDen = comp.filter(inTot).reduce((a, c) => a + c.den, 0), totNum = comp.filter(inTot).reduce((a, c) => a + c.num, 0);
   const swims = new Set(); for (const [id, l] of Object.entries(data.visits)) if (l.some(v => v.swim && inFilter(v.date))) swims.add(id);
   const Y = yearData(), years = Object.keys(Y).sort();
   const months = Array.from({ length: 12 }, (_, i) => ({ label: new Date(2000, i, 1).toLocaleString([], { month: 'long' }), short: new Date(2000, i, 1).toLocaleString([], { month: 'narrow' }), v: 0 }));
@@ -7408,8 +7414,8 @@ function renderDash() {
       <div class="dash-ctl"><label class="tswitch" title="Hide hikes entirely outside the Teton Range outline from every statistic, list and the map">${swHTML('id="dashTetons"', tetonsOnly())}<span>Tetons Only</span></label>${filterSelects().replace('class="row"', 'class="fsels"').replace(/style="flex:1"/g, 'class="fsel"')}<button class="btn sm" data-act="dashPrint" title="Print or save as PDF">🖨 Print</button><button class="x big" data-act="dashClose" title="Close">✕</button></div></div>
     <div class="dgrid six">${tile(done.length, 'Completed Hikes')}${tile((miles / M_PER_MI).toLocaleString(undefined, { minimumFractionDigits: 1, maximumFractionDigits: 1 }), 'Miles')}${tile(fmtFt(gain), 'Feet Climbed')}${tile(days, 'Days Out')}${tile(nights, 'Nights Out')}${tile(rec.dur ? Math.round(rec.dur / 36e5).toLocaleString() : '—', 'Hours on Trail', rec.dur ? (rec.durEst ? 'nights left out; some estimated' : 'moving time, nights left out') : '')}</div>
 
-    <section class="dcard"><div class="dcard-h"><h2>How Much of the Tetons You've Done</h2><div class="bigwrap"><span class="bigpct" title="The average of the Peaks, Lakes, Trails, Passes and Waterfalls percentages below. It counts completed only.">${ov ? ov.pct.toFixed(ov.pct < 10 && ov.pct > 0 ? 1 : 0) : '—'}<small>%</small></span>${ov ? `<span class="bigalt"><span title="Completed plus everything on a dated planned trip">+ Planned <b>${fmtPct(ov.pctP)}</b></span><span title="Completed plus planned trips plus potential trips, routes and saved places">+ Planned &amp; Potential <b>${fmtPct(ov.pctW)}</b></span></span>` : ''}</div></div>
-      <div class="small muted" style="margin:-4px 0 10px">Average of the five percentages below, completed only. ${totNum.toLocaleString()} of ${totDen.toLocaleString()} peaks, lakes, passes and waterfalls completed.</div>
+    <section class="dcard"><div class="dcard-h"><h2>How Much of the Tetons You've Done</h2><div class="bigwrap"><span class="bigpct" title="The average of the Peaks, Lakes, Trails and Passes percentages below. It counts completed only. Waterfalls and Your Areas are not part of it.">${ov ? ov.pct.toFixed(ov.pct < 10 && ov.pct > 0 ? 1 : 0) : '—'}<small>%</small></span>${ov ? `<span class="bigalt"><span title="Completed plus everything on a dated planned trip">+ Planned <b>${fmtPct(ov.pctP)}</b></span><span title="Completed plus planned trips plus potential trips, routes and saved places">+ Planned &amp; Potential <b>${fmtPct(ov.pctW)}</b></span></span>` : ''}</div></div>
+      <div class="small muted" style="margin:-4px 0 10px">Average of Peaks, Lakes, Trails and Passes, completed only. ${totNum.toLocaleString()} of ${totDen.toLocaleString()} peaks, lakes and passes completed. Waterfalls and Your Areas don't count toward it.</div>
       <div class="denrow one">
         <details class="msel"><summary class="denck on">Total: ${ST_KEYS.filter(k => o.den[k]).length === ST_KEYS.length ? 'All' : ST_KEYS.filter(k => o.den[k]).length + ' of 6'} ▾${ib('Which statuses make up the total each percentage is out of. Uncheck Not Yet to see how much of what you have planned or marked you have done.')}</summary>
           <div class="msel-p">${ST_KEYS.map(k => `<label><input type="checkbox" data-den="${k}" ${o.den[k] ? 'checked' : ''}><i style="background:${stColor(k)}"></i><span><b>${STATUS[k].label}</b><span class="small muted">${STATUS[k].sub}</span></span></label>`).join('')}</div></details>
